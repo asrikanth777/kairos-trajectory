@@ -1,0 +1,14 @@
+astropy
+de421
+ipykernel
+jplephem
+jupyter
+matplotlib
+nbclient
+nbformat
+numpy
+openpyxl
+pandas
+pyerfa
+pytest
+scipy
