@@ -25,6 +25,7 @@ ORDER = [  # upstream first
     "AE443_Stage2Sim.ipynb",
     "AE443_LaunchPeriod.ipynb",   # writes the daily CSV
     "AE443_Stage1Impact.ipynb",   # reads the daily CSV
+    "AE443_EngineOut.ipynb",      # reads the daily CSV; executes Stage2Sim's code cells
 ]
 TIMEOUT_S = 1800  # per cell; the porkchop grid takes a few minutes
 
