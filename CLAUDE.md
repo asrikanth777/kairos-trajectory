@@ -24,8 +24,9 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 - "2034 opportunity" = the Earth–Mars departure season opening spring 2033 (synodic period ≈ 780 d). Instructor
   agreement in writing still open.
 - Ephemeris: **DE440s is the baseline** (decided 2026-11-06; replaces the 2026-11-02 DE421 decision). PorkchopPlots
-  and LaunchPeriod set `EPHEMERIS = "DE440s"` and error if `notebooks/de440s.bsp` is missing (gitignored;
-  PorkchopPlots downloads it). No DE421 fallback. DE421 vs DE440s: identical to the printed digits in the daily CSV
+  and LaunchPeriod set `EPHEMERIS = "DE440s"` and get `notebooks/de440s.bsp` (gitignored) through
+  `kairos.ephemeris.ensure_kernel`: downloads if missing, checks size (32,726,016 bytes), raises on failure or a
+  partial file. No DE421 fallback. DE421 vs DE440s: identical to the printed digits in the daily CSV
   except RLA on two days (0.001°); see `docs/ephemeris_DE421_vs_DE440s_2026-11-06.md`.
 
 ## Baseline decisions (change only with Adi's say-so)

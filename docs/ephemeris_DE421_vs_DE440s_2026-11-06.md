@@ -1,8 +1,8 @@
 # Ephemeris: DE421 vs DE440s — launch-period comparison (2026-11-06)
 
 **Decision:** DE440s is the baseline from 2026-11-06 (replaces DE421, decided 2026-11-02). PorkchopPlots and
-LaunchPeriod set `EPHEMERIS = "DE440s"` and raise an error if `notebooks/de440s.bsp` is missing. There is no DE421
-fallback.
+LaunchPeriod set `EPHEMERIS = "DE440s"` and load the kernel through `kairos.ephemeris.ensure_kernel`, which downloads
+it if missing, checks its size and raises on a failed or partial download. There is no DE421 fallback.
 
 ## Files compared
 
