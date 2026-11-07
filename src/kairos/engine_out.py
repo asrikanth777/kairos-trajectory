@@ -23,8 +23,9 @@ ENGINES_OUT_FRAC = 2.0 / 3.0  # 3 Raptor 3 -> 2 remaining at nominal thrust (no 
 
 
 def load_stage2sim(nb_path, stop_key="B"):
-    """Execute Stage2Sim's code cells (plots and prints suppressed) until ``stop_key`` (the baseline ascent dict)
-    exists. Runs with the notebook's folder as working directory. Returns the namespace dict.
+    """Execute Stage2Sim's code cells (plots and prints suppressed) until ``stop_key`` exists: "B" (default) stops
+    after the baseline ascent dict; any other name (e.g. "t_teco", §7) stops after the cell that defines it.
+    Runs with the notebook's folder as working directory. Returns the namespace dict.
     Figures created by those cells are closed; the caller's matplotlib backend is left alone."""
     import matplotlib.pyplot as plt
     import nbformat
@@ -39,8 +40,12 @@ def load_stage2sim(nb_path, stop_key="B"):
                     continue
                 src = "\n".join(l for l in cell.source.splitlines() if "plt.show" not in l and "savefig" not in l)
                 exec(src, g)
-                if isinstance(g.get(stop_key), dict) and "H" in g[stop_key]:
+                if stop_key == "B" and isinstance(g.get("B"), dict) and "H" in g["B"]:
                     break
+                if stop_key != "B" and stop_key in g:
+                    break
+        if stop_key not in g:
+            raise KeyError(f"{stop_key} not defined by any code cell of {nb_path.name}")
     finally:
         os.chdir(cwd)
         plt.close("all")
