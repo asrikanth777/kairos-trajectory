@@ -8,8 +8,8 @@ it if missing, checks its size and raises on a failed or partial download. There
 
 | File | Label | Notes |
 |---|---|---|
-| `results/AE443_LaunchPeriod_daily.csv` | Nov 3 run, DE421 | File date Nov 5 16:24 (copied into the repo). The CSV records no ephemeris, so "DE421" is from Adi, not read from the file. |
-| `notebooks/AE443_LaunchPeriod_daily.csv` | 2026-11-06 17:47 run, DE440s | The LaunchPeriod run that wrote it printed `ephemeris DE440s`. |
+| `results/AE443_LaunchPeriod_daily.csv` at tag `de421-nov3` | Nov 3 run, DE421 | File date Nov 5 16:24 (copied into the repo). The CSV records no ephemeris, so "DE421" is from Adi, not read from the file. Get it with `git show de421-nov3:results/AE443_LaunchPeriod_daily.csv`. |
+| `notebooks/AE443_LaunchPeriod_daily.csv` (2026-11-06 17:47) | DE440s | The LaunchPeriod run that wrote it printed `ephemeris DE440s`. Since 2026-11-06 LaunchPeriod writes to `results/AE443_LaunchPeriod_daily.csv` instead and the `notebooks/` copy is deleted. |
 
 Both files have 80 rows (2033-03-10 to 2033-05-28), the same 25 columns and the same dates. Every column was compared
 after parsing (numeric difference for numbers, seconds for clock times, exact match for text).

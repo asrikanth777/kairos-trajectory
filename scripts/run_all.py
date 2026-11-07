@@ -5,7 +5,7 @@ Usage (from the repo root, venv active):
     python scripts/run_all.py --keep-going # don't stop at the first failure
     python scripts/run_all.py Stage2Sim    # run only notebooks whose name contains "Stage2Sim"
 
-Order matters: LaunchPeriod writes AE443_LaunchPeriod_daily.csv, which Stage1Impact reads.
+Order matters: LaunchPeriod writes results/AE443_LaunchPeriod_daily.csv, which Stage1Impact reads.
 Notebooks run with notebooks/ as the working directory, so their relative paths still work.
 """
 import sys
