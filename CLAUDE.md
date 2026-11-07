@@ -23,7 +23,10 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 - Launch site: KSC LC-39A. Pad latitude: 28.447° geocentric for orbit geometry, 28.608° geodetic for maps.
 - "2034 opportunity" = the Earth–Mars departure season opening spring 2033 (synodic period ≈ 780 d). Instructor
   agreement in writing still open.
-- Ephemeris: **DE421 is the baseline** (decided 2026-11-02). No DE440 rerun planned.
+- Ephemeris: **DE440s is the baseline** (decided 2026-11-06; replaces the 2026-11-02 DE421 decision). PorkchopPlots
+  and LaunchPeriod set `EPHEMERIS = "DE440s"` and error if `notebooks/de440s.bsp` is missing (gitignored;
+  PorkchopPlots downloads it). No DE421 fallback. DE421 vs DE440s: identical to the printed digits in the daily CSV
+  except RLA on two days (0.001°); see `docs/ephemeris_DE421_vs_DE440s_2026-11-06.md`.
 
 ## Baseline decisions (change only with Adi's say-so)
 

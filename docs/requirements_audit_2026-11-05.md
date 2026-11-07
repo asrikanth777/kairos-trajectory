@@ -5,7 +5,6 @@ Not yet applied to the sheet. Values from Stage2Sim / LaunchPeriod / daily CSV o
 | Row | Now | Should say |
 |---|---|---|
 | T0-002 | TECO T+25:20 | TECO T+25:16; separation T+26:16 (TECO + 60 s placeholder) |
-| MSN-001 | JPL DE440s ephemeris | DE421 (baseline since 2026-11-02) |
 | MSN-002 | Period Mar 15 – May 23 | Apr 6 – May 23, 48 d (C3 ≤ 11, Δθ ≤ 170°, flight Az ≥ 37° + 1.5° hold); Apr 1–5 conditional on range ruling |
 | MSN-004 | +461 m/s impulsive at C3 11 | Finite TMI at C3 11: +456 / +206 / +106 (+64 with 1,500 kg fairing) |
 | MSN-005 | 16:42 EDT on Mar 15 | Opens Apr 6, 13:51:24 EDT; May 23 13:21:58 EDT; due east with two opportunities/day from May 16 |
