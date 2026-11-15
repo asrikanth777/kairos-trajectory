@@ -4,7 +4,7 @@ Replaces the hand-pasted ARC_T table in AE443_LaunchPeriod §6 (old Stage2Sim: s
 Writes results/AE443_ascent_arc.csv: t_s, arc_deg (phi, the inertial central angle from the pad), stage. The staging
 coast is included (stage-1 end state carried to stage-2 ignition by linear interpolation in phi: < 0.01 deg).
 
-Usage (repo root):  python scripts/ascent_arc.py   (~10 s; re-run after any Stage2Sim change)
+Usage (repo root):  python scripts/ascent_arc.py   (~5 s; re-run after any change to the ascent model)
 """
 import sys
 from pathlib import Path
@@ -14,16 +14,16 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kairos import engine_out as eo  # noqa: E402
+from kairos import flight  # noqa: E402
 
 OUT = ROOT / "results" / "AE443_ascent_arc.csv"
 
 
 def main():
-    g = eo.load_stage2sim(str(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb"))
-    B = g["B"]
+    F = flight.baseline()
+    B = F["B"]
     H, h2 = B["H"], B["hist"]
-    t_ign = H["t"][-1] + g["T_STAGE"]
+    t_ign = F["t_ign_s2"]
     t = np.r_[H["t"], t_ign + h2[:, 0]]
     arc = np.degrees(np.r_[H["phi"], h2[:, 2]])
     stage = np.r_[np.ones(len(H["t"]), int), 2 * np.ones(len(h2), int)]

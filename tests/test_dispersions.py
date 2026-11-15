@@ -21,16 +21,14 @@ def test_summarize_counts_no_orbit_as_failure():
     assert r["p_below_reserve_allow"] == pytest.approx(0.75)
 
 
-@pytest.mark.slow
 def test_reproduces_stage2sim_tornado():
     """One-at-a-time rows of Stage2Sim §9b (kick re-optimised there; fixed here where the kick barely moves)."""
-    from pathlib import Path
     from kairos import engine_out as eo
-    g = eo.load_stage2sim(Path(__file__).resolve().parents[1] / "notebooks" / "AE443_Stage2Sim.ipynb")
-    eo.set_case(g, 54.6)
-    base = eo.run(g, g["KICK"])["margin"]
+    from kairos.mission import Mission
+    from kairos.vehicle import baseline_vehicle
+    veh, mis, K = baseline_vehicle(), Mission(), 1.362
+    base = eo.run(veh, mis, K)["margin"]
     for key, val, expect in (("isp2", -0.02, -167.7), ("dry2", +0.10, -182.9), ("cd", +0.20, -8.0)):
-        with dp.perturbed(g, {key: val}) as veh:
-            R = eo.run(g, g["KICK"], veh=veh)
+        R = eo.run(dp.perturb(veh, {key: val}), mis, K)
         assert R["margin"] - base == pytest.approx(expect, abs=3.0), key
-    assert eo.run(g, g["KICK"])["margin"] == pytest.approx(base, abs=1e-9)   # restored
+    assert dp.perturb(veh, {}) == veh                                          # empty sample = nominal vehicle

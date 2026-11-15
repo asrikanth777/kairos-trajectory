@@ -1,5 +1,4 @@
 """Slide versions of the performance figures: short titles, large text, no captions or footnotes."""
-import json
 import re
 import sys
 from pathlib import Path
@@ -11,7 +10,6 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 ROOT = Path(__file__).resolve().parents[1]
-NB_S2 = ROOT / "notebooks" / "AE443_Stage2Sim.ipynb"
 DAILY_EO = ROOT / "results" / "AE443_EngineOut_daily.csv"
 OUT = ROOT / "results" / "figs" / "slides"
 sys.path.insert(0, str(ROOT / "src"))
@@ -30,23 +28,12 @@ plt.rcParams.update({
 })
 
 
-def s2_outputs():
-    """All text output of the executed Stage2Sim notebook, one string."""
-    nb = json.loads(NB_S2.read_text(encoding="utf8"))
-    return "\n".join("".join(o.get("text", "")) for c in nb["cells"] if c["cell_type"] == "code"
-                     for o in c.get("outputs", []))
-
-
-def grab(pattern, text, n=1):
-    m = re.search(pattern, text)
-    if not m:
-        raise RuntimeError(f"Stage2Sim output not found: {pattern!r} (re-run the notebook?)")
-    return [float(m.group(i + 1).replace(",", "")) for i in range(n)]
+TORNADO_CSV = ROOT / "results" / "AE443_Sensitivity_tornado.csv"
 
 
 def fig_ascent():
-    from kairos import engine_out as eo
-    g = eo.load_stage2sim(NB_S2, stop_key="t_teco")
+    from kairos import flight
+    g = flight.baseline()
     H, B, h_tmi = g["H"], g["B"], g["h_tmi"]
     r_e_m = H["r"][0] - H["h"][0]
     t1, h1 = H["t"], H["h"] / 1e3
@@ -83,16 +70,14 @@ def fig_ascent():
     plt.close(fig)
 
 
-def fig_waterfall(txt):
-    ideal, = grab(r"vehicle ideal dv \[m/s\]\s+([\d,]+)", txt)
-    v_ins, v_rot = grab(r"v_ins (\d+) - V_ROT (\d+)", txt, 2)
-    grav, drag, steer = grab(r"ascent to orbit \(inertial\): gravity (\d+), drag (\d+), steering (\d+)", txt, 3)
-    yaw, kick = grab(r"\+ yaw penalty ([\d.]+), kick residual ([-\d.]+)", txt, 2)
-    tmi, tmi_ideal = grab(r"\n\s+dv ([\d.]+) m/s vs ideal ([\d.]+)", txt, 2)
-    kg_left, left = grab(r"propellant left after TMI\s+([\d,]+) kg\s+->\s+\+(\d+) m/s", txt, 2)
-    kg_res, = grab(r"Charlie's reserve \d+ m/s\s+([\d,]+) kg", txt)
-    beyond_res, = grab(r"margin beyond the reserve\s+[\d,]+ kg\s+->\s+\+(\d+) m/s", txt)
-    final, = grab(r"margin beyond reserve and allowance\s+->\s+\+(\d+) m/s", txt)
+def fig_waterfall():
+    from kairos import flight, losses
+    b = losses.budget(flight.baseline())
+    ideal, v_ins, v_rot = b["dv_ideal_integrated"], b["v_ins"], b["v_rot"]
+    grav, drag, steer, yaw, kick = b["gravity"], b["drag"], b["steering"], b["yaw"], b["kick_resid"]
+    tmi, tmi_ideal = b["tmi_dv"], b["tmi_ideal"]
+    kg_left, left, kg_res = b["left_kg"], b["left_ms"], b["reserve_kg"]
+    beyond_res, final = b["beyond_res"], b["beyond_allow"]
     # (label, value, colour); labels carry the detail so the bars stay readable
     steps = [("Vehicle Δv\n(Charlie's sizing)", ideal, INK),
              (f"Orbital speed\n{v_ins:,.0f} − {v_rot:.0f} Earth rotation", -(v_ins - v_rot), BLUE),
@@ -140,11 +125,16 @@ def fig_waterfall(txt):
     plt.close(fig)
 
 
-def fig_tornado(txt):
-    rows = [("S2 dry mass ±10%", r"Stage-2 hardware dry mass ±10% \([^)]*\)"), ("S2 Isp ±2%", r"Stage-2 Isp ±2% \([^)]*\)"),
-            ("S1 Isp ±2%", r"Stage-1 Isp ±2% \([^)]*\)"), ("S1 dry mass ±10%", r"Stage-1 dry mass ±10% \([^)]*\)"),
-            ("S1 thrust ±5%", r"Stage-1 thrust ±5%"), ("Drag ±20%", r"Drag coefficient ±20%")]
-    vals = [(lab, *grab(pat + r"\s+([-+\d.]+)\s+([-+\d.]+)", txt, 2)) for lab, pat in rows]
+def fig_tornado():
+    """Reads the tornado written by AE443_Stage2Sim §9b (kairos.sensitivity.tornado)."""
+    d = pd.read_csv(TORNADO_CSV)
+    rows = [("S2 dry mass ±10%", "Stage-2 hardware dry mass"), ("S2 Isp ±2%", "Stage-2 Isp"),
+            ("S1 Isp ±2%", "Stage-1 Isp"), ("S1 dry mass ±10%", "Stage-1 dry mass"),
+            ("S1 thrust ±5%", "Stage-1 thrust"), ("Drag ±20%", "Drag coefficient")]
+    vals = []
+    for lab, key in rows:
+        r = d[d["input"].str.startswith(key)].iloc[0]
+        vals.append((lab, float(r.adverse_ms), float(r.favourable_ms)))
 
     fig, ax = plt.subplots(figsize=(16, 5.6))
     for i, (lab, adv, fav) in enumerate(vals):
@@ -196,9 +186,8 @@ def fig_engineout():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    text = s2_outputs()
-    fig_waterfall(text)
-    fig_tornado(text)
+    fig_waterfall()
+    fig_tornado()
     fig_engineout()
     fig_ascent()
     print("wrote", *sorted(p.name for p in OUT.glob("slide_*.png") if not p.name.startswith("slide_launchperiod")))

@@ -71,52 +71,54 @@ def _resample(t, *ys, dt):
     return grid, [np.interp(grid, t, np.asarray(y, float)[keep]) for y in ys]
 
 
-def rerun_baseline(g, dt):
-    """Re-integrate the baseline (kick g["KICK"] held) with RK4 step dt [s] in all three burns, using Stage2Sim's own functions (no edits): stage 1 via kairos.engine_out.simulate_s1i_eo with no failure (identical algorithm to simulate_s1i), stage-2 guidance re-solved by ascent(dt=dt), TMI ignition re-solved by solve_tmi(dt=dt) and flown by fly_tmi(dt=dt). The coast and the 4 s staging coast keep Stage2Sim's steps (thrust off). Mirrors Stage2Sim §7. Returns dict(H, B, h_tmi, t_ign_s2, t_seco, t_tmi_ign, t_teco, y_end, margin_after_TMI_ms)."""
-    from kairos import engine_out as eo
-    orig = g["simulate_s1i"]
-    g["simulate_s1i"] = lambda kick, veh, **kw: eo.simulate_s1i_eo(g, kick, veh, dt=dt)
-    try:
-        B = g["ascent"](g["KICK"], guess=(g["B"]["th0"], g["B"]["k"]), dt=dt)
-    finally:
-        g["simulate_s1i"] = orig
-    H, veh, mu = B["H"], B["veh"], g["mu"]
+def rerun_baseline(F, dt):
+    """Re-integrate the flight F (kairos.flight dict; kick F["KICK"] held) with RK4 step dt [s] in all three burns:
+    stage 1 at step dt, stage-2 guidance re-solved at dt, TMI ignition re-solved and flown at dt. The coast and the
+    staging coast keep their own steps (thrust off). Returns dict(H, B, h_tmi, t_ign_s2, t_seco, t_tmi_ign, t_teco,
+    y_end, margin_after_TMI_ms, veh)."""
+    from kairos import ascent, stage1, tmi_burn
+    veh, mis, B0 = F["veh"], F["mis"], F["B"]
+    H = stage1.fly(veh, mis, F["KICK"], dt=dt)
+    B = ascent.fly(veh, mis, F["KICK"], guess=(B0["th0"], B0["k"]), dt=dt, H=H)
+    mu = mis.earth.mu
     r_t, m_ins = B["r_t"], B["m_ins"]
     n_orb = np.sqrt(mu / r_t**3)
-    phi_imp = np.radians(g["pad_to_burn_arc"](r_t))
-    phi_ign, _ = g["solve_tmi"](r_t, m_ins, phi_imp, dt=dt)
+    phi_imp = np.radians(tmi_burn.pad_to_burn_arc(r_t, mis))
+    phi_ign, _ = tmi_burn.solve_ignition(r_t, m_ins, phi_imp, veh, mis, dt=dt)
     t_coast = (phi_ign - B["y"][1]) / n_orb
-    y, t = B["y"].copy(), 0.0
-    while t < t_coast - 1e-9:
-        dt_ = min(1.0, t_coast - t)
-        y = g["rk4_t"](g["derivs_s2"], y, t, dt_, None, g["T2"], g["c2"], veh["a_cap"], mu, False); t += dt_
-    t_tmi, y_end, h_tmi = g["fly_tmi"](y, dt=dt, record=True)
-    t_ign_s2 = H["t"][-1] + g["T_STAGE"]
+    y = tmi_burn.coast(B["y"], t_coast, veh, mis)
+    t_tmi, y_end, h_tmi = tmi_burn.fly(y, veh, mis, dt=dt, record=True)
+    t_ign_s2 = H["t"][-1] + mis.t_stage_s
     t_seco = t_ign_s2 + B["t_burn"]
-    margin = g["c2"] * np.log(y_end[4] / veh["mf_2"])
+    margin = veh.s2.engine.c_ms * np.log(y_end[4] / veh.mf_2)
     return dict(H=H, B=B, h_tmi=h_tmi, t_ign_s2=t_ign_s2, t_seco=t_seco, t_tmi_ign=t_seco + t_coast,
-                t_teco=t_seco + t_coast + t_tmi, y_end=y_end, margin_after_TMI_ms=margin)
+                t_teco=t_seco + t_coast + t_tmi, y_end=y_end, margin_after_TMI_ms=margin, veh=veh)
 
 
-def history(g, tables, dt=0.5, run=None):
-    """DataFrame on a dt grid per burn (stage 1, stage-2 ascent, TMI) from a Stage2Sim namespace g loaded through TMI (stop_key="t_teco"). Columns: t_s (T+), phase, t_phase_s, n_axial, and per tank V_m3, h_m, nh_m, p_hydro_kPa. ``run``: optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing g's."""
-    if g["FAIR_M"] != 0:
+def history(F, tables, dt=0.5, run=None):
+    """DataFrame on a dt grid per burn (stage 1, stage-2 ascent, TMI) from a flight dict F (kairos.flight.fly /
+    baseline). Columns: t_s (T+), phase, t_phase_s, n_axial, and per tank V_m3, h_m, nh_m, p_hydro_kPa. ``run``:
+    optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing F's."""
+    from kairos.constants import G0 as g0
+    from kairos.sizing import CH
+    veh = F["veh"]
+    if veh.fairing_kg != 0:
         raise NotImplementedError("fairing mass in stage-2 mass history is not handled")
-    run = run or {k: g[k] for k in ("H", "B", "h_tmi", "t_ign_s2", "t_tmi_ign")}
-    H, B, h_tmi, veh, g0 = run["H"], run["B"], run["h_tmi"], run["B"]["veh"], g["g0"]
-    m0, mr = stage_props(g["CH"])
-    a_cap = veh["a_cap"]
+    run = run or {k: F[k] for k in ("H", "B", "h_tmi", "t_ign_s2", "t_tmi_ign")}
+    H, B, h_tmi = run["H"], run["B"], run["h_tmi"]
+    m0, mr = stage_props(CH)
+    a_cap, T1, T2 = veh.a_cap, veh.s1.engine.thrust_N, veh.s2.engine.thrust_N
     phases = []
-    D = H["q"] * g["S_REF"] * g["CD_FN"](H["mach"])
-    T = np.minimum(g["T1"], a_cap * H["m"])
+    D = H["q"] * veh.aero.s_ref * veh.aero.cd(H["mach"])
+    T = np.minimum(T1, a_cap * H["m"])
     tg, (m, n) = _resample(H["t"], H["m"], (T - D) / (H["m"] * g0), dt=dt)
-    mp1 = np.maximum(m - veh["mf_1"], 0.0)
+    mp1 = np.maximum(m - veh.mf_1, 0.0)
     phases.append(("S1 burn", tg, tg - tg[0], n,
                    {"S1": mp1, "S2": np.full_like(tg, m0["S2_CH4"] + m0["S2_LOX"])}))
     for name, hist, t_start in (("S2 ascent", B["hist"], run["t_ign_s2"]), ("TMI", h_tmi, run["t_tmi_ign"])):
         mh = hist[:, 5]
-        tg, (m, n) = _resample(hist[:, 0], mh, np.minimum(g["T2"], a_cap * mh) / (mh * g0), dt=dt)
-        phases.append((name, t_start + tg, tg, n, {"S1": None, "S2": np.maximum(m - veh["mf_2"], 0.0)}))
+        tg, (m, n) = _resample(hist[:, 0], mh, np.minimum(T2, a_cap * mh) / (mh * g0), dt=dt)
+        phases.append((name, t_start + tg, tg, n, {"S1": None, "S2": np.maximum(m - veh.mf_2, 0.0)}))
     frames = []
     for name, t, tp, n, mp in phases:
         d = pd.DataFrame({"t_s": t, "phase": name, "t_phase_s": tp, "n_axial": n})

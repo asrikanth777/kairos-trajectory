@@ -5,7 +5,6 @@ import numpy as np
 import pytest
 
 from kairos import tanks
-from kairos import engine_out as eo
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "inputs"
@@ -42,18 +41,19 @@ def test_h_of_V_bounds(tables):
         tanks.h_of_V(tables["S2_LOX"], V[-1] * 1.01, "S2_LOX")
 
 
-@pytest.mark.slow
-def test_history_against_stage2sim(tables):
-    g = eo.load_stage2sim(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb", stop_key="t_teco")
+def test_history_against_flight(tables):
+    from kairos import flight
+    from kairos.sizing import CH
+    g = flight.baseline()
     df = tanks.history(g, tables, dt=0.5)
     s1, asc, tmi = (df[df.phase == p] for p in ("S1 burn", "S2 ascent", "TMI"))
-    assert s1.n_axial.iloc[0] == pytest.approx(g["CH"]["S1_TWR0"], abs=1e-3)
+    assert s1.n_axial.iloc[0] == pytest.approx(CH["S1_TWR0"], abs=1e-3)
     for k in tanks.TANKS:
         assert s1[f"{k}_h_m"].iloc[0] == pytest.approx(tables[k][1][-1], rel=1e-6)
     assert s1.S1_CH4_V_m3.iloc[-1] == pytest.approx(0.0, abs=1e-6)
     assert np.allclose(s1.S2_LOX_h_m, tables["S2_LOX"][1][-1])
     assert df.n_axial.max() == pytest.approx(6.0, abs=1e-6)
     left = tmi.S2_CH4_V_m3.iloc[-1] * tanks.RHO["S2_CH4"] + tmi.S2_LOX_V_m3.iloc[-1] * tanks.RHO["S2_LOX"]
-    assert left == pytest.approx(g["y_end"][4] - g["B"]["veh"]["mf_2"], rel=1e-9)
+    assert left == pytest.approx(g["y_end"][4] - g["veh"].mf_2, rel=1e-9)
     assert asc.t_s.iloc[0] == pytest.approx(g["t_ign_s2"]) and tmi.t_s.iloc[0] == pytest.approx(g["t_tmi_ign"])
     assert np.allclose(np.diff(asc.t_phase_s.values[:-1]), 0.5)

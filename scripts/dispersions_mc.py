@@ -25,9 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 N_WORKERS = int(__import__('os').environ.get('KAIROS_WORKERS', 8))   # each worker holds a full model; 32 at once ran the machine out of memory
 sys.path.insert(0, str(ROOT / "src"))
 from kairos import engine_out as eo, dispersions as dp  # noqa: E402
+from kairos.mission import Mission  # noqa: E402
+from kairos.vehicle import baseline_vehicle  # noqa: E402
 from kairos.tmi import fb_loss  # noqa: E402
 
-NB_S2 = str(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb")
 OUT_S = ROOT / "results" / "AE443_Dispersions_samples.csv"
 OUT_SUM = ROOT / "results" / "AE443_Dispersions_summary.csv"
 CHUNK = 25
@@ -36,29 +37,28 @@ SEED = 20261113
 # kicks spanned 0.81-1.64 deg, and the narrow grid returns the full grid's optimum (checked 2026-11-13: 1.3685 deg both).
 KICK_GRID = np.round(np.arange(0.5, 2.4 + 1e-9, 0.1), 3)
 
-_G, _CASES = None, None
+_CASES = None
 
 
-def init(nb, cases):
-    global _G, _CASES
-    import matplotlib
-    matplotlib.use("Agg")
-    _G, _CASES = eo.load_stage2sim(nb), cases
+def init(cases):
+    global _CASES
+    eo.init_worker()
+    _CASES = cases
 
 
 def job(spec):
-    g = _G
     case, mode, k, rows = spec["case"], spec["mode"], spec["k_sigma"], spec["rows"]
     inc, c3, kick0 = _CASES[case]
-    eo.set_case(g, inc)
+    mis = Mission(inc_deg=inc)
+    base = baseline_vehicle()
     out = []
     for i, s in rows:
-        with dp.perturbed(g, s) as veh:
-            if mode == "fixed":
-                R, kick = eo.run(g, kick0, veh=veh), kick0
-            else:
-                R, kick = eo.best_kick(g, veh=veh, grid=KICK_GRID)
-        m = np.nan if R is None else float(R["dv_avail"] - g["tmi_dv"](R["r_t"], c3) - fb_loss(c3))
+        veh = dp.perturb(base, s)
+        if mode == "fixed":
+            R, kick = eo.run(veh, mis, kick0), kick0
+        else:
+            R, kick = eo.best_kick(veh, mis, grid=KICK_GRID)
+        m = np.nan if R is None else float(R["dv_avail"] - eo.ascent.tmi_dv(R["r_t"], c3, mis.earth.mu) - fb_loss(c3))
         out.append(dict(case=case, mode=mode, k_sigma=k, i=i, **s, kick_deg=np.nan if kick is None else float(kick),
                         margin_after_TMI_ms=m, maxq_kPa=np.nan if R is None else float(R["maxq"]) / 1e3))
     return out
@@ -86,12 +86,11 @@ def main(argv):
                 specs.append(dict(case=case, mode=mode, k_sigma=k, rows=rows[j:j + CHUNK]))
     specs.sort(key=lambda s: s["mode"] != "reopt")      # long jobs first
     t0 = time.time()
-    with mp.get_context("spawn").Pool(N_WORKERS, initializer=init, initargs=(NB_S2, cases)) as pool:
+    with mp.get_context("spawn").Pool(N_WORKERS, initializer=init, initargs=(cases,)) as pool:
         out = [r for rows in pool.imap_unordered(job, specs) for r in rows]
     df = pd.DataFrame(out).sort_values(["mode", "k_sigma", "case", "i"])
     df.to_csv(OUT_S, index=False, float_format="%.5f")
-    g = eo.load_stage2sim(NB_S2)
-    res, allow = float(g["RESERVE_DV"]), float(g["LOSS_ALLOW"])
+    res, allow = float(Mission().reserve_ms), float(Mission().loss_allow_ms)
     summ = []
     for (mode, k, case), grp in df.groupby(["mode", "k_sigma", "case"]):
         inc, c3, k0 = cases[case]

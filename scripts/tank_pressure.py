@@ -13,7 +13,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kairos import tanks, engine_out as eo
+from kairos import tanks, flight
+from kairos.constants import G0
+from kairos.sizing import CH
 
 OUT = ROOT / "results" / "AE443_tank_pressure_history.xlsx"
 CAPS_G = (5.0, 5.5, 6.0)
@@ -26,10 +28,10 @@ def out_path(dt):
 
 def compute(dt=None):
     """dt None: baseline Stage2Sim histories on a 0.5 s output grid. dt given: baseline re-integrated with RK4 at dt in all burns (kairos.tanks.rerun_baseline) and every step written. Returns (g, T, dens, df, P, run_note)."""
-    g = eo.load_stage2sim(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb", stop_key="t_teco")
+    g = flight.baseline()
     T = tanks.load_tables(ROOT / "data" / "inputs")
-    dens = tanks.check_densities(g["CH"], T)
-    base = g["c2"] * np.log(g["y_end"][4] / g["B"]["veh"]["mf_2"])
+    dens = tanks.check_densities(CH, T)
+    base = g["veh"].s2.engine.c_ms * np.log(g["y_end"][4] / g["veh"].mf_2)
     if dt is None:
         df = tanks.history(g, T, dt=0.5)
         note = ("Trajectory: baseline Stage2Sim histories (RK4: stage 1 0.1 s, stage-2 ascent 0.5 s, TMI 0.05 s), "
@@ -42,7 +44,7 @@ def compute(dt=None):
                 f"at {g['KICK']:.3f}°, stage-2 guidance and TMI ignition re-solved); every step written. Margin after "
                 f"TMI {run['margin_after_TMI_ms']:+.3f} m/s vs baseline {base:+.3f} m/s: step-converged.")
         step = f"RK4 {dt:g} s, every step"
-    P = tanks.peaks(df, g["g0"]).set_index("tank")
+    P = tanks.peaks(df, G0).set_index("tank")
     return g, T, dens, df, P, (note, step)
 
 
@@ -138,7 +140,7 @@ def build(g, T, dens, df, P, run_note, out):
     S["A12"] = "Note: S1 LOX 1123.0 vs S2 LOX 1122.9 kg/m³ — per-stage values, each implied by Charlie's data."
     S["A12"].font = f_note
     S["A13"] = "g0 [m/s2]"; S["A13"].font = f_norm
-    c = S["C13"]; c.value, c.font, c.number_format = g["g0"], f_input, "0.00000"
+    c = S["C13"]; c.value, c.font, c.number_format = G0, f_input, "0.00000"
 
     S["A15"] = "Peak liquid head per tank (quasi-static axial)"; S["A15"].font = f_bold
     heads = ["Tank", "max n·h [m]", "T+ at max [s]", "phase", "n at max [-]", "h at max [m]",
@@ -170,7 +172,7 @@ def build(g, T, dens, df, P, run_note, out):
         S.cell(row=r, column=1).border = box
     n0 = float(df.n_axial.iloc[0])
     t_td, t_meco = float(g["B"]["H"]["t_sw"]), float(df[df.phase == "S1 burn"].t_s.max())
-    cap_g = float(g["B"]["veh"]["a_cap"] / g["g0"])
+    cap_g = float(g["veh"].a_cap / G0)
     S["A21"] = (f"Stage-1 tanks peak at liftoff (full, n = {n0:.2f}). Stage-2 tanks peak during the stage-1 burn: full "
                 "tanks under the stage-1 acceleration cap, held from the S1 throttle-down to MECO "
                 f"(T+{t_td:.1f} to T+{t_meco:.1f} s). n = {cap_g:.0f} − D/(m g0) rises toward {cap_g:.0f} as the "

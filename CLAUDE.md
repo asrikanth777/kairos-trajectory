@@ -83,10 +83,26 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 ## Layout
 
-- `src/kairos/` — physics: ephemeris, lambert, launch_geometry, tmi (finite-burn loss, Δv available vs i), engine_out(_steer, _tables), iip, missed_pass, trim, tanks. The ascent itself still lives in the Stage2Sim notebook (`engine_out.load_stage2sim` execs it).
+- `src/kairos/` — all physics (refactored 2026-11-15; no module-level state, every function takes its inputs):
+  - Inputs as data: `vehicle` (`Vehicle`/`Stage`/`Engine`: masses, thrust, Isp, aero, 6 g cap, fairing; variants via
+    `veh.scaled(...)`, `veh.with_mass(...)`), `mission` (`Mission`: inclination, altitude, C3, pad, kick and staging
+    times, reserve, allowance, atmosphere, Earth constants), `aero` (`Aero`: C_D(Mach), C_N(α), S_ref), `sizing`
+    (Charlie's numbers), `constants`, `atmosphere`.
+  - Flight: `stage1` (one integrator: nominal, engine-out, steered via `steering.Steering`), `stage2` (linear-tangent
+    guidance), `ascent` (`fly`, kick optimisers), `tmi_burn` (coast, finite TMI), `flight` (liftoff → separation,
+    timeline, margin triple; `flight.baseline()` is the cached team baseline), `losses` (loss integrals, Δv budget),
+    `sensitivity` (tornado), `legacy_earth` (old Earth-relative stage 1, comparison only).
+  - Studies: engine_out(_steer, _tables), dispersions, iip, missed_pass, trim, tanks. Mission design: ephemeris,
+    lambert, transfer, launch_geometry. `tmi` reads the generated tables in `results/AE443_tables.json`.
+  - To change the model, edit the relevant module (or build a variant `Vehicle`/`Mission`), then
+    `python scripts/run_all.py`. Never patch numbers inside a notebook.
 - `notebooks/` — thin: import from `src/`, plot, explain. No physics defined only in a notebook.
-- `scripts/` — batch runs. `python scripts/run_all.py` executes every notebook in dependency order. Run
-  `scripts/iip_trace.py`, `missed_pass.py` and `ascent_arc.py` first when Stage2Sim or LaunchPeriod change. Parallelize with `multiprocessing`, not with more agents.
-- `tests/` — regression and sanity checks (see `tests/README.md`).
+- `scripts/` — batch runs. `python scripts/run_all.py` regenerates everything in dependency order (generator scripts
+  `gen_tables`, `ascent_arc`, `iip_trace`, `missed_pass`, `engine_out_iip`, then the notebooks). Long sweeps
+  (`engine_out_steer_run`, `dispersions_mc`) and the workbooks/slide figures are run by hand. Parallelize with
+  `multiprocessing`, not with more agents.
+- `tests/` — regression and sanity checks (see `tests/README.md`). `tests/test_golden.py` pins the ascent to the
+  pre-refactor notebook numbers (`tests/golden/stage2sim_golden.json`); a physics change that is meant to move numbers
+  must update that file deliberately.
 - `data/inputs/` — sizing, propulsion and requirements sheets from teammates. Read-only.
 - `results/` — generated CSV/JSON/figures. `docs/` — RFP, lectures, decision log.

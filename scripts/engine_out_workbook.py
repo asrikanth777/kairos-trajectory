@@ -75,9 +75,12 @@ def df_sheet(wb, name, df, note, fmts=None, widths=12):
 
 def main():
     t0 = time.time()
-    g = eo.load_stage2sim(str(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb"))
-    RESERVE, ALLOW = float(g["RESERVE_DV"]), float(g["LOSS_ALLOW"])
-    T_BO_NOM = float(g["B"]["H"]["t"][-1])
+    from kairos import flight
+    from kairos.mission import Mission
+    from kairos.steering import Steering
+    F0 = flight.baseline()
+    RESERVE, ALLOW = float(F0["mis"].reserve_ms), float(F0["mis"].loss_allow_ms)
+    T_BO_NOM = float(F0["H"]["t"][-1])
     daily = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv").set_index("date")
     CASES = {"Apr 6": (float(daily.loc["2033-04-06", "inc_deg"]), float(daily.loc["2033-04-06", "C3_km2s2"])),
              "Apr 28": (float(daily.loc["2033-04-28", "inc_deg"]), float(daily.loc["2033-04-28", "C3_km2s2"])),
@@ -435,9 +438,9 @@ def main():
             r += 1
 
     traj, pc, lb, prof = [], [], [], []
-    veh = g["vehicle"]()
+    veh = F0["veh"]
     for c, (inc, c3) in CASES.items():
-        eo.set_case(g, inc); g["KICK_CASE"] = KICK[c]
+        mis = Mission(inc_deg=inc)
         for tf in T_FAILS:
             b = best(c, tf, eot.HEADLINE)
             for policy in ("steered", "held"):
@@ -448,13 +451,13 @@ def main():
                     am = b.am if kind else es.ALPHA_MAX_DEG
                 else:
                     kind, params, qa, am = None, None, None, es.ALPHA_MAX_DEG
-                R, H = es.fly(g, tf, kind, params, qa, None, am)
+                R, H = es.fly(veh, mis, KICK[c], tf, None if kind is None else Steering(kind, params, qa, am))
                 if H is None:
                     lb.append(dict(case=c, t_fail=tf, policy=policy, note="hit the ground")); continue
-                L = es.loss_budget(g, H, veh)
+                L = es.loss_budget(H, veh, mis)
                 m = np.nan
                 if R is not None:
-                    s = eo.summarize(g, R, KICK[c], c3)
+                    s = eo.summarize(R, KICK[c], c3, mis)
                     m = s["dv_avail_ms"] - s["tmi_dv_ms"] - fb_loss(c3)
                 lb.append(dict(case=c, t_fail=tf, policy=policy, program=b.kind if policy == "steered" else "turn",
                                orbit=R is not None, margin_after_TMI=m, ideal=L["ideal"], gravity=L["gravity"],
@@ -463,7 +466,7 @@ def main():
                                meco_vi=H["v_i"][-1], note=""))
                 if policy != "steered" or R is None:
                     continue
-                n2, n4 = es.normal_force_g(g, H, 2.0), es.normal_force_g(g, H, 4.0)
+                n2, n4 = es.normal_force_g(H, veh, 2.0), es.normal_force_g(H, veh, 4.0)
                 iq = 1 + int(np.argmax(H["q"][1:]))
                 pc.append(dict(case=c, t_fail=tf, program=b.kind, setting=f"{b.qa} / {b.am:.0f}°", margin_csv=b.margin,
                                margin_rerun=m, diff=m - b.margin, max_alpha=np.abs(H["alpha_deg"]).max(), alpha_cap=eot.HEADLINE[1],
@@ -482,7 +485,6 @@ def main():
                 for i_, t_ in enumerate(tg):
                     prof.append(dict(case=c, t_fail=tf, program=b.kind, t=t_, alpha=cols_["alpha"][i_],
                                      qa=cols_["qa"][i_], h=cols_["h"][i_], q=cols_["q"][i_], mach=cols_["mach"][i_]))
-    del g["KICK_CASE"]
     PC = pd.DataFrame(pc)
     assert (PC["diff"].abs() < 1.0).all() and (PC.closure.abs() < 1.0).all(), PC
     assert (PC.max_alpha <= PC.alpha_cap + 1e-9).all() and (PC.max_qa <= PC.qa_limit + 1e-6).all()

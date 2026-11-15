@@ -14,7 +14,6 @@ sys.path.insert(0, str(ROOT / "src"))
 from kairos import engine_out as eo, engine_out_steer as es
 from kairos.tmi import fb_loss
 
-NB_S2 = str(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb")
 WORKERS = max(1, (os.cpu_count() or 2) // 2)
 if "--workers" in sys.argv:
     WORKERS = max(1, int(sys.argv[sys.argv.index("--workers") + 1]))
@@ -42,7 +41,7 @@ def main():
     specs = specs_checkpoint()
     t0 = time.time()
     with mp.get_context("spawn").Pool(min(len(specs), WORKERS), initializer=es.init_worker,
-                                      initargs=(NB_S2,)) as pool:
+                                      initargs=()) as pool:
         res = pool.map(es.job, specs)
     print(f"{len(res)} runs in {time.time() - t0:.0f} s\n")
     old = pd.read_csv(ROOT / "results" / "AE443_EngineOut_sweep.csv")
@@ -98,7 +97,7 @@ def sweep():
     with open(part, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerow(cols)
         with mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker,
-                                          initargs=(NB_S2,)) as pool:
+                                          initargs=()) as pool:
             for r in pool.imap_unordered(es.job, specs):
                 add_margins(r)
                 r["kind"] = r["kind"] or "turn"
@@ -151,7 +150,7 @@ def refine():
         if new_file:
             csv.writer(fh).writerow(cols)
         with mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker,
-                                          initargs=(NB_S2,)) as pool:
+                                          initargs=()) as pool:
             for chain in pool.imap_unordered(es.job_chain, specs):
                 for r in chain:
                     add_margins(r)
@@ -228,7 +227,7 @@ def overnight():
 
     new_file = not OVERNIGHT_CSV.exists()
     with open(OVERNIGHT_CSV, "a", encoding="utf-8", newline="") as fh, \
-            mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=(NB_S2,)) as pool:
+            mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=()) as pool:
         if new_file:
             csv.writer(fh).writerow(cols)
         nom_spec = dict(low, job="nominal", t_fail=np.inf, kind=None)
@@ -292,7 +291,7 @@ def lookup():
             "table_hi", "params", "orbit", "margin_after_TMI_ms", "margin_beyond_reserve_ms",
             "margin_beyond_allowance_ms", "max_alpha_deg", "max_qalpha_kPa_deg", "t_bo_s", "dv_avail_ms", "optimiser"]
     t0 = time.time()
-    with mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=(NB_S2,)) as pool:
+    with mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=()) as pool:
         rows = pool.map(es.job_any, specs)
     with open(LOOKUP_CSV, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerow(cols)
@@ -349,7 +348,7 @@ def variants():
     t0, n = time.time(), 0
     new_file = not VARIANTS_CSV.exists()
     with open(VARIANTS_CSV, "a", encoding="utf-8", newline="") as fh, \
-            mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=(NB_S2,)) as pool:
+            mp.get_context("spawn").Pool(WORKERS, initializer=es.init_worker, initargs=()) as pool:
         w = csv.writer(fh)
         if new_file:
             w.writerow(cols)

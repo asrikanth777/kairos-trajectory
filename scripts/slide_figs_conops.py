@@ -9,7 +9,6 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle
 
 ROOT = Path(__file__).resolve().parents[1]
-NB_S2 = ROOT / "notebooks" / "AE443_Stage2Sim.ipynb"
 OUT = ROOT / "results" / "figs" / "slides"
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -32,8 +31,13 @@ LW = 3.6
 
 
 def load():
-    from kairos import engine_out as eo
-    return eo.load_stage2sim(NB_S2, stop_key="t_sep")
+    """Baseline flight (kairos.flight.baseline) plus the few constants the figures label."""
+    from kairos import flight
+    F = dict(flight.baseline())
+    mis = F["mis"]
+    F.update(Rp=mis.earth.r_m, mu=mis.earth.mu, C3=mis.c3_km2s2, T_KICK=mis.t_kick_s,
+             P_min=2 * np.pi * np.sqrt(F["r_t"]**3 / mis.earth.mu) / 60)
+    return F
 
 
 def display_r(r_m, Rp):

@@ -191,13 +191,12 @@ def test_hyperbolic_inbound_does_impact():
 def test_meco_iip_near_stage1impact():
     """IIP at MECO (drag off) vs Stage1Impact's nominal impact, ~1,430 km downrange with drag (docs: drag <= 40 km,
     pad-latitude difference < 20 km, Stage1Impact gaps 2 and 7)."""
-    from pathlib import Path
-    from kairos import engine_out as eo
-    g = eo.load_stage2sim(str(Path(__file__).resolve().parents[1] / "notebooks" / "AE443_Stage2Sim.ipynb"))
-    H = g["B"]["H"]
+    from kairos import flight
+    F = flight.baseline()
+    H, mis = F["H"], F["mis"]
     y = H["y"]
-    r, v = iip.plane_to_eci(y[0], y[1], y[2], y[3], g["BETA"], *PAD_GD)
-    out = iip.impact_point(r, v, H["t_bo"], mu=g["mu"], r_surf=g["Rp"])
+    r, v = iip.plane_to_eci(y[0], y[1], y[2], y[3], mis.beta, *PAD_GD)
+    out = iip.impact_point(r, v, H["t_bo"], mu=mis.earth.mu, r_surf=mis.earth.r_m)
     la1, lo1, la2, lo2 = map(np.radians, (*PAD_GD, out["lat_gd_deg"], out["lon_deg"]))
     rng_km = 6371.0 * np.arccos(np.sin(la1) * np.sin(la2) + np.cos(la1) * np.cos(la2) * np.cos(lo2 - lo1))
     assert rng_km == pytest.approx(1430.0, abs=60.0)

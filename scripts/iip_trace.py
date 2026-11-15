@@ -25,9 +25,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from kairos import engine_out as eo  # noqa: E402
+from kairos.mission import Mission  # noqa: E402
+from kairos.vehicle import baseline_vehicle  # noqa: E402
 from kairos import iip  # noqa: E402
 
-NB_S2 = str(ROOT / "notebooks" / "AE443_Stage2Sim.ipynb")
 DAILY_CSV = ROOT / "results" / "AE443_LaunchPeriod_daily.csv"
 LAND_JSON = ROOT / "data" / "reference" / "land_ne50m_atlantic.json"
 OUT_TRACES = ROOT / "results" / "AE443_IIP_traces.csv"
@@ -93,31 +94,30 @@ def summarize_day(date, inc_deg, kick_deg, dv_avail_ms, beta_rad, tr, names, d_l
 _LAND = None
 
 
-def init(nb_path):
+def init():
     global _LAND
-    eo.init_worker(nb_path)
+    eo.init_worker()
     _LAND = iip.Land.from_json(LAND_JSON)
 
 
 def job(spec):
     date, inc = spec
-    g = eo._G
-    lat_gc = float(np.degrees(g["LAT"]))
+    lat_gc = Mission().lat_deg
     if abs(inc - lat_gc) < INC_SNAP_DEG:    # CSV stores inc to 0.01 deg: 28.45 would fly 89.57 deg, not due east
         inc = lat_gc
-    eo.set_case(g, inc)
-    R, kick = eo.best_kick(g)
+    mis = Mission(inc_deg=inc)
+    R, kick = eo.best_kick(baseline_vehicle(), mis)
     if R is None:
         return dict(date=date, inc_deg=inc, error="no orbit"), None
-    t, r, phi, vr, vt = iip.stage2sim_powered_states(R, g["T_STAGE"])
+    t, r, phi, vr, vt = iip.stage2sim_powered_states(R, mis.t_stage_s)
     t_meco = float(R["H"]["t"][-1])
     keep = (t > t_meco) | (np.isclose(np.round(t / S1_THIN_S) * S1_THIN_S, t, atol=1e-6)) | (t == t_meco)
     keep &= np.r_[t[1:] != t[:-1], True]   # duplicate sample times (kick logged before and after): keep the last
     t, r, phi, vr, vt = t[keep], r[keep], phi[keep], vr[keep], vt[keep]
-    tr = iip.trace(t, r, phi, vr, vt, g["BETA"], *PAD, mu=g["mu"], r_surf=g["Rp"])
+    tr = iip.trace(t, r, phi, vr, vt, mis.beta, *PAD, mu=mis.earth.mu, r_surf=mis.earth.r_m)
     names = _LAND.name_at(tr["lat_gd_deg"], tr["lon_deg"])
     d_land, d_name = _LAND.nearest(tr["lat_gd_deg"], tr["lon_deg"])
-    summ = summarize_day(date, inc, float(kick), float(R["dv_avail"]), g["BETA"], tr, names, d_land, d_name, t_meco)
+    summ = summarize_day(date, inc, float(kick), float(R["dv_avail"]), mis.beta, tr, names, d_land, d_name, t_meco)
     df = pd.DataFrame(dict(date=date, t_s=tr["t_s"], alt_km=tr["alt_m"] / 1e3, iip_lat_gd_deg=tr["lat_gd_deg"],
                            iip_lon_deg=tr["lon_deg"], t_fall_s=tr["t_fall_s"],
                            downrange_km=iip.gc_distance_km(*PAD, tr["lat_gd_deg"], tr["lon_deg"]),
@@ -133,7 +133,7 @@ def main(argv):
     specs = [(r.date, float(r.inc_deg)) for r in daily.itertuples()]
     t0 = time.time()
     n = min(len(specs), mp.cpu_count())
-    with mp.get_context("spawn").Pool(n, initializer=init, initargs=(NB_S2,)) as pool:
+    with mp.get_context("spawn").Pool(n, initializer=init) as pool:
         out = pool.map(job, specs, chunksize=1)
     summ = pd.DataFrame([s for s, _ in out]).sort_values("date")
     traces = pd.concat([d for _, d in out if d is not None], ignore_index=True)
