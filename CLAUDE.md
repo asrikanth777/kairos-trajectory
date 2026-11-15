@@ -39,7 +39,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 | Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open |
 | Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
 | Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
-| Stage 1 | 3× Raptor 3, expendable, gimbal limit 15° | |
+| Stage 1 | 3× Raptor 3, expendable; gimbal 15° engine capability (published figure), 5.8° limit applied in team sims and the engine layout | Ring radius ≈ 1.17 m; layouts in `docs/figures/` (engine_layout, vehicle_layout: CG/CP, 65.13 m stack) |
 | Reserve | 250 m/s (≈736 kg) held inside the propellant left at TECO | Confirm with Charlie it's not "all of it" |
 | Unmodelled-loss allowance | 100 m/s | |
 | Yaw penalty | stage-2 basis, 12.3 m/s | |
@@ -59,7 +59,9 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 - Ascent uses a single-kick gravity turn + linear-tangent family. Stage-1-thrust sensitivity rows carry
   ≈ ±40 m/s model error. Stage-2 rows are robust.
-- Not modelled: dispersions/winds, engine-out, missed-pass TMI, IIP trace (Cape Hatteras), Bermuda days.
+- Not modelled: dispersions/winds, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
+  IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
+  `AE443_EngineOutSteered`, `AE443_IIP`, `AE443_MissedPass`, `AE443_GimbalTrim`.
 - Orbit-lifetime numbers are crude (US76, no solar-activity correction).
 
 ## Snapshot of results — 2026-11-03 (verify against `results/` before quoting)
@@ -74,16 +76,17 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 - Structures: q / q·α limit (now 35.8 kPa; 40.8 at +5 % S1 thrust); fairing mass.
 - Range: 37° azimuth convention (Apr 1–5). Customer: TMI accuracy (TMI-003).
-- Stale text: PorkchopPlots still says "Apr 1 – May 23 (53 days)". Some requirements-sheet rows still carry Oct 23
+- Stale text: some requirements-sheet rows still carry Oct 23
   values (5 g cap, Mar 15 period, T+180.2 s separation).
 - To build: stability/controllability notebook (disturbance recovery, pitch-kick gimbal, max-q α); Summary
   notebook update; `worstcase.py` as a proper script.
 
 ## Layout
 
-- `src/kairos/` — physics: constants, ephemeris, Lambert, ascent, stage-2/TMI, launch period, sensitivity.
+- `src/kairos/` — physics: ephemeris, lambert, launch_geometry, tmi (finite-burn loss, Δv available vs i), engine_out(_steer, _tables), iip, missed_pass, trim, tanks. The ascent itself still lives in the Stage2Sim notebook (`engine_out.load_stage2sim` execs it).
 - `notebooks/` — thin: import from `src/`, plot, explain. No physics defined only in a notebook.
-- `scripts/` — batch runs. `python scripts/run_all.py` executes all six notebooks in dependency order (~7 min). Parallelize with `multiprocessing`, not with more agents.
+- `scripts/` — batch runs. `python scripts/run_all.py` executes every notebook in dependency order. Run
+  `scripts/iip_trace.py`, `missed_pass.py` and `ascent_arc.py` first when Stage2Sim or LaunchPeriod change. Parallelize with `multiprocessing`, not with more agents.
 - `tests/` — regression and sanity checks (see `tests/README.md`).
 - `data/inputs/` — sizing, propulsion and requirements sheets from teammates. Read-only.
 - `results/` — generated CSV/JSON/figures. `docs/` — RFP, lectures, decision log.
