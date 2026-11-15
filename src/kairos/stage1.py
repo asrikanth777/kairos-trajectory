@@ -1,0 +1,183 @@
+"""Stage 1: liftoff to MECO, inertial planar polar EOM with drag (AE443_Stage2Sim §1b).
+
+One integrator for every stage-1 case; the variants are arguments, not copies:
+  * nominal                  fly(veh, mis, kick)
+  * engine-out at t_fail     fly(veh, mis, kick, t_fail=60.0)            (frac of the thrust survives)
+  * steered after a failure  fly(veh, mis, kick, t_fail=60.0, steering=Steering("knots", (10, 10, 10)))
+Replaces Stage2Sim simulate_s1i, kairos.engine_out.simulate_s1i_eo and kairos.engine_out_steer.simulate_s1_steer
+(identical step for step; tests/test_golden.py).
+
+State y = [r, φ, v_r, v_θ, m] (inertial). Vertical rise (thrust radial) to t_kick, instantaneous rotation of the
+air-relative velocity by the kick, then gravity turn (thrust along the air-relative velocity) unless a steering law
+adds α. Thrust T = min(T_max, a_cap·m) (throttle to hold the acceleration cap), constant exhaust velocity.
+"""
+import numpy as np
+
+from kairos.integrate import rk4
+from kairos.steering import alpha_limit_deg, make_program
+
+NOMINAL = float("inf")
+ENGINES_OUT_FRAC = 2.0 / 3.0
+
+
+def derivs(y, veh, mis, T_max, c, vertical, thrust_on=True, w_in=None, grav="mu"):
+    """Gravity-turn EOM (thrust along the air-relative velocity, or radial when vertical). grav "mu": μ/r²;
+    "g0": g0 (R/r)² (regression against the Earth-relative model)."""
+    e = mis.earth
+    w_in = mis.w_in if w_in is None else w_in
+    r, ph, vr, vt, m = y
+    gr = e.mu / r**2 if grav == "mu" else 9.80665 * (e.r_m / r)**2
+    rho, a_snd = mis.atmosphere(r - e.r_m)
+    vta = vt - w_in * r
+    Va = np.hypot(vr, vta)
+    D = 0.5 * veh.aero.cd(Va / a_snd) * veh.aero.s_ref * rho * Va**2
+    T = min(T_max, veh.a_cap * m) if thrust_on else 0.0
+    ur, ut = (1.0, 0.0) if (vertical or Va < 1e-9) else (vr / Va, vta / Va)
+    dr, dt_ = (D / m * vr / Va, D / m * vta / Va) if Va > 1e-9 else (0.0, 0.0)
+    a = T / m
+    return np.array([vr, vt / r, vt * vt / r - gr + a * ur - dr, -vr * vt / r + a * ut - dt_, -T / c])
+
+
+def derivs_steered(t, y, veh, mis, T_max, c, w_in, alpha_cmd, qa_max, alpha_max, grav="mu", normal_force=False):
+    """As derivs, with the thrust rotated by α from the air-relative velocity. normal_force: body normal force
+    Aero.cn(α) on top of the axial C_D (lift perpendicular to the velocity toward the thrust side, plus C_N sin α of
+    drag)."""
+    e, aero = mis.earth, veh.aero
+    r, ph, vr, vt, m = y
+    gr = e.mu / r**2 if grav == "mu" else 9.80665 * (e.r_m / r)**2
+    rho, a_snd = mis.atmosphere(r - e.r_m)
+    vta = vt - w_in * r
+    Va = np.hypot(vr, vta)
+    D = 0.5 * aero.cd(Va / a_snd) * aero.s_ref * rho * Va**2
+    T = min(T_max, veh.a_cap * m)
+    ur, ut = (vr / Va, vta / Va) if Va > 1e-9 else (1.0, 0.0)
+    gam = np.degrees(np.arctan2(vr, vta)) if Va > 1e-9 else 90.0
+    lim = alpha_limit_deg(0.5 * rho * Va**2, qa_max, alpha_max)
+    al = np.radians(np.clip(alpha_cmd(t, gam), -lim, lim))
+    tr, tt = ur * np.cos(al) + ut * np.sin(al), ut * np.cos(al) - ur * np.sin(al)
+    dr, dt_ = (D / m * ur, D / m * ut) if Va > 1e-9 else (0.0, 0.0)
+    if normal_force and Va > 1e-9 and al != 0.0:
+        qS, CA = 0.5 * rho * Va**2 * aero.s_ref, aero.cd(Va / a_snd)
+        CN = aero.cn(al)
+        Dn, Ln = qS * (CA * np.cos(al) + CN * np.sin(al)), qS * (CN * np.cos(al) - CA * np.sin(al))
+        nr, nt = ut, -ur
+        dr, dt_ = (Dn * ur - Ln * nr) / m, (Dn * ut - Ln * nt) / m
+    a = T / m
+    return np.array([vr, vt / r, vt * vt / r - gr + a * tr - dr, -vr * vt / r + a * tt - dt_, -T / c])
+
+
+def event_times(veh, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC):
+    """(t_sw, t_bo) [s]: time the acceleration cap is reached (= t_bo if never) and burnout, for full thrust before
+    t_fail and frac of it after. Constant Isp, so mass flow scales with thrust."""
+    T1, c1, a_cap = veh.s1.engine.thrust_N, veh.s1.engine.c_ms, veh.a_cap
+    m0, mf = veh.m0_1, veh.mf_1
+    m_sw = T1 / a_cap
+    t_sw = (m0 - m_sw) * c1 / T1
+    if not np.isfinite(t_fail) or t_fail >= t_sw:
+        if np.isfinite(t_fail):
+            raise ValueError("failure after the stage-1 throttle-down is not modelled")
+        return t_sw, t_sw + c1 / a_cap * np.log(m_sw / mf)
+    Tb = frac * T1
+    m_f = m0 - T1 * t_fail / c1
+    m_sw2 = Tb / a_cap
+    if m_sw2 > mf:
+        t_sw2 = t_fail + (m_f - m_sw2) * c1 / Tb
+        return t_sw2, t_sw2 + c1 / a_cap * np.log(m_sw2 / mf)
+    t_bo = t_fail + (m_f - mf) * c1 / Tb
+    return t_bo, t_bo
+
+
+def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None, dt=0.1, w_in=None, grav="mu"):
+    """Stage 1 from liftoff to burnout. Returns a dict of histories (SI; angles noted):
+    t, r, phi, vr, vt, m, q [Pa], mach, theta [rad, thrust above horizontal], v (air-relative speed),
+    gam [deg, air-relative flight-path angle], h, x (in-plane arc × R), v_i (inertial speed), alpha_deg, qalpha_kPa_deg;
+    scalars t_sw, t_bo, y (state at burnout), w_in, t_fail, frac, t_kick, t_steer, steering."""
+    Rp = mis.earth.r_m
+    T1, c1 = veh.s1.engine.thrust_N, veh.s1.engine.c_ms
+    t_kick = mis.t_kick_s
+    w_in = mis.w_in if w_in is None else w_in
+    atm = mis.atmosphere
+    t_sw, t_bo = event_times(veh, t_fail, frac)
+    st = steering
+    t_steer = t_fail + max(st.t_detect, 0.0) if st is not None else t_fail
+    y, t = np.array([Rp, 0.0, 0.0, w_in * Rp, veh.m0_1]), 0.0
+    rows = [(0.0, *y, 0.0, 0.0, np.pi / 2, np.pi / 2, 0.0, 0.0)]
+    prog = None
+    a_prev = [0.0, 0.0]
+
+    def limited(prog_):
+        """prog_ with the rate limit about a_prev (the rate-limited alpha at the start of the step)."""
+        if st.alpha_rate is None:
+            return prog_
+        rate = st.alpha_rate
+        return lambda tt, gam: float(np.clip(prog_(tt, gam), a_prev[0] - rate * (tt - a_prev[1]),
+                                             a_prev[0] + rate * (tt - a_prev[1])))
+
+    def air(y):
+        rho, a = atm(y[0] - Rp)
+        vta = y[3] - w_in * y[0]; Va = np.hypot(y[2], vta)
+        ga = np.arctan2(y[2], vta) if Va > 1e-9 else np.pi / 2
+        return rho, a, Va, ga
+
+    def rec(t, y, vertical, al_deg=0.0):
+        rho, a, Va, ga = air(y)
+        th = np.pi / 2 if vertical else ga + np.radians(al_deg)
+        rows.append((t, *y, 0.5 * rho * Va**2, Va / a, th, ga, Va, al_deg))
+
+    bounds = sorted({t_kick, t_sw, t_bo} | ({t_fail} if t_fail < t_bo else set())
+                    | ({t_steer} if st is not None and t_fail < t_steer < t_bo else set()))
+    for t_end in bounds:
+        vertical = t_end <= t_kick + 1e-9
+        failed = t_end > t_fail + 1e-9
+        T_max = frac * T1 if failed else T1
+        steer = st is not None and t_end > t_steer + 1e-9 and not vertical
+        if steer and prog is None:
+            prog = limited(make_program(st.kind, st.params, t_steer, t_bo, np.degrees(air(y)[3])))
+            a_prev[:] = [0.0, t]
+        if steer:
+            f = lambda tt, yy: derivs_steered(tt, yy, veh, mis, T_max, c1, w_in, prog, st.qa_max, st.alpha_max,
+                                              grav, st.normal_force)
+        else:
+            f = lambda tt, yy: derivs(yy, veh, mis, T_max, c1, vertical, True, w_in, grav)
+        while t < t_end - 1e-9:
+            dt_ = min(dt, t_end - t)
+            y = rk4(f, t, y, dt_)
+            t += dt_
+            if y[0] < Rp:
+                raise RuntimeError(f"hit the ground (kick {kick_deg} deg, engine out at T+{t_fail:g} s)")
+            if steer:
+                rho, a, Va, ga = air(y)
+                lim = alpha_limit_deg(0.5 * rho * Va**2, st.qa_max, st.alpha_max)
+                al = float(np.clip(prog(t, np.degrees(ga)), -lim, lim))
+                a_prev[:] = [al, t]
+            else:
+                al = 0.0
+            rec(t, y, vertical, al)
+        if abs(t_end - t_kick) < 1e-9:
+            vta = y[3] - w_in * y[0]; Va = np.hypot(y[2], vta); ga = np.radians(90.0 - kick_deg)
+            y[2], y[3] = Va * np.sin(ga), Va * np.cos(ga) + w_in * y[0]
+            rec(t, y, False)
+    A = np.array(rows)
+    return dict(t=A[:, 0], r=A[:, 1], phi=A[:, 2], vr=A[:, 3], vt=A[:, 4], m=A[:, 5], q=A[:, 6], mach=A[:, 7],
+                theta=A[:, 8], v=A[:, 10], gam=np.degrees(A[:, 9]), h=A[:, 1] - Rp, x=A[:, 2] * Rp,
+                v_i=np.hypot(A[:, 3], A[:, 4]), alpha_deg=A[:, 11], qalpha_kPa_deg=A[:, 6] / 1e3 * np.abs(A[:, 11]),
+                t_sw=t_sw, t_bo=t_bo, y=y.copy(), w_in=w_in, t_fail=t_fail, frac=frac, t_kick=t_kick,
+                t_steer=t_steer, steering=st, alpha_rate=None if st is None else st.alpha_rate,
+                normal_force=False if st is None else st.normal_force)
+
+
+def staging_state(H, veh, mis, dt=0.1):
+    """Unpowered coast of stage 2 alone for mis.t_stage_s after MECO (drag on); returns the stage-2 ignition state."""
+    y = H["y"].copy(); y[4] = veh.m0_2; t = 0.0
+    T2, c2 = veh.s2.engine.thrust_N, veh.s2.engine.c_ms
+    f = lambda tt, yy: derivs(yy, veh, mis, T2, c2, False, False, H["w_in"])
+    while t < mis.t_stage_s - 1e-9:
+        dt_ = min(dt, mis.t_stage_s - t)
+        y = rk4(f, t, y, dt_); t += dt_
+    return y
+
+
+def max_q_index(H):
+    """Index of max-q over ascending flight (gam > 0), as Stage2Sim. Engine-out cases can descend: see summaries."""
+    idx = np.where(H["gam"] > 0)[0]
+    return idx[np.argmax(H["q"][idx])]
