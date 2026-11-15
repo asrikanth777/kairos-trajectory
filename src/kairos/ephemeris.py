@@ -1,17 +1,9 @@
-"""Planetary ephemeris kernel: locate, download and verify.
-
-Baseline ephemeris is JPL DE440s (decided 2026-11-06, CLAUDE.md). There is no fallback: any missing, partial or
-wrong-size kernel raises KernelError.
-
-Used by AE443_PorkchopPlots and AE443_LaunchPeriod.
-"""
+"""Planetary ephemeris kernel: locate, download and verify."""
 import os
 import shutil
 import urllib.request
 from pathlib import Path
 
-# name -> (file name, URL, expected size in bytes).
-# DE440s size: NAIF Content-Length and the local copy, both 32,726,016 bytes (checked 2026-11-06).
 KERNELS = {
     "DE440s": ("de440s.bsp",
                "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp",
@@ -33,11 +25,7 @@ def _check_size(path, expected_bytes):
 
 
 def download_verified(url, dest, expected_bytes, timeout_s=60.0):
-    """Download url to dest. Writes to '<dest>.part' and renames only after the size checks pass.
-
-    Raises KernelError if the request fails, the byte count differs from the server's Content-Length
-    (truncated transfer), or the file is not expected_bytes long. No partial file is left behind.
-    """
+    """Download url to dest. Writes to '<dest>.part' and renames only after the size checks pass."""
     dest = Path(dest)
     part = dest.with_name(dest.name + ".part")
     try:
@@ -51,7 +39,7 @@ def download_verified(url, dest, expected_bytes, timeout_s=60.0):
     except KernelError:
         part.unlink(missing_ok=True)
         raise
-    except Exception as exc:  # network, HTTP, disk errors
+    except Exception as exc:
         part.unlink(missing_ok=True)
         raise KernelError(f"download of {url} failed ({type(exc).__name__}: {exc})") from exc
     os.replace(part, dest)
@@ -59,11 +47,7 @@ def download_verified(url, dest, expected_bytes, timeout_s=60.0):
 
 
 def ensure_kernel(name="DE440s", directory=".", download=True, timeout_s=60.0):
-    """Return the path to the verified kernel for ephemeris `name` in `directory`.
-
-    An existing file is size-checked and never overwritten. A missing file is downloaded (download=True)
-    or raises (download=False). Only names in KERNELS are accepted.
-    """
+    """Return the path to the verified kernel for ephemeris `name` in `directory`."""
     if name not in KERNELS:
         raise KernelError(f"ephemeris {name!r} not supported; baseline is DE440s (known: {sorted(KERNELS)})")
     fname, url, expected_bytes = KERNELS[name]
