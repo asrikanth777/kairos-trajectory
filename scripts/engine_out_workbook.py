@@ -1,13 +1,4 @@
-"""Engine-out summary workbook for the team: results/AE443_EngineOut_summary.xlsx.
-
-    python scripts/engine_out_workbook.py
-
-Reads the engine-out CSVs (AE443_EngineOut, AE443_EngineOutSteered runs and survivability), takes the tables from
-kairos.engine_out_tables (same code as notebooks/AE443_EngineOutSteered), and re-flies the headline and held
-stage-1 trajectories with Stage2Sim (unchanged, via kairos.engine_out.load_stage2sim) for the physics-check, loss-budget
-and profile tabs. Margins after TMI are data; beyond-reserve columns, fatal fractions and reliability are live
-formulas on the Inputs tab (reserve, allowance, engines, per-engine failure probability).
-"""
+"""Engine-out summary workbook for the team: results/AE443_EngineOut_summary.xlsx."""
 import sys
 import time
 from pathlib import Path
@@ -16,21 +7,22 @@ import numpy as np
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.drawing.image import Image
+from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kairos import engine_out as eo, engine_out_steer as es, engine_out_tables as eot  # noqa: E402
+from kairos import engine_out as eo, engine_out_steer as es, engine_out_tables as eot
+from kairos.tmi import fb_loss
 
 RES = ROOT / "results"
 OUT = RES / "AE443_EngineOut_summary.xlsx"
-FIGS = [ROOT / "notebooks" / "figs" / f for f in ("fig_engineoutsteered_1_margin_vs_failure_time.png",
+FIGS = [ROOT / "notebooks" / "figs" / f for f in ("fig_engineoutsteered_3_daily_map.png",
+                                                  "fig_engineoutsteered_1_margin_vs_failure_time.png",
                                                   "fig_engineoutsteered_2_alpha_profiles.png",
                                                   "fig_engineout_1_margin_vs_failure_time.png")]
-fb_loss = lambda c3: np.interp(c3, [8.43, 9.7, 10.955], [0.83, 0.87, 0.91])   # m/s, AE443_LaunchPeriod fb_loss
 
-# ---- styles (AE443 workbook conventions: blue data/inputs, black formulas, green links, yellow = enter) ----
 F = "Arial"
 f_norm, f_bold = Font(name=F, size=10), Font(name=F, size=10, bold=True)
 f_title, f_note = Font(name=F, size=13, bold=True), Font(name=F, size=9, italic=True, color="555555")
@@ -107,7 +99,6 @@ def main():
         return float(r.margin_after_TMI_ms) if r.orbit else np.nan
 
     wb = Workbook()
-    # ================= README =================
     ws = wb.active; ws.title = "README"
     title(ws, "AE443 Kairos — stage-1 engine-out: margins, survivability and reliability inputs")
     lines = [
@@ -125,14 +116,25 @@ def main():
         ("Headline setting", "q·α ≤ 200 kPa·deg and α ≤ 20°. Sensitivity: q·α ∈ {200, 400, none} × α ≤ {10, 20, 30}°. "
                              "α_max is a model-validity cap (aero changes with α neglected), not a vehicle limit."),
         ("Margin", "Margin after TMI = Δv left after the TMI burn (impulsive TMI minus finite-burn loss). Reported as "
-                   "the triple after TMI / beyond the 250 m/s reserve / beyond reserve + 100 m/s allowance (Inputs tab)."),
+                   f"the triple after TMI / beyond the {RESERVE:.0f} m/s reserve / beyond reserve + {ALLOW:.0f} m/s allowance "
+                   "(Inputs tab)."),
         ("Failure model", "Clean shutdown; thrust and mass flow × 2/3; same Isp 341.8 s; no throttle-up; no detection "
                           "delay. Stage 1 only; failures after the T+176.5 s throttle-down not modelled."),
-        ("Caveats", "1. Steered results are an upper bound: each program is optimised knowing t_f (real guidance must be "
-                    "adaptive). 2. No engine-out trim against the 15° gimbal limit. 3. No attitude-rate limit: α can step "
-                    "at t_f (Profiles tab). 4. Aerodynamic normal force not in the equations of motion (checked after the "
-                    "fact, Physics_checks). 5. Constant effective Isp. 6. Optimiser not global: early-time steered margins "
-                    "are lower bounds on the model optimum. 7. Model-family error ±40 m/s or more."),
+        ("Limitations (optimistic)", "The real 'fatal before' times are later than reported because of: "
+                    "1. no engine-out trim: with one engine of the ring out the thrust line is off-axis and the two "
+                    "survivors must also hold the aero moment at α, within the 15° gimbal (not checked; now the largest "
+                    "open item); 2. each program optimised knowing t_f, and α steps at t_f (Profiles tab): a 1–2 s "
+                    "detection delay or a 2–5 °/s α rate limit costs < 1 m/s (notebook §6c), but a lookup table of optima "
+                    "needs entries every ≤ 10 s (interpolating between the sweep times costs up to ≈ 90 m/s); "
+                    "3. aero normal force not in the equations of motion (≤ 0.09 g, Physics_checks), C_D independent of α; "
+                    "4. constant effective Isp; stage-2 drag neglected."),
+        ("Limitations (other)", "Conservative: no throttle-up of the surviving engines; optimiser not global (early-time "
+                    "margins are lower bounds). Unknown / either: clean shutdown (no fratricide); q·α ≤ 200 kPa·deg is an "
+                    "assumed limit, not a structures number; failure times T+10–120 s only, linear in between, before "
+                    "T+10 s not simulated; stage 1 only, no failures after the T+176.5 s throttle-down; Daily tab "
+                    "interpolates the loss in inclination between Apr 6 and May 16 (checked at Apr 28 to 0.2 m/s); no winds or "
+                    "dispersions; no range-safety / IIP check; model-family error ±40 m/s or more. Full table: notebook "
+                    "section 8."),
         ("Survivability", "Fatal = no orbit or margin below the criterion. Conservative latest fatal time = first simulated "
                           "time from which every later time survives (every earlier failure counted fatal). Estimate = "
                           "linear interpolation across that bracket. Fatal fraction = latest fatal time / nominal "
@@ -146,6 +148,7 @@ def main():
     tabs = [("Inputs", "reserve, allowance, engines, failure probability (edit here)"),
             ("Headline", "steered (headline) vs held vs foreknowledge, margin triples per case and failure time"),
             ("Survivability", "latest fatal failure time per case, criterion and policy"),
+            ("Daily", "every day of the launch period: margin vs engine-out time, latest fatal time (Figure 3)"),
             ("Reliability", "P(success) from the fatal fractions; p sweep"),
             ("Sensitivity", "steered margin after TMI for all 9 limit settings"),
             ("Programs", "each pitch program alone at the headline setting"),
@@ -165,7 +168,6 @@ def main():
         ws.cell(r, 1, k).font = f_norm; ws.cell(r, 2, v).font = f_norm; r += 1
     ws.column_dimensions["A"].width = 22; ws.column_dimensions["B"].width = 120
 
-    # ================= Inputs =================
     wi = wb.create_sheet("Inputs")
     title(wi, "Inputs", "Blue: from Stage2Sim / the runs (change only by re-running). Yellow: enter values.")
     header(wi, 3, ["Input", "Value", "Unit", "Source / note"], [40, 14, 10, 90])
@@ -184,12 +186,10 @@ def main():
         put(wi, i, 1, k, f_norm); put(wi, i, 3, u, f_norm); put(wi, i, 4, s, f_norm)
         put(wi, i, 2, v, f_data, fmt)
     wi["B9"].fill = fill_in
-    # B10 implied p: link to Survivability (C3 11, after TMI, held) fatal fraction, filled after that tab is built
     wi["B11"] = '=IF(ISNUMBER(B9),B9,B10)'; wi["B11"].font = f_form; wi["B11"].number_format = "0.00%"
     REF_RES, REF_ALL, REF_TBO, REF_N, REF_R, REF_P = ("Inputs!$B$4", "Inputs!$B$5", "Inputs!$B$6", "Inputs!$B$7",
                                                       "Inputs!$B$8", "Inputs!$B$11")
 
-    # ================= Headline =================
     wh = wb.create_sheet("Headline")
     title(wh, f"Margin after engine-out — steered ({eot.set_lab(eot.HEADLINE)}) vs held vs foreknowledge [m/s]",
           "After TMI is data; beyond reserve (+ allowance) are formulas on Inputs. 'no orbit' = the vehicle does not "
@@ -208,7 +208,7 @@ def main():
                      for tf in T_FAILS] + [("nominal", None, float(NOMINAL.loc[c, "margin_after_TMI_ms"]), None)]
         for tf, b, held, fk in rows_case:
             put(wh, r, 1, c, f_norm); put(wh, r, 2, tf if tf != "nominal" else "none (nominal)", f_norm)
-            if b is None:                                   # nominal row: no failure, same margin for all policies
+            if b is None:
                 for col in (3, 11, 14):
                     put(wh, r, col, held, f_data, "+0;-0;0")
             else:
@@ -227,7 +227,6 @@ def main():
             r += 1
     wh.freeze_panes = "C4"
 
-    # ================= Survivability =================
     wsv = wb.create_sheet("Survivability")
     title(wsv, "Survivability — latest fatal engine-out time [s after liftoff]",
           "Fatal = no orbit or margin below the criterion. Conservative / estimate / bracket are data "
@@ -249,7 +248,6 @@ def main():
         put(wsv, i, 14, s.note if isinstance(s.note, str) else "", f_norm)
         sv_row[(s.case, s.criterion, s.policy)] = i
     wsv.freeze_panes = "F4"; wsv.auto_filter.ref = f"A3:N{3 + len(SURV)}"
-    # compact view: steered headline vs held
     r0 = 6 + len(SURV)
     wsv.cell(r0, 1, "Compact view — conservative latest fatal time [s] (estimate in brackets), links to the table above").font = f_bold
     header(wsv, r0 + 1, ["case", "criterion", "held", "steered headline", "steered tightest", "steered loosest",
@@ -265,11 +263,95 @@ def main():
             put(wsv, rr, 7, f'=G{sv_row[(c, crit, "kick held (AE443_EngineOut)")]}', f_link, "0")
             put(wsv, rr, 8, f'=G{sv_row[(c, crit, "steered headline")]}', f_link, "0")
             rr += 1
+    DD = pd.read_csv(RES / "AE443_EngineOut_daily.csv")
+    GAP = eot.load_gapruns(RES / "AE443_EngineOutSteered_gapruns.csv")
+    GZ = GAP[(GAP.t_detect == 0) & (GAP.alpha_rate == 0)]
+    NOM = {c: float(NOMINAL.loc[c, "margin_after_TMI_ms"]) for c in CASES}
+    NOM["May 16"] = float(GZ[GZ.job == "nominal"].margin.iloc[0])
+    INC = {**{c: CASES[c][0] for c in CASES}, "May 16": float(GZ[GZ.case == "May 16"].inc_deg.iloc[0])}
+    LOSS = eot.engine_out_loss(RAW, NOM, cases=list(CASES))
+    LOSS.loc["May 16"] = [NOM["May 16"] - eot.best(GZ, "May 16", tf, *eot.HEADLINE).margin for tf in T_FAILS]
+    T_DENSE = sorted(set(GZ[(GZ.case == "Apr 6") & (GZ.job != "nominal")].t_fail) - set(T_FAILS))
+    T_ALL = sorted(set(T_FAILS) | set(T_DENSE))
+    L6 = {tf: LOSS.loc["Apr 6", tf] if tf in T_FAILS else NOM["Apr 6"] - eot.best(GZ, "Apr 6", tf, *eot.HEADLINE).margin
+          for tf in T_ALL}
+    wd = wb.create_sheet("Daily")
+    title(wd, "Every launch day: margin after TMI [m/s] if one engine fails at T+t (steered, "
+              f"{eot.set_lab(eot.HEADLINE)})",
+          "margin(day, t) = nominal margin of the day − loss(day, t); loss(day, t) = loss Apr 6 + w·Δ, w = (i Apr 6 − i day) / "
+          "(i Apr 6 − i May 16): linear in parking inclination between the two simulated days (row 7), checked at Apr 28 "
+          "(row 10). C3 has no effect (C3 11 = Apr 6). Apr 6 dense times (T+15, 25, 30, 35, 50, 75 s) and May 16 from the "
+          "gap runs (faster optimiser: losses slightly high if anything). Colours: red no TMI, orange uses the reserve, "
+          "yellow uses the allowance, green keeps both. Figure: Figures tab.")
+    C0 = 6
+    col = {tf: C0 + j for j, tf in enumerate(T_ALL)}
+    put(wd, 4, 1, "engine-out time [T+ s]", f_bold); wd.merge_cells("A4:D4")
+    put(wd, 4, 5, "incl. [deg]", f_bold).fill = fill_hdr
+    labels = {5: "loss, Apr 6 (simulated; dense times: gap runs)", 6: "loss, May 16 (simulated, gap runs)",
+              7: "Δ = May 16 − Apr 6 (linear in t between the sweep times)", 8: "loss, Apr 28 (simulated)",
+              9: "loss, Apr 28 interpolated in inclination", 10: "check: interpolated − simulated",
+              11: "loss, C3 11 (simulated; Apr 6 geometry)"}
+    for r, lab in labels.items():
+        put(wd, r, 1, lab, f_norm); wd.merge_cells(f"A{r}:D{r}")
+    put(wd, 5, 5, INC["Apr 6"], f_data, "0.00"); put(wd, 6, 5, INC["May 16"], f_data, "0.00")
+    put(wd, 8, 5, INC["Apr 28"], f_data, "0.00"); put(wd, 11, 5, INC["C3 11"], f_data, "0.00")
+    sweep_cols = [col[t] for t in T_FAILS]
+    for tf in T_ALL:
+        j, L = col[tf], get_column_letter(col[tf])
+        put(wd, 4, j, tf, f_bold, "0").fill = fill_hdr
+        put(wd, 5, j, float(L6[tf]), f_data, "0.0")
+        if tf in T_FAILS:
+            put(wd, 6, j, float(LOSS.loc["May 16", tf]), f_data, "0.0")
+            put(wd, 7, j, f"={L}6-{L}5", f_form, "0.0")
+            put(wd, 8, j, float(LOSS.loc["Apr 28", tf]), f_data, "0.0")
+            put(wd, 9, j, f"={L}5+($E$5-$E$8)/($E$5-$E$6)*{L}7", f_form, "0.0")
+            put(wd, 10, j, f"={L}9-{L}8", f_form, "0.00")
+            put(wd, 11, j, float(LOSS.loc["C3 11", tf]), f_data, "0.0")
+        else:
+            lo, hi = max(c for c in sweep_cols if c < j), min(c for c in sweep_cols if c > j)
+            Lo, Hi = get_column_letter(lo), get_column_letter(hi)
+            put(wd, 7, j, f"={Lo}7+({L}4-{Lo}4)/({Hi}4-{Lo}4)*({Hi}7-{Lo}7)", f_form, "0.0")
+    last_c = C0 + len(T_ALL) - 1
+    dcols = (["launch date", "inclination [deg]", "C3 [km²/s²]", "nominal margin after TMI", "inclination weight w"]
+             + [f"margin after TMI, engine out T+{tf:.0f} s" for tf in T_ALL]
+             + [f"steered: fatal before [s], {k}" for k in ("TMI ≥ 0 (cons.)", "TMI ≥ 0 (est.)", "beyond reserve (cons.)",
+                                                           "beyond reserve (est.)", "beyond res.+allow. (cons.)",
+                                                           "beyond res.+allow. (est.)")]
+             + ["held: fatal before [s], TMI ≥ 0 (cons.)", "held: fatal before [s], TMI ≥ 0 (est.)"])
+    header(wd, 13, dcols, [12, 10, 9, 11, 10] + [10] * len(T_ALL) + [12] * 6 + [12, 12])
+    src_cols = [f"steered_{t}_latest_fatal_{k}_s" for t in ("TMI", "reserve", "allowance") for k in ("cons", "est")] + \
+               ["held_TMI_latest_fatal_cons_s", "held_TMI_latest_fatal_est_s"]
+    for i, r in enumerate(DD.itertuples(index=False), 14):
+        put(wd, i, 1, r.date, f_norm); put(wd, i, 2, r.inc_deg, f_data, "0.00"); put(wd, i, 3, r.C3_km2s2, f_data, "0.000")
+        put(wd, i, 4, r.nominal_margin_after_TMI_ms, f_data, "+0;-0")
+        put(wd, i, 5, f"=($E$5-B{i})/($E$5-$E$6)", f_form, "0.000")
+        for j in range(C0, last_c + 1):
+            L = get_column_letter(j)
+            put(wd, i, j, f"=$D{i}-({L}$5+$E{i}*{L}$7)", f_form, "+0;-0")
+        for j, c in enumerate(src_cols, last_c + 1):
+            put(wd, i, j, getattr(r, c), f_data, "0")
+    last = 13 + len(DD)
+    rng = f"{get_column_letter(C0)}14:{get_column_letter(last_c)}{last}"
+    for rule in (CellIsRule(operator="lessThan", formula=["0"], fill=PatternFill("solid", fgColor="F1A7A7")),
+                 CellIsRule(operator="lessThan", formula=[REF_RES], fill=PatternFill("solid", fgColor="F6C2AC")),
+                 CellIsRule(operator="lessThan", formula=[f"{REF_RES}+{REF_ALL}"], fill=PatternFill("solid", fgColor="FCDFA0")),
+                 CellIsRule(operator="greaterThanOrEqual", formula=[f"{REF_RES}+{REF_ALL}"],
+                            fill=PatternFill("solid", fgColor="A9DCA9"))):
+        rule.stopIfTrue = True
+        wd.conditional_formatting.add(rng, rule)
+    wd.freeze_panes = "B14"; wd.auto_filter.ref = f"A13:{get_column_letter(len(dcols))}{last}"
+    L6v = np.array([L6[t] for t in T_ALL])
+    delta = np.interp(T_ALL, T_FAILS, (LOSS.loc["May 16"] - LOSS.loc["Apr 6"]).to_numpy())
+    w = (INC["Apr 6"] - DD.inc_deg.to_numpy()) / (INC["Apr 6"] - INC["May 16"])
+    n_ok = np.isclose(DD[[f"steered_margin_after_TMI_tf{tf:.0f}_ms" for tf in T_ALL]].to_numpy(),
+                      DD.nominal_margin_after_TMI_ms.to_numpy()[:, None] - (L6v[None, :] + w[:, None] * delta[None, :]),
+                      atol=0.06).all()
+    assert n_ok, "Daily CSV margins do not match the Daily-tab formulas: re-run AE443_EngineOutSteered"
+
     i_held = sv_row[("C3 11", "after TMI", "kick held (AE443_EngineOut)")]
     wi["B10"] = f"=(1-{REF_R})/({REF_N}*Survivability!J{i_held})"; wi["B10"].font = f_link
     wi["B10"].number_format = "0.00%"
 
-    # ================= Reliability =================
     wr = wb.create_sheet("Reliability")
     title(wr, "Reliability illustration — P(success) ≈ 1 − N·p·f (not a reliability analysis)",
           "N, p from Inputs (enter your own p in Inputs!B9). f = fatal fraction from Survivability. Independent engines, "
@@ -304,7 +386,6 @@ def main():
                 put(wr, rr, 4 + k, f"=1-{REF_N}*{cl}${r0 + 2}*$C{rr}", f_form, "0.00%")
             rr += 1
 
-    # ================= Sensitivity / Programs =================
     wsn = wb.create_sheet("Sensitivity")
     settings = [(q, a) for q in eot.QA_SET for a in eot.AM_SET]
     title(wsn, "Steered margin after TMI [m/s] for every limit setting (envelope: best over equal-or-tighter settings)",
@@ -353,7 +434,6 @@ def main():
                 put(wp, r, 3 + k, b.params if b.orbit else "no orbit", f_data)
             r += 1
 
-    # ================= re-fly: Trajectory, Physics_checks, Loss_budget, Profiles =================
     traj, pc, lb, prof = [], [], [], []
     veh = g["vehicle"]()
     for c, (inc, c3) in CASES.items():
@@ -386,8 +466,8 @@ def main():
                 n2, n4 = es.normal_force_g(g, H, 2.0), es.normal_force_g(g, H, 4.0)
                 iq = 1 + int(np.argmax(H["q"][1:]))
                 pc.append(dict(case=c, t_fail=tf, program=b.kind, setting=f"{b.qa} / {b.am:.0f}°", margin_csv=b.margin,
-                               margin_rerun=m, diff=m - b.margin, max_alpha=np.abs(H["alpha_deg"]).max(), alpha_cap=20.0,
-                               max_qa=H["qalpha_kPa_deg"].max(), qa_limit=200.0, closure=L["closure"],
+                               margin_rerun=m, diff=m - b.margin, max_alpha=np.abs(H["alpha_deg"]).max(), alpha_cap=eot.HEADLINE[1],
+                               max_qa=H["qalpha_kPa_deg"].max(), qa_limit=float(eot.HEADLINE[0]), closure=L["closure"],
                                ideal_minus_rocket_eq=L["ideal"] - L["rocket_eq"], N_CNa2=n2.max(), N_CNa4=n4.max()))
                 traj.append(dict(case=c, t_fail=tf, program=b.kind, t_bo=H["t"][-1], extra_burn=H["t"][-1] - T_BO_NOM,
                                  meco_h_km=H["h"][-1] / 1e3, meco_vi=H["v_i"][-1], meco_gam_air=H["gam"][-1],
@@ -405,7 +485,7 @@ def main():
     del g["KICK_CASE"]
     PC = pd.DataFrame(pc)
     assert (PC["diff"].abs() < 1.0).all() and (PC.closure.abs() < 1.0).all(), PC
-    assert (PC.max_alpha <= 20.0 + 1e-9).all() and (PC.max_qa <= 200.0 + 1e-6).all()
+    assert (PC.max_alpha <= PC.alpha_cap + 1e-9).all() and (PC.max_qa <= PC.qa_limit + 1e-6).all()
 
     wt = wb.create_sheet("Trajectory")
     title(wt, f"Headline steered trajectories ({eot.set_lab(eot.HEADLINE)}) — re-flown",

@@ -1,7 +1,4 @@
-"""Engine-out stage 1 (src/kairos/engine_out.py) against Stage2Sim's own stage-1 model.
-
-Slow: executes AE443_Stage2Sim.ipynb up to the baseline ascent (~1 min). Deselect with ``-m "not slow"``.
-"""
+"""Engine-out stage 1 (src/kairos/engine_out.py) against Stage2Sim's own stage-1 model."""
 from pathlib import Path
 
 import numpy as np
@@ -35,12 +32,11 @@ def test_engine_out_burnout_time_and_mass(g):
     H = eo.simulate_s1i_eo(g, g["KICK"], veh, t_fail=t_f, frac=frac)
     m_f = veh["m0_1"] - g["T1"] * t_f / g["c1"]
     t_bo = t_f + (m_f - veh["mf_1"]) * g["c1"] / (frac * g["T1"])
-    assert frac * g["T1"] / veh["mf_1"] < veh["a_cap"]          # premise: no throttle-down on two engines
+    assert frac * g["T1"] / veh["mf_1"] < veh["a_cap"]
     assert H["t"][-1] == pytest.approx(t_bo, abs=1e-9)
     assert H["m"][-1] == pytest.approx(veh["mf_1"], rel=1e-9)
-    # mass flow drops to frac of nominal at t_f
     i = np.searchsorted(H["t"], [t_f - 1.0, t_f + 1.0])
-    dt = np.diff(H["t"])                                         # the kick row repeats a time stamp (dt = 0)
+    dt = np.diff(H["t"])
     mdot = -np.diff(H["m"]) / np.where(dt > 0, dt, np.nan)
     assert mdot[i[0]] == pytest.approx(g["T1"] / g["c1"], rel=1e-9)
     assert mdot[i[1]] == pytest.approx(frac * g["T1"] / g["c1"], rel=1e-9)

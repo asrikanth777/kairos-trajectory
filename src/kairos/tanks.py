@@ -1,26 +1,10 @@
-"""Propellant-tank liquid head under axial acceleration, for tank pressure design.
-
-Inputs:
-* Charlie's tank tables (data/inputs/*_fluid_columns.csv): liquid column height h [m] and volume V [m^3] per tank
-  vs time in *his* burn simulation. Only the V -> h geometry is used here, never his timeline.
-* The baseline Stage2Sim histories (stage 1, stage-2 ascent, TMI), loaded with kairos.engine_out.load_stage2sim.
-
-Per tank and time: propellant mass (stage propellant split by the stage's mixture ratio), V = m / rho,
-h = h(V) from Charlie's table, axial load factor n = (T - D) / (m g0), liquid head n*h [m] and hydrostatic pressure
-rho g0 n h [Pa] at the tank bottom. SI units throughout; kPa only where a name says so.
-
-Assumptions (stated in the workbook): quasi-static axial head only (no slosh, lateral or dynamic loads); h is the
-liquid height above the tank bottom/outlet; constant mixture ratio; no residuals, boil-off or feed-line head;
-ullage pressure belongs to p_MEOP; coast and staging gaps excluded (n ~ 0, settling not modelled).
-"""
+"""Propellant-tank liquid head under axial acceleration, for tank pressure design."""
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 TANKS = ("S1_CH4", "S1_LOX", "S2_CH4", "S2_LOX")
-# kg/m^3, implied by Charlie's propellant masses / initial table volumes (verified by check_densities):
-# S1 LOX 1123.0 vs S2 LOX 1122.9 — per-stage values so V round-trips through each stage's table.
 RHO = {"S1_CH4": 447.4, "S1_LOX": 1123.0, "S2_CH4": 447.4, "S2_LOX": 1122.9}
 CSV = {"S1": ("stage1_burn_fluid_columns.csv",),
        "S2": ("stage2_ascent_fluid_columns.csv", "stage2_tmi_fluid_columns.csv")}
@@ -28,9 +12,7 @@ COL = {"CH4": ("fuel_volume_m3", "fuel_column_height_m"), "LOX": ("oxidizer_volu
 
 
 def load_tables(data_dir):
-    """{tank: (V ascending [m^3], h ascending [m])}. Stage-2 ascent and TMI files are joined (the TMI file's first
-    row repeats the ascent file's last row and is dropped after checking it matches). Raises if any table is not
-    strictly monotonic, so that h(V) is single valued and increasing."""
+    """{tank: (V ascending [m^3], h ascending [m])}. Stage-2 ascent and TMI files are joined (the TMI file's first row repeats the ascent file's last row and is dropped after checking it matches). Raises if any table is not strictly monotonic, so that h(V) is single valued and increasing."""
     data_dir = Path(data_dir)
     out = {}
     for st, files in CSV.items():
@@ -47,12 +29,11 @@ def load_tables(data_dir):
     return out
 
 
-V_TOL_M3 = 1e-4   # m^3: table end points vs m/rho (Charlie's rounding is ~1e-5 m^3); same as check_densities
+V_TOL_M3 = 1e-4
 
 
 def h_of_V(table, V, tank="", tol_m3=V_TOL_M3):
-    """Liquid height [m] by linear interpolation in the tank table; raises if V is more than tol_m3 outside the
-    table (within it, V is clipped to the table end points)."""
+    """Liquid height [m] by linear interpolation in the tank table; raises if V is more than tol_m3 outside the table (within it, V is clipped to the table end points)."""
     Vt, ht = table
     V = np.asarray(V, float)
     if np.any(V < Vt[0] - tol_m3) or np.any(V > Vt[-1] + tol_m3):
@@ -69,8 +50,7 @@ def stage_props(CH):
 
 
 def check_densities(CH, tables, tol_m3=V_TOL_M3):
-    """Initial volume m0/rho vs the table's full volume, per tank. Returns {tank: (implied rho, V error [m^3])};
-    raises if any error exceeds tol_m3."""
+    """Initial volume m0/rho vs the table's full volume, per tank. Returns {tank: (implied rho, V error [m^3])}; raises if any error exceeds tol_m3."""
     m0, _ = stage_props(CH)
     res = {}
     for k in TANKS:
@@ -92,11 +72,7 @@ def _resample(t, *ys, dt):
 
 
 def rerun_baseline(g, dt):
-    """Re-integrate the baseline (kick g["KICK"] held) with RK4 step dt [s] in all three burns, using Stage2Sim's own
-    functions (no edits): stage 1 via kairos.engine_out.simulate_s1i_eo with no failure (identical algorithm to
-    simulate_s1i), stage-2 guidance re-solved by ascent(dt=dt), TMI ignition re-solved by solve_tmi(dt=dt) and flown
-    by fly_tmi(dt=dt). The coast and the 4 s staging coast keep Stage2Sim's steps (thrust off). Mirrors Stage2Sim §7.
-    Returns dict(H, B, h_tmi, t_ign_s2, t_seco, t_tmi_ign, t_teco, y_end, margin_after_TMI_ms)."""
+    """Re-integrate the baseline (kick g["KICK"] held) with RK4 step dt [s] in all three burns, using Stage2Sim's own functions (no edits): stage 1 via kairos.engine_out.simulate_s1i_eo with no failure (identical algorithm to simulate_s1i), stage-2 guidance re-solved by ascent(dt=dt), TMI ignition re-solved by solve_tmi(dt=dt) and flown by fly_tmi(dt=dt). The coast and the 4 s staging coast keep Stage2Sim's steps (thrust off). Mirrors Stage2Sim §7. Returns dict(H, B, h_tmi, t_ign_s2, t_seco, t_tmi_ign, t_teco, y_end, margin_after_TMI_ms)."""
     from kairos import engine_out as eo
     orig = g["simulate_s1i"]
     g["simulate_s1i"] = lambda kick, veh, **kw: eo.simulate_s1i_eo(g, kick, veh, dt=dt)
@@ -111,7 +87,7 @@ def rerun_baseline(g, dt):
     phi_ign, _ = g["solve_tmi"](r_t, m_ins, phi_imp, dt=dt)
     t_coast = (phi_ign - B["y"][1]) / n_orb
     y, t = B["y"].copy(), 0.0
-    while t < t_coast - 1e-9:                                   # coast, thrust off (Stage2Sim: 1 s RK4 steps)
+    while t < t_coast - 1e-9:
         dt_ = min(1.0, t_coast - t)
         y = g["rk4_t"](g["derivs_s2"], y, t, dt_, None, g["T2"], g["c2"], veh["a_cap"], mu, False); t += dt_
     t_tmi, y_end, h_tmi = g["fly_tmi"](y, dt=dt, record=True)
@@ -123,9 +99,7 @@ def rerun_baseline(g, dt):
 
 
 def history(g, tables, dt=0.5, run=None):
-    """DataFrame on a dt grid per burn (stage 1, stage-2 ascent, TMI) from a Stage2Sim namespace g loaded through
-    TMI (stop_key="t_teco"). Columns: t_s (T+), phase, t_phase_s, n_axial, and per tank V_m3, h_m, nh_m, p_hydro_kPa.
-    ``run``: optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing g's."""
+    """DataFrame on a dt grid per burn (stage 1, stage-2 ascent, TMI) from a Stage2Sim namespace g loaded through TMI (stop_key="t_teco"). Columns: t_s (T+), phase, t_phase_s, n_axial, and per tank V_m3, h_m, nh_m, p_hydro_kPa. ``run``: optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing g's."""
     if g["FAIR_M"] != 0:
         raise NotImplementedError("fairing mass in stage-2 mass history is not handled")
     run = run or {k: g[k] for k in ("H", "B", "h_tmi", "t_ign_s2", "t_tmi_ign")}
@@ -133,14 +107,12 @@ def history(g, tables, dt=0.5, run=None):
     m0, mr = stage_props(g["CH"])
     a_cap = veh["a_cap"]
     phases = []
-    # stage 1: thrust along the air-relative velocity, drag axial; stage-2 tanks full
     D = H["q"] * g["S_REF"] * g["CD_FN"](H["mach"])
     T = np.minimum(g["T1"], a_cap * H["m"])
     tg, (m, n) = _resample(H["t"], H["m"], (T - D) / (H["m"] * g0), dt=dt)
     mp1 = np.maximum(m - veh["mf_1"], 0.0)
     phases.append(("S1 burn", tg, tg - tg[0], n,
                    {"S1": mp1, "S2": np.full_like(tg, m0["S2_CH4"] + m0["S2_LOX"])}))
-    # stage-2 ascent and TMI: no drag term in Stage2Sim; stage-1 tanks gone
     for name, hist, t_start in (("S2 ascent", B["hist"], run["t_ign_s2"]), ("TMI", h_tmi, run["t_tmi_ign"])):
         mh = hist[:, 5]
         tg, (m, n) = _resample(hist[:, 0], mh, np.minimum(g["T2"], a_cap * mh) / (mh * g0), dt=dt)

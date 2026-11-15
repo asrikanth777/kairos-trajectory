@@ -37,15 +37,61 @@ def test_latest_fatal_all_survive_and_nominal_fails():
 
 
 def test_latest_fatal_runs_to_meco_and_flags_non_monotonic():
-    r = eot.latest_fatal(T, [5.0, -5.0, -1.0], T_BO, 99.0, 0.0)      # fails at the last simulated time
+    r = eot.latest_fatal(T, [5.0, -5.0, -1.0], T_BO, 99.0, 0.0)
     assert (r["lo"], r["hi"]) == (40.0, T_BO) and r["nonmono"] and "monotonic" in r["note"]
     assert r["est"] == pytest.approx(40.0 + 1.0 / 100.0 * (T_BO - 40.0))
+
+
+def test_margin_map_interpolates_and_masks():
+    m = eot.margin_map([500.0, 600.0], T, [700.0, 500.0, 300.0], 100.0, [5.0, 10.0, 30.0, 70.0, 100.0, 120.0])
+    np.testing.assert_allclose(m[0], [nan, -200.0, 100.0, 350.0, 500.0, nan])
+    np.testing.assert_allclose(m[1] - m[0], [nan, 100, 100, 100, 100, nan])
+    with pytest.raises(ValueError):
+        eot.margin_map([500.0], T, [nan, 500.0, 300.0], 100.0, [20.0])
+    m2 = eot.margin_map([500.0, 600.0], T, [[700.0, 500.0, 300.0], [600.0, 400.0, 200.0]], 100.0, [10.0, 30.0])
+    np.testing.assert_allclose(m2, [[-200.0, 100.0], [0.0, 300.0]])
+
+
+def test_loss_by_inclination_linear():
+    L = eot.loss_by_inclination([50.0, 30.0, 40.0], 50.0, [100.0, 50.0], 30.0, [80.0, 40.0])
+    np.testing.assert_allclose(L, [[100.0, 50.0], [80.0, 40.0], [90.0, 45.0]])
+
+
+GAP = ROOT / "results" / "AE443_EngineOutSteered_gapruns.csv"
+
+
+@pytest.mark.skipif(not (SWEEP.exists() and REFINED.exists() and GAP.exists()), reason="engine-out run CSVs not present")
+def test_inclination_interpolation_predicts_apr28():
+    """The per-day map interpolates the loss in inclination between Apr 6 (54.6°) and May 16 (28.45°); Apr 28 (51.2°, simulated) is predicted to within 0.5 m/s."""
+    old = pd.read_csv(ROOT / "results" / "AE443_EngineOut_sweep.csv")
+    nominal = old[old.policy == "nominal"].set_index("case").margin_after_TMI_ms.to_dict()
+    _, _, RAW = eot.load_runs(SWEEP, REFINED)
+    L = eot.engine_out_loss(RAW, nominal, cases=["Apr 6", "Apr 28"])
+    G = eot.load_gapruns(GAP)
+    Z = G[(G.t_detect == 0) & (G.alpha_rate == 0)]
+    nom16 = float(Z[Z.job == "nominal"].margin.iloc[0])
+    L16 = [nom16 - eot.best(Z, "May 16", tf, *eot.HEADLINE).margin for tf in eot.T_FAILS]
+    inc = {d: float(Z[Z.case == d].inc_deg.iloc[0]) for d in ("Apr 6", "May 16")}
+    daily = pd.read_csv(ROOT / "results" / "AE443_LaunchPeriod_daily.csv").set_index("date")
+    pred = eot.loss_by_inclination([daily.loc["2033-04-28", "inc_deg"]], inc["Apr 6"], L.loc["Apr 6"], inc["May 16"], L16)
+    assert np.abs(pred[0] - L.loc["Apr 28"].to_numpy()).max() < 0.5
+
+
+@pytest.mark.skipif(not (SWEEP.exists() and REFINED.exists()), reason="engine-out run CSVs not present")
+def test_engine_out_loss_day_independent():
+    """The per-day map rests on this: the loss is the same for Apr 6, Apr 28 and C3 11 to within 2 m/s."""
+    old = pd.read_csv(ROOT / "results" / "AE443_EngineOut_sweep.csv")
+    nominal = old[old.policy == "nominal"].set_index("case").margin_after_TMI_ms.to_dict()
+    _, _, RAW = eot.load_runs(SWEEP, REFINED)
+    L = eot.engine_out_loss(RAW, nominal)
+    assert np.isfinite(L.to_numpy()).all() and (np.diff(L.to_numpy(), axis=1) < 0).all()
+    assert (L.max() - L.min()).max() < 2.0
 
 
 @pytest.mark.skipif(not (SWEEP.exists() and REFINED.exists()), reason="engine-out run CSVs not present")
 def test_envelope_monotonic_and_merge_keeps_best():
     SW, RF, RAW = eot.load_runs(SWEEP, REFINED)
-    assert len(RAW) == len(SW)                                    # refined settings are a subset of the sweep's
+    assert len(RAW) == len(SW)
     m = SW.merge(RF, on=eot.KEY).merge(RAW, on=eot.KEY)
     assert (m.margin.fillna(-1e9) >= np.maximum(m.margin_x.fillna(-1e9), m.margin_y.fillna(-1e9)) - 1e-9).all()
     for c in SW.case.unique():
