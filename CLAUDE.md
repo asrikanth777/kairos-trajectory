@@ -35,7 +35,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 |---|---|---|
 | Transfer | Type I | |
 | Launch period | Apr 6 – May 23, 2033 (48 d) | `AZ_HOLD = 1.5°` above FAA 37° limit; Apr 1–5 conditional on range ruling |
-| Parking orbit | 250 km circular | Restart-failure lifetime argument; 200 km (+98 m/s) is a known lever, revisit before final review |
+| Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 15–35 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
 | Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open |
 | Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
 | Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
@@ -62,7 +62,9 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 - Not modelled: dispersions/winds, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
   IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
   `AE443_EngineOutSteered`, `AE443_IIP`, `AE443_MissedPass`, `AE443_GimbalTrim`.
-- Orbit-lifetime numbers are crude (US76, no solar-activity correction).
+- Orbit lifetime (`kairos.lifetime`): NRLMSIS 2.1, orbit- and local-time-averaged, F10.7 70/100/155/180 (SWPC Cycle
+  24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
+  (isothermal above 86 km).
 
 ## Snapshot of results — 2026-11-03 (verify against `results/` before quoting)
 

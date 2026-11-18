@@ -15,7 +15,7 @@ Not yet applied to the sheet. Values from Stage2Sim / LaunchPeriod / daily CSV o
 | ASC-003 | ≤ 0.657, TECO 11,939 kg, 5 g | At 6 g: 0.788 baseline TECO, 0.764 at C3 11, 0.672 at dry mass; floor 0.65 holds 6 g above 9,836 kg (margin 0.022) |
 | ASC-004 | kick 1.36° | 1.362° (optional) |
 | ASC-007 | Sep T+180.2 s, 94.6 km | T+178.7 s, 92.8 km; 4 s coast; S2 ignition T+182.7 s |
-| ORB-002 | "Record the reason for 250 km" | Restart-failure lifetime (≈13–110 d vs 2–19 d at 200 km); costs 98 m/s; revisit before final review |
+| ORB-002 | "Record the reason for 250 km" | Restart-failure lifetime: tumbling 15–35 d at 250 km vs 3–5 d at 200 km over F10.7 70–180 (end-on 82–198 d vs 18–30 d; `docs/lifetime_solar_2026-11-18.md`, 2026-11-18); costs 98 m/s; needs a required-lifetime basis; revisit before final review |
 | ORB-003 | 14–17 min across period | 6.2–17.9 min (6.2 on May 16, due-east opportunity) |
 | TMI-002 | 88.5 s, 46 s, 0.89 m/s | 84.4 s, 45 s (3.03°), 0.83 m/s |
 | PERF-001 | +573 / +323 / +223 | +568 / +318 / +218; reserve 250 m/s and Isp confirmed; PROP-PERF-003 (≥ 100 m/s) still conflicts |

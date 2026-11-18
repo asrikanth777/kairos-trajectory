@@ -19,3 +19,4 @@ Run from the repo root with the venv active:
 | `test_dispersions.py` | `dispersions` | Sampling σ; failure counting; slow: one-at-a-time rows reproduce the Stage2Sim §9b tornado |
 | `test_engine_out*.py` | `engine_out`, `engine_out_steer`, `engine_out_tables` | Engine-out burnout and mass flow; steering limits, loss closure; survivability tables |
 | `test_tanks.py` | `tanks` | Tank head history |
+| `test_lifetime.py` | `lifetime` | Decay quadrature vs closed forms (ρ ∝ a^-½, isothermal layer); areas and β; orbit sampling; Harris–Priester table; NRLMSIS rises with F10.7 and agrees with H–P at F10.7 155 |

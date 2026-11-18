@@ -26,6 +26,7 @@ ORDER = [
     "AE443_LaunchPeriod.ipynb",  # writes results/AE443_LaunchPeriod_daily.csv
     "iip_trace.py",            # needs the daily CSV
     "missed_pass.py",          # needs the daily CSV
+    "lifetime.py",             # orbit lifetime vs solar activity -> results/AE443_Lifetime*.csv (needs pymsis)
     "engine_out_iip.py",       # needs the daily CSV and the EngineOutSteered run CSVs
     "AE443_Stage1Impact.ipynb",
     "AE443_IIP.ipynb",

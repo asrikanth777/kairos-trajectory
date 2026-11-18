@@ -19,7 +19,10 @@ for _i in range(7):
 
 
 def us76(z):
-    """(T [K], p [Pa], rho [kg/m^3], a [m/s]) at geometric altitude z [m]; isothermal above 86 km (ascent drag only)."""
+    """(T [K], p [Pa], rho [kg/m^3], a [m/s]) at geometric altitude z [m]; isothermal above 86 km (ascent drag only).
+    Vs NRLMSIS (F10.7 70-155, checked 2026-11-18): within +20 % up to 120 km (+10-17 % at 115 km, so the fairing
+    jettison time from 1/2 rho V^3 is slightly late, i.e. conservative), then far too thin as the real thermosphere
+    heats up: x0.05 at 150 km, ~1e-7 at 250 km. Never use it for orbital drag or lifetime; use kairos.lifetime."""
     z = max(z, 0.0); h = R0_US76 * z / (R0_US76 + z)
     if h >= _H_B[-1]:
         T = _T_B[-1]; p = _P_B[-1] * np.exp(-G0 * (h - _H_B[-1]) / (R_GAS * T))

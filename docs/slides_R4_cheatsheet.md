@@ -41,7 +41,7 @@ Six slides: overview, changes since SDR, CONOPS, launch window, margin, sensitiv
 **If asked:**
 
 - *Why not keep 165 days?* It costs the spacecraft +0.65 km/s of arrival v∞.
-- *Why 250 km, not 200?* Lifetime after a failed restart. 200 km is worth +98 m/s and is on the open-items list.
+- *Why 250 km, not 200?* Lifetime after a failed restart: tumbling, 2–5 weeks at 250 km vs 3–5 days at 200 km across 2033 solar activity (NRLMSIS; `docs/lifetime_solar_2026-11-18.md`). 200 km is worth +98 m/s and is on the open-items list.
 
 ## 3. CONOPS
 
@@ -154,6 +154,6 @@ All values m/s.
 - *What about engine-out?* Not in this talk. Short answer: after T+31 s, losing 1 of 3 engines still reaches Mars on every day with the 100 m/s allowance kept. Proposed requirement T+35 s (TBR on the q·α limit).
 - *Is 35.8 kPa max-q OK?* The structural q / q·α limit is an open data request to structures.
 - *Why 2033 for the "2034 opportunity"?* The departure season opens spring 2033. Instructor sign-off in writing is still open.
-- *What isn't modelled?* Winds and dispersions, missed-pass TMI, impact-point trace (Cape Hatteras), Bermuda days. Orbit lifetime is crude (US76, no solar activity).
+- *What isn't modelled?* Winds and dispersions, missed-pass TMI, impact-point trace (Cape Hatteras), Bermuda days. Orbit lifetime: NRLMSIS with a 2033 solar-activity bracket since 2026-11-18 (constant mass, circular decay).
 
 **Sources:** `docs/slides_R4_outline.md`; `results/AE443_LaunchPeriod_daily.csv` (period, worst/best day, windows, flight time checked 2026-11-10); Stage2Sim (timeline, loss budget, sensitivities); `scripts/slide_figs_conops_blocks.py` (CONOPS figure).

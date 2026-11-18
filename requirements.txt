@@ -10,5 +10,6 @@ numpy
 openpyxl
 pandas
 pyerfa
+pymsis
 pytest
 scipy
