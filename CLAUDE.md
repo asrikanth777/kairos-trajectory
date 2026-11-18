@@ -40,7 +40,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 | Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
 | Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
 | Stage 1 | 3× Raptor 3, expendable; gimbal 15° engine capability (published figure), 5.8° limit applied in team sims and the engine layout | Ring radius ≈ 1.17 m; layouts in `docs/figures/` (engine_layout, vehicle_layout: CG/CP, 65.13 m stack) |
-| Reserve | 250 m/s (≈736 kg) held inside the propellant left at TECO | Confirm with Charlie it's not "all of it" |
+| Reserve | 250 m/s (≈736 kg) held inside the propellant left at TECO | Flight performance reserve for dispersions only; residuals booked separately as inert mass, on top (decided 2026-11-18; residuals 0.21–0.53 % cost 94–234 m/s, run). Sizing basis TBD with Charlie |
 | Unmodelled-loss allowance | 100 m/s | |
 | Yaw penalty | stage-2 basis, 12.3 m/s | |
 | Fairing | no mass in baseline; jettison T+201 s (½ρV³ < 1,135 W/m²) | `FAIR_M` switch, 1,500 kg placeholder |
