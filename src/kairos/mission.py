@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from kairos import atmosphere
-from kairos.constants import HW7, Earth
+from kairos.constants import EARTH, Earth
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class Mission:
     atm: str = "us76"                    # key into kairos.atmosphere.MODELS
     q_fm_jettison_Wm2: float = 1135.0    # fairing jettison when ½ρV³ drops below this (assumed criterion)
     t_sep_delay_s: float = 60.0          # spacecraft separation after TECO (placeholder)
-    earth: Earth = HW7
+    earth: Earth = EARTH                 # WGS-84 sphere (kairos.constants); HW7 for the golden regression only
 
     @property
     def lat(self):

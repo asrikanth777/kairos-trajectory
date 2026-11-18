@@ -1,6 +1,10 @@
 """The refactored ascent (kairos.vehicle / mission / stage1 / stage2 / ascent / flight) reproduces the numbers of the
 notebook-based Stage2Sim it replaced (tests/golden/stage2sim_golden.json, made by tests/golden/make_golden.py on
-commit 4ccda6c). Same algorithm and steps, so agreement is to rounding, not "close enough"."""
+commit 4ccda6c). Same algorithm and steps, so agreement is to rounding, not "close enough".
+
+The notebook used the HW7 Earth (mu 3.986e14, R 6378 km). The baseline moved to WGS-84 on 2026-11-18, so this file pins
+Mission(earth=HW7): it checks the algorithm, not the baseline numbers. The JSON cannot be regenerated (make_golden.py
+only runs on 4ccda6c)."""
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -9,13 +13,14 @@ import numpy as np
 import pytest
 
 from kairos import ascent, flight, losses
+from kairos.constants import HW7
 from kairos.mission import Mission
 from kairos.vehicle import baseline_vehicle
 
 ROOT = Path(__file__).resolve().parents[1]
 G = json.loads((ROOT / "tests" / "golden" / "stage2sim_golden.json").read_text())
 K = G["KICK"]
-VEH, MIS = baseline_vehicle(), Mission()
+VEH, MIS = baseline_vehicle(), Mission(earth=HW7)
 
 
 def close(a, b, rtol=1e-9, atol=1e-6):
@@ -54,7 +59,7 @@ def test_fixed_kick_variants(name):
 
 
 def test_baseline_flight_timeline_and_losses():
-    F = flight.baseline()
+    F = flight.baseline(VEH, MIS)
     assert F["KICK"] == K
     for k, g in G["flight"].items():
         if k == "n_tmi":
@@ -69,7 +74,7 @@ def test_baseline_flight_timeline_and_losses():
 @pytest.mark.slow
 def test_section9_sensitivity_rows():
     """Stage2Sim §9 rows: bounded kick search warm-started from the baseline guidance."""
-    gs = flight.baseline_guess()
+    gs = flight.baseline_guess(VEH, MIS)
     rows = {"cap 4.5 g": (replace(VEH, a_cap_g=4.5), MIS), "cap 5.0 g": (replace(VEH, a_cap_g=5.0), MIS),
             "cap 6.0 g (baseline)": (VEH, MIS), "adapter outside (+400 kg)": (VEH.with_mass(s2_kg=400.0), MIS),
             "payload + adapter outside (+4,713 kg)": (VEH.with_mass(s2_kg=4713.0), MIS),
@@ -88,9 +93,9 @@ def test_section9_sensitivity_rows():
 
 @pytest.mark.slow
 def test_optimisers():
-    R = ascent.kick_bounded(VEH, MIS, guess=flight.baseline_guess())
+    R = ascent.kick_bounded(VEH, MIS, guess=flight.baseline_guess(VEH, MIS))
     close(R["kick"], G["best_bounded"]["kick"], rtol=1e-6); close(R["margin"], G["best_bounded"]["margin"], rtol=1e-8)
-    R, k = ascent.kick_scan(VEH, MIS, guess=flight.baseline_guess())
+    R, k = ascent.kick_scan(VEH, MIS, guess=flight.baseline_guess(VEH, MIS))
     g = G["eo_best_kick_nominal"]
     close(k, g["kick"], rtol=1e-6); close(R["dv_avail"], g["dv_avail"], rtol=1e-8)
 
@@ -98,13 +103,13 @@ def test_optimisers():
 def test_engine_out_fixed_kick():
     from kairos import engine_out as eo
     for key, g in G["engine_out"].items():
-        R = eo.run(VEH, MIS, K, t_fail=float(key.split("_")[-1]), guess=flight.baseline_guess())
+        R = eo.run(VEH, MIS, K, t_fail=float(key.split("_")[-1]), guess=flight.baseline_guess(VEH, MIS))
         if g is None:
             assert R is None
         else:
             check_asc(R, g)
     close(eo.s1_event_times(VEH, 60.0, 2 / 3), G["eo_event_times_60"])
-    s = eo.summarize(eo.run(VEH, MIS, K, t_fail=60.0, guess=flight.baseline_guess()), K, 8.43, MIS)
+    s = eo.summarize(eo.run(VEH, MIS, K, t_fail=60.0, guess=flight.baseline_guess(VEH, MIS)), K, 8.43, MIS)
     assert s == G["eo_summarize_60"]
 
 
@@ -120,7 +125,7 @@ def test_steered_engine_out(name):
     from kairos import engine_out_steer as es
     from kairos.steering import Steering
     g = G["steered"][name]
-    R, H = es.fly(VEH, MIS, K, 60.0, Steering(**STEER[name]), guess=flight.baseline_guess())
+    R, H = es.fly(VEH, MIS, K, 60.0, Steering(**STEER[name]), guess=flight.baseline_guess(VEH, MIS))
     close(H["y"], g["s1_end"]); assert len(H["t"]) == g["n"]
     close(np.max(np.abs(H["alpha_deg"])), g["max_alpha"]); close(np.max(H["qalpha_kPa_deg"]), g["max_qalpha"])
     if g["asc"] is None:
@@ -136,8 +141,8 @@ def test_dispersion_sample():
     from kairos import dispersions as dsp
     from kairos import engine_out as eo
     g = G["dispersion_sample"]
-    R = eo.run(VEH, MIS, K, veh=None, guess=flight.baseline_guess()) if False else \
-        ascent.try_fly(dsp.perturb(VEH, g["sample"]), MIS, K, guess=flight.baseline_guess())
+    R = eo.run(VEH, MIS, K, veh=None, guess=flight.baseline_guess(VEH, MIS)) if False else \
+        ascent.try_fly(dsp.perturb(VEH, g["sample"]), MIS, K, guess=flight.baseline_guess(VEH, MIS))
     check_asc(R, g["asc"], rtol=1e-8)
 
 
@@ -145,7 +150,7 @@ def test_tank_peaks():
     import pandas as pd
     from kairos import tanks
     T = tanks.load_tables(ROOT / "data" / "inputs")
-    P = tanks.peaks(tanks.history(flight.baseline(), T, dt=0.5)).round(9)
+    P = tanks.peaks(tanks.history(flight.baseline(VEH, MIS), T, dt=0.5)).round(9)
     ref = pd.DataFrame(G["tanks_peaks"])
     for c in ref.columns:
         if ref[c].dtype.kind in "fi":

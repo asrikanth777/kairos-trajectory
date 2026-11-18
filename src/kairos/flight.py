@@ -81,7 +81,7 @@ def baseline(veh=None, mis=None):
     return fly(veh, mis, kick)
 
 
-def baseline_guess():
-    """(θ0, k) of the baseline stage-2 guidance: the warm start the batch code uses."""
-    B = baseline()["B"]
+def baseline_guess(veh=None, mis=None):
+    """(θ0, k) of the baseline stage-2 guidance: the warm start the batch code uses (defaults as baseline())."""
+    B = baseline(veh, mis)["B"]
     return B["th0"], B["k"]

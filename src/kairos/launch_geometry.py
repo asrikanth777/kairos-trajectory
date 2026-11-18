@@ -17,11 +17,12 @@ from astropy.time import Time
 from astropy.coordinates import SkyCoord, TETE, GCRS, EarthLocation, CartesianRepresentation
 import astropy.units as u
 
+from kairos.constants import E2_WGS84
+
 D, R = np.radians, np.degrees
 PAD_NAME   = "LC-39A"
 PAD_LAT_GD = 28.60833
 PAD_LON    = -80.60444
-E2_WGS84   = 6.69437999014e-3
 PAD_LAT    = R(np.arctan((1 - E2_WGS84) * np.tan(D(PAD_LAT_GD))))
 SIDEREAL_DEG_PER_DAY = 360.98564736629
 TDB_MINUS_UTC_S = 69.184

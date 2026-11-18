@@ -9,7 +9,7 @@ Run from the repo root with the venv active:
 
 | File | Module | What it pins |
 |---|---|---|
-| `test_golden.py` | `vehicle`, `mission`, `stage1`, `stage2`, `ascent`, `flight`, `losses`, engine-out, steering, dispersions, tanks | Every number of the pre-refactor Stage2Sim notebook to rounding (`golden/stage2sim_golden.json`, made by `golden/make_golden.py` on commit 4ccda6c): baseline, 13 fixed-kick variants, timeline, losses, §9 rows, optimisers, engine-out, steered cases, tank peaks |
+| `test_golden.py` | `vehicle`, `mission`, `stage1`, `stage2`, `ascent`, `flight`, `losses`, engine-out, steering, dispersions, tanks | Every number of the pre-refactor Stage2Sim notebook to rounding (`golden/stage2sim_golden.json`, made by `golden/make_golden.py` on commit 4ccda6c): baseline, 13 fixed-kick variants, timeline, losses, §9 rows, optimisers, engine-out, steered cases, tank peaks. Pinned to `Mission(earth=HW7)` (the notebook's Earth); the baseline is WGS-84 since 2026-11-18 |
 | `test_lambert_geometry.py` | `lambert`, `launch_geometry`, `transfer` | Curtis Ex. 5.2; near-Hohmann; planes containing the asymptote; launch time and Apr 28 asymptote reproduce the daily CSV; handbook case 2033-04-06 / 178 d |
 | `test_ephemeris.py` | `ephemeris` | Kernel download verification (no network) |
 | `test_tmi.py` | `tmi` (`results/AE443_tables.json` from `scripts/gen_tables.py`) | Table shape; = daily CSV; = a fresh model run at the baseline; slow: one inclination regenerated |

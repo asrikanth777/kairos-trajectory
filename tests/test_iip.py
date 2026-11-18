@@ -151,7 +151,7 @@ def test_matches_two_body_integration(h_m, phi, vr, vt, t_s):
 
 
 def test_custom_mu_and_surface_radius():
-    """Stage2Sim uses HW7 constants (mu 3.986e14, Rp 6378e3): the function must honour them."""
+    """Non-default mu / surface radius (here the legacy HW7 set, mu 3.986e14, R 6378e3): the function must honour them."""
     mu, rs = 3.986e14, 6378e3
     r, v = iip.plane_to_eci(rs + 8.0e4, 0.12, 1200.0, 3500.0, np.radians(41.2), *PAD_GD)
     out = iip.impact_point(r, v, 178.7, mu=mu, r_surf=rs)

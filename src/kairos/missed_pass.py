@@ -13,9 +13,11 @@ Finite-burn loss is handled by the caller (kairos.tmi.fb_loss), as in AE443_Laun
 import numpy as np
 from scipy.optimize import brentq, minimize_scalar
 
-MU_E = 3.986004418e14       # m^3/s^2, WGS-84 / EGM96
-R_E = 6378137.0             # m, WGS-84 equatorial radius
-J2 = 1.08262668e-3          # EGM96 (Vallado Table D-1)
+
+from kairos.constants import EARTH, J2  # noqa: F401  (J2 re-exported: missed_pass.J2)
+
+MU_E = EARTH.mu             # m^3/s^2, WGS-84 (kairos.constants)
+R_E = EARTH.r_m             # m, WGS-84 equatorial radius
 
 
 def j2_rates(a_m, i_rad, mu=MU_E, r_e=R_E, j2=J2):

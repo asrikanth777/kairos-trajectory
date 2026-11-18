@@ -14,10 +14,11 @@ Students, Ch. 2-3 (conic equation, Kepler's equation for ellipse and hyperbola);
 """
 import numpy as np
 
-MU_E = 3.986004418e14       # [m^3/s^2] WGS-84
-R_E = 6378137.0             # [m] WGS-84 equatorial radius
-OMEGA_E = 7.2921159e-5      # [rad/s]
-E2_WGS84 = 6.69437999014e-3
+from kairos.constants import EARTH, E2_WGS84  # noqa: F401  (E2_WGS84 re-exported: iip.E2_WGS84)
+
+MU_E = EARTH.mu             # [m^3/s^2] WGS-84 (kairos.constants)
+R_E = EARTH.r_m             # [m] WGS-84 equatorial radius
+OMEGA_E = EARTH.omega       # [rad/s]
 PAD_LC39A_GD = (28.60833, -80.60444)   # LC-39A geodetic lat, lon [deg]; secondary source (OrbitCalcs gap 9)
 
 _NAN = dict(lat_gc_deg=np.nan, lat_gd_deg=np.nan, lon_deg=np.nan, t_fall_s=np.nan, t_impact_s=np.nan)
