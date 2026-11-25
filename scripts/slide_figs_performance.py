@@ -73,8 +73,10 @@ def fig_ascent():
 def fig_waterfall():
     from kairos import flight, losses
     b = losses.budget(flight.baseline())
-    ideal, v_ins, v_rot = b["dv_ideal_integrated"], b["v_ins"], b["v_rot"]
-    grav, drag, steer, yaw, kick = b["gravity"], b["drag"], b["steering"], b["yaw"], b["kick_resid"]
+    # Start from the rocket-equation Δv (Charlie's sizing). ∫T/m in the planar sim (dv_ideal_integrated) already excludes
+    # the out-of-plane thrust component, so starting there and subtracting the yaw penalty would count it twice.
+    ideal, v_ins, v_rot = b["dv_vehicle"], b["v_ins"], b["v_rot"]
+    grav, drag, steer, yaw = b["gravity"], b["drag"], b["steering"], b["yaw"]
     tmi, tmi_ideal = b["tmi_dv"], b["tmi_ideal"]
     kg_left, left, kg_res = b["left_kg"], b["left_ms"], b["reserve_kg"]
     beyond_res, final = b["beyond_res"], b["beyond_allow"]
@@ -84,7 +86,7 @@ def fig_waterfall():
              ("Gravity loss", -grav, GREY),
              ("Steering loss\n(inertial frame)", -steer, GREY),
              ("Drag loss", -drag, GREY),
-             (f"Yaw penalty\n{yaw:.0f} (net of {kick:+.0f} closure)", -(yaw + kick), GREY),
+             ("Yaw penalty\n(out-of-plane pad speed)", -yaw, GREY),
              (f"TMI burn\n{tmi_ideal:,.0f} ideal + {tmi - tmi_ideal:.0f} finite-burn", -tmi, BLUE)]
     closure = sum(v for _, v, _ in steps)
     assert abs(closure - left) < 2, f"waterfall does not close: {closure:.1f} vs {left}"
