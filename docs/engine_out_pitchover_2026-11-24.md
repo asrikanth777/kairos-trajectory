@@ -1,7 +1,8 @@
 # Stage-1 engine-out on the finite pitch-over: what guidance does (2026-11-24)
 
-**Status: decided by Adi 2026-11-24. Not implemented yet.** Until it is, the engine-out and dispersion studies fly the
-old instant kick (`docs/pitchover_2026-11-24.md` §6).
+**Status: decided by Adi 2026-11-24. Implemented on branch `engine-out-pitchover` (`stage1.fly`, steering kind
+"freeze"); comparison in `scripts/engine_out_po_compare.py` (§7).** The stored engine-out and dispersion studies still fly
+the old instant kick (`docs/pitchover_2026-11-24.md` §6) until they are rerun.
 
 Tags: *(src)* = read in a source, *(run)* = computed by this repo's code, *(derived)* = hand calculation from sourced or
 run numbers, *(assumption)* = our choice.
@@ -70,11 +71,19 @@ thrust-to-weight, tilt program and loads.
 
 **Rule.** At an engine failure at t_f, stage 1 keeps flying the nominal sequence (rise, pitch-over or blend, whichever
 it is in) until t_f + t_detect. From then on the existing optimised post-failure α program (`kairos.steering.Steering`,
-the law the steered study already uses for later failures) takes over from the current state. The α command is
-continuous at the handover.
+the law the steered study already uses for later failures) takes over from the current state.
+
+**Handover α (Adi, 2026-11-24, option (a)): α may jump at the handover.** The steering program starts at whatever α it
+is optimised to, as it already does for failures after the pitch-over (α = 0 there). This matches the stored headline
+results, which have no α-rate limit; the rate-limited case stays a variant. Forcing continuity would need an α-rate
+number we would have to source.
+
+**Failure during the rise.** With t_detect = 0 the failure is known before T+10 s, so no pitch-over is flown: the vehicle
+stays vertical to T+10 s (D1) and the steering program starts there.
 
 **Variant run alongside: chi-freeze.** At t_f + t_detect, hold the thrust attitude constant for a freeze length chosen
-by optimisation per failure time, then hand over to the gravity turn. This copies Saturn V's method and makes the
+by optimisation per failure time, then ramp α to 0 over 6 s (the Ares I blend) and fly a gravity turn. Freeze length is
+counted from detection; for a failure during the rise the held attitude is vertical. This copies Saturn V's method and makes the
 headline's optimism visible.
 
 **Defence.**
@@ -114,12 +123,13 @@ already has a `t_detect` variant).
 4. Clearance assumes our erector is no taller than the stack. There is no erector design (D1).
 5. No winds, no attitude dynamics. These are the same limits as the nominal pitch-over.
 
-## 6. Implementation and check plan (next, not started)
+## 6. Implementation and check plan (done on the branch except item 4)
 
 1. `stage1.fly`: allow t_f during the rise and the pitch-over, following D1/D2. Add a chi-freeze steering kind for the
    variant.
-2. Tests: T+12 and T+20 s failures keep the nominal attitude until t_detect; the α command is continuous at the
-   handover; a T+3 s failure is refused with a clear message.
+2. Tests (`tests/test_pitchover.py`): nominal attitude kept until t_fail + t_detect, then the steering law; a failure in
+   the rise steers from T+10 s with no pitch-over; mass flow drops at t_fail; a T+3 s failure is refused; chi-freeze
+   holds then ramps.
 3. Small check: Apr 6, failures at T+6, 10, 15, 20, 25 s, headline and chi-freeze. Compare with the instant-kick results
    at the same times.
 4. Then rerun the steered sweep and the dispersion Monte Carlo on the pitch-over (hours, by hand), and remove the

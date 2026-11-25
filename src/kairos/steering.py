@@ -4,7 +4,13 @@ Moved from kairos.engine_out_steer. A Steering object is passed to kairos.stage1
 (α = 0). Programs (α in deg, t from the trigger):
   * "knots"  — α piecewise linear through (0, T/2, T), params (α0, α1, α2), T = trigger -> burnout;
   * "lintan" — linear-tangent pitch tan θ = tan θ0 − k·1e-2·t, params (θ0 [deg], k [1e-2/s]);
-  * "rate"   — flight-path angle driven at a constant rate for a duration, params (rate [deg/s], duration [s]).
+  * "rate"   — flight-path angle driven at a constant rate for a duration, params (rate [deg/s], duration [s]);
+  * "freeze" — chi-freeze (Saturn V, Boeing D5-15555-4 Fig. 2-16 and §2.3): thrust attitude held at its value at the
+               trigger for a duration, then the nominal pitch-over program resumes, shifted later by the freeze
+               (attitude falls at the nominal rate from the held value down to the nominal end-of-pitch-over
+               attitude; skipped if already below it), then α ramps to 0 over FREEZE_BLEND_S. params (duration [s]);
+               the resume target comes from stage1 (make_program resume=). Variant only
+               (docs/engine_out_pitchover_2026-11-24.md D2, §7); not in PROGRAMS, so the stored sweeps are unchanged.
 α is clipped to ±min(alpha_max, (q·α)_max / q) and optionally rate-limited.
 """
 from dataclasses import dataclass
@@ -12,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 PROGRAMS = ("knots", "lintan", "rate")
+FREEZE_BLEND_S = 6.0                     # chi-freeze exit ramp [s]: the Ares I pitch-over blend (PitchOver.blend_s)
 ALPHA_MAX_DEG = 10.0
 PSF_PA = 47.880259                       # 1 lbf/ft^2 [Pa]
 
@@ -62,8 +69,11 @@ def alpha_limit_deg(q_Pa, qa_max_kPa_deg, alpha_max_deg=ALPHA_MAX_DEG):
     return min(alpha_max_deg, qa_max_kPa_deg / (q_Pa / 1e3))
 
 
-def make_program(kind, params, t_f, t_bo, gam_f_deg):
-    """Commanded alpha [deg] as a function of (t, gamma_air [deg]). gam_f_deg: air-relative flight-path angle at t_f."""
+def make_program(kind, params, t_f, t_bo, gam_f_deg, alpha_f_deg=0.0, resume=None):
+    """Commanded alpha [deg] as a function of (t, gamma_air [deg]). gam_f_deg / alpha_f_deg: air-relative flight-path
+    angle and angle of attack when the program starts (alpha_f is nonzero only after a pitch-over hand-off; only
+    "freeze" uses it). resume ("freeze" only): (rate [deg/s], end attitude [deg]) of the nominal pitch-over to resume
+    after the hold; None = no resume (hold, then ramp out)."""
     T = max(t_bo - t_f, 1e-6)
     if kind == "knots":
         a = np.asarray(params, float)
@@ -79,6 +89,17 @@ def make_program(kind, params, t_f, t_bo, gam_f_deg):
             tau = t - t_f
             return (gam_f_deg + rate * tau) - gam if tau <= dur else 0.0
         return f
+    if kind == "freeze":
+        dur = max(float(params[0]), 0.0)
+        th_hold = gam_f_deg + alpha_f_deg
+        rate, th_end = resume if resume is not None else (1.0, th_hold)
+        th_end = min(th_end, th_hold)                     # never pitch back up
+        t_r = dur + (th_hold - th_end) / rate             # end of the resumed pitch-over, from t_f [s]
+        def f(t, gam):
+            tau = t - t_f
+            th = th_hold if tau <= dur else max(th_hold - rate * (tau - dur), th_end)
+            return (th - gam) * float(np.clip(1.0 - (tau - t_r) / FREEZE_BLEND_S, 0.0, 1.0))
+        return f
     raise ValueError(kind)
 
 
@@ -92,4 +113,6 @@ def start_grid(kind, alpha_max=ALPHA_MAX_DEG):
         return [(th0, k) for th0 in (30.0, 45.0, 60.0, 75.0, 85.0) for k in (0.5, 1.0, 2.0, 4.0)]
     if kind == "rate":
         return [(r, d) for r in (-0.5, 0.0, 0.25, 0.5, 1.0) for d in (10.0, 30.0, 60.0, 120.0, 250.0)]
+    if kind == "freeze":                  # Saturn V's suggested schedule spans 0-60 s
+        return [(d,) for d in (0.0, 5.0, 10.0, 20.0, 30.0, 45.0, 60.0, 90.0)]
     raise ValueError(kind)

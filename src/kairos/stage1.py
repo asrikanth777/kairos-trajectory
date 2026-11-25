@@ -13,6 +13,7 @@ pitch-over (Mission.pitchover = steering.PitchOver; kick_deg unused), then gravi
 velocity) unless a steering law adds α. Thrust T = min(T_max, a_cap·m) (throttle to hold the acceleration cap), constant exhaust velocity.
 """
 from dataclasses import replace
+from functools import lru_cache
 
 import numpy as np
 
@@ -113,8 +114,15 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
     if po is not None and kick_deg is not None:      # turn parameter = pitch rate [deg/s] in pitch-over mode
         po = replace(po, rate_deg_s=float(kick_deg))
     po_out = {}
-    if po is not None and np.isfinite(t_fail) and t_fail <= t_kick:
-        raise NotImplementedError("engine failure before the end of the finite pitch-over is not modelled")
+    if po is not None and np.isfinite(t_fail):
+        # docs/engine_out_pitchover_2026-11-24.md §2.3: below thrust = weight at the failure the vehicle cannot climb
+        # (two Raptors: before ~T+5.6 s). Not flown; counted as vehicle loss near the pad.
+        m_f = veh.m0_1 - T1 * min(t_fail, t_sw) / c1
+        if frac * T1 < m_f * mis.earth.mu / Rp**2:
+            raise RuntimeError(f"engine out at T+{t_fail:g} s: thrust {frac * T1 / 1e6:.2f} MN below weight "
+                               f"{m_f * mis.earth.mu / Rp**2 / 1e6:.2f} MN, vehicle cannot climb")
+    # pitch-over hands over to the steering law at t_steer if that falls inside it (decision D2)
+    t_handover = t_steer if (po is not None and st is not None and np.isfinite(t_fail)) else np.inf
 
     def limited(prog_):
         """prog_ with the rate limit about a_prev (the rate-limited alpha at the start of the step)."""
@@ -141,10 +149,12 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
         vertical = t_end <= t_kick + 1e-9
         failed = t_end > t_fail + 1e-9
         T_max = frac * T1 if failed else T1
-        steer = st is not None and t_end > t_steer + 1e-9 and not vertical
+        steer = st is not None and t_end > t_steer + 1e-9 and not vertical and t_end > t + 1e-9
         if steer and prog is None:
-            prog = limited(make_program(st.kind, st.params, t_steer, t_bo, np.degrees(air(y)[3])))
-            a_prev[:] = [0.0, t]
+            al0 = rows[-1][11]                    # α at the handover (0 except after a pitch-over hand-off)
+            resume = _freeze_resume(veh, mis, po, dt, w_in, grav) if st.kind == "freeze" and po is not None else None
+            prog = limited(make_program(st.kind, st.params, t_steer, t_bo, np.degrees(air(y)[3]), al0, resume))
+            a_prev[:] = [al0, t]
         if steer:
             f = lambda tt, yy: derivs_steered(tt, yy, veh, mis, T_max, c1, w_in, prog, st.qa_max, st.alpha_max,
                                               grav, st.normal_force)
@@ -165,9 +175,9 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
                 al = 0.0
             rec(t, y, vertical, al)
         if abs(t_end - t_kick) < 1e-9 and po is not None:
-            y, t, po_out = _pitchover(y, t, po, veh, mis, T1, c1, w_in, grav, dt, rec, air, t_sw)
-            if np.isfinite(t_fail) and t_fail < t:
-                raise NotImplementedError("engine failure before the end of the finite pitch-over is not modelled")
+            if t_handover > t + 1e-9:             # else: failure detected during the rise, steering starts now (D1/D2)
+                y, t, po_out = _pitchover(y, t, po, veh, mis, T1, c1, w_in, grav, dt, rec, air, t_sw,
+                                          t_fail=t_fail, frac=frac, t_stop=t_handover)
         elif abs(t_end - t_kick) < 1e-9:
             vta = y[3] - w_in * y[0]; Va = np.hypot(y[2], vta); ga = np.radians(90.0 - kick_deg)
             y[2], y[3] = Va * np.sin(ga), Va * np.cos(ga) + w_in * y[0]
@@ -181,35 +191,68 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
                 normal_force=False if st is None else st.normal_force, pitchover=po, **po_out)
 
 
-def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw):
+@lru_cache(maxsize=64)
+def _freeze_resume(veh, mis, po, dt, w_in, grav):
+    """(rate [deg/s], end attitude [deg]) of the nominal pitch-over that the chi-freeze resumes. End attitude = θ at
+    the nominal phase-A end (90° − rate × nominal duration), so the resumed program is the nominal one shifted later
+    by the freeze (Saturn V: the time-based tilt program resumes, Boeing D5-15555-4 §2.3). Fixed-duration mode needs
+    no flight; the q-trigger mode takes the trigger time from the nominal (no-failure) flight."""
+    if po.duration_s is not None:
+        return po.rate_deg_s, 90.0 - po.rate_deg_s * po.duration_s
+    H0 = fly(veh, replace(mis, pitchover=po), po.rate_deg_s, dt=dt, w_in=w_in, grav=grav)
+    return po.rate_deg_s, float(H0["theta_po_trig_deg"])
+
+
+def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw, t_fail=NOMINAL,
+               frac=ENGINES_OUT_FRAC, t_stop=np.inf):
     """Finite pitch-over from t (= end of the vertical rise), see steering.PitchOver. Phase A: thrust attitude
     θ = 90° − rate·(t − t0) until q ≥ end_q_Pa (checked after each step, so the trigger is late by < dt) or for
     duration_s (exact). Phase B: α ramps linearly from its phase-A end value to 0 over blend_s. Advances y, t and
-    records every step through rec. Returns (y, t, dict of pitch-over results)."""
+    records every step through rec. Returns (y, t, dict of pitch-over results).
+
+    Engine-out (docs/engine_out_pitchover_2026-11-24.md D2): thrust is frac·T_max after t_fail (steps are split at
+    t_fail), and the sequence stops at t_stop (failure + detection, when a steering law takes over); then the dict
+    has t_po_stop and the keys of the phases not reached are absent."""
     t0 = t
     theta = lambda tt: 90.0 - po.rate_deg_s * (tt - t0)
-    step = lambda f, t_, y_: derivs_steered(t_, y_, veh, mis, T_max, c, w_in, f, None, 90.0, grav)
+    thrust = lambda t_end_: frac * T_max if t_end_ > t_fail + 1e-9 else T_max
+    step = lambda f, T_, t_, y_: derivs_steered(t_, y_, veh, mis, T_, c, w_in, f, None, 90.0, grav)
+
+    def advance(f, h):
+        """One step of length ≤ h, cut at t_fail and t_stop; returns (y, t, stopped)."""
+        nonlocal y, t
+        for edge in (t_fail, t_stop):
+            if t + 1e-9 < edge < t + h:
+                h = edge - t
+        y = rk4(lambda tt, yy: step(f, thrust(t + h), tt, yy), t, y, h); t += h
+        return abs(t - t_stop) < 1e-9
+
+    stop = lambda: (y, t, dict(t_po_stop=t, **out))
+    out = {}
     cmd_a = lambda tt, gam: theta(tt) - gam
     while True:
         h = dt if po.duration_s is None else min(dt, t0 + po.duration_s - t)
         if h <= 1e-9:
             break
-        y = rk4(lambda tt, yy: step(cmd_a, tt, yy), t, y, h); t += h
+        stopped = advance(cmd_a, h)
         rho, a, Va, ga = air(y)
         al = theta(t) - np.degrees(ga)
         rec(t, y, False, al)
+        if stopped:
+            return stop()
         if po.end_q_Pa is not None and 0.5 * rho * Va**2 >= po.end_q_Pa:
             break
         if theta(t) <= 0.0 or t >= t_sw:
             raise RuntimeError("pitch-over did not reach its end condition before θ = 0 or the throttle-down")
     t_trig, al_trig, th_trig = t, theta(t) - np.degrees(air(y)[3]), theta(t)
+    out = dict(t_po_trig=t_trig, theta_po_trig_deg=th_trig, alpha_po_trig_deg=al_trig)
     cmd_b = lambda tt, gam: al_trig * max(0.0, 1.0 - (tt - t_trig) / po.blend_s) if po.blend_s > 0 else 0.0
     while t < t_trig + po.blend_s - 1e-9:
-        h = min(dt, t_trig + po.blend_s - t)
-        y = rk4(lambda tt, yy: step(cmd_b, tt, yy), t, y, h); t += h
+        stopped = advance(cmd_b, min(dt, t_trig + po.blend_s - t))
         rec(t, y, False, cmd_b(t, None))
-    return y, t, dict(t_po_trig=t_trig, t_po_end=t, theta_po_trig_deg=th_trig, alpha_po_trig_deg=al_trig,
-                      gam_po_end_deg=float(np.degrees(air(y)[3])))
+        if stopped:
+            return stop()
+    return y, t, dict(out, t_po_end=t, gam_po_end_deg=float(np.degrees(air(y)[3])))
 
 
 def staging_state(H, veh, mis, dt=0.1):
