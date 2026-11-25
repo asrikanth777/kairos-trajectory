@@ -12,6 +12,7 @@ import numpy as np
 
 from kairos import atmosphere
 from kairos.constants import EARTH, Earth
+from kairos.pad import PAD_LAT_GC
 from kairos.steering import PitchOver
 
 
@@ -20,7 +21,7 @@ class Mission:
     inc_deg: float = 54.6                # parking-orbit inclination (OrbitCalcs §8, baseline day)
     h_target_m: float = 250e3            # circular parking altitude (team baseline)
     c3_km2s2: float = 8.430              # departure C3 at the baseline launch time
-    lat_deg: float = 28.447              # LC-39A geocentric latitude (orbit geometry)
+    lat_deg: float = PAD_LAT_GC          # pad geocentric latitude (kairos.pad: LC-48 since 2026-11-24, was LC-39A 28.447)
     t_kick_s: float = 10.0               # end of the vertical rise (start of the kick / pitch-over)
     pitchover: PitchOver | None = PitchOver()  # finite pitch-over (baseline since 2026-11-24, docs/pitchover_2026-11-24.md);
                                          # None = the original instantaneous kick (golden regression, engine-out studies)

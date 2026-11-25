@@ -19,7 +19,8 @@ from kairos.constants import EARTH, E2_WGS84  # noqa: F401  (E2_WGS84 re-exporte
 MU_E = EARTH.mu             # [m^3/s^2] WGS-84 (kairos.constants)
 R_E = EARTH.r_m             # [m] WGS-84 equatorial radius
 OMEGA_E = EARTH.omega       # [rad/s]
-PAD_LC39A_GD = (28.60833, -80.60444)   # LC-39A geodetic lat, lon [deg]; secondary source (OrbitCalcs gap 9)
+from kairos.pad import PAD_LAT_GD, PAD_LON, PAD_NAME  # noqa: E402
+PAD_GD = (PAD_LAT_GD, PAD_LON)         # pad geodetic lat, lon [deg] (kairos.pad: LC-48)
 
 _NAN = dict(lat_gc_deg=np.nan, lat_gd_deg=np.nan, lon_deg=np.nan, t_fall_s=np.nan, t_impact_s=np.nan)
 

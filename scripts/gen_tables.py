@@ -9,6 +9,7 @@ ascent physics, then re-run LaunchPeriod and the scripts that read it (scripts/r
 Usage (repo root):  python scripts/gen_tables.py      (~2 min on 8 workers; KAIROS_WORKERS)
 """
 import json
+import math
 import multiprocessing as mp
 import os
 import sys
@@ -20,10 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from kairos import ascent, flight  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
+from kairos.pad import PAD_LAT_GC  # noqa: E402
 from kairos.tmi import TABLES_JSON  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 
-INC_DEG = (28.447, 33.0, 38.0, 43.0, 48.0, 52.0, 54.6, 57.3, 58.05)   # 28.447 = due east from LC-39A
+INC_DEG = (math.ceil(PAD_LAT_GC * 1e3) / 1e3, 33.0, 38.0, 43.0, 48.0, 52.0, 54.6, 57.3, 58.05)   # first = due east from the pad (rounded up: i >= latitude)
 C3_KM2S2 = (8.43, 9.7, 10.955)
 N_WORKERS = int(os.environ.get("KAIROS_WORKERS", 8))
 

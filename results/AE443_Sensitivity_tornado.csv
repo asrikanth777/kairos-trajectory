@@ -1,7 +1,7 @@
 input,adverse_ms,favourable_ms,turn_adverse,turn_favourable,turn_unit,maxq_adverse_kPa,maxq_favourable_kPa
 Stage-2 hardware dry mass ±10% (±547 kg),-182.8737,193.1211,0.5872,0.6027,deg/s,35.6691,35.8844
 Stage-2 Isp ±2% (±7.3 s),-167.7088,167.6185,0.5941,0.5955,deg/s,35.7595,35.7883
-Stage-1 Isp ±2% (±6.8 s),-95.4413,94.8944,0.6097,0.5806,deg/s,36.2355,35.3346
+Stage-1 Isp ±2% (±6.8 s),-95.4412,94.8944,0.6097,0.5806,deg/s,36.2355,35.3346
 "Stage-1 dry mass ±10% (±1,608 kg)",-42.1115,42.5379,0.5732,0.6174,deg/s,35.4558,36.1014
 Stage-1 thrust ±5%,-41.6113,75.0553,0.3375,1.0154,deg/s,31.2110,40.7589
 Drag coefficient ±20%,-7.9980,8.0544,0.5889,0.6009,deg/s,35.4534,36.1060

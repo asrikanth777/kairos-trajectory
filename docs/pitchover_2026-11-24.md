@@ -56,11 +56,15 @@ The 10 s came over from Stage2Sim with no citation. It sits inside the range of 
 | Saturn V (AS-506, Apollo 11) | tower-clearance yaw manoeuvre T+1.7 → 9.7 s, pitch and roll begins T+13.2 s | MPR-SAT-FE-69-9, Table 2-2 *(src)* |
 | **Kairos** | **10 s** | Stage2Sim choice, inside the 4.1–13.2 s range |
 
-Tower clearance: the LC-39A fixed service structure is 105.7 m (347 ft) to the tip of the lightning mast. That is the
-pre-SpaceX figure (NASA KSC facility page, archived 2008) *(src)*; SpaceX has modified the FSS since and I found no
-current height. The vehicle base passes 105.7 m at T+6.7 s and is at 243.8 m, 49 m/s, q = 1.46 kPa at T+10 s *(run)*.
-That clears the old tower by ~140 m. A mission-specific tower height would only move this if the modified FSS is more
-than twice as tall, which is unlikely but **not verified**.
+Tower clearance. **The pad is LC-48, not LC-39A (Adi, 2026-11-24; the code switched the same day, `kairos.pad`).** LC-48 is a "clean pad": "The only fixed structures at the pad include the catch basin and wind
+socks" (NASA fact sheet FS-2021-03-218-KSC) *(src)*. There is no fixed tower; each user brings its own erector. Without
+an erector design, assume it is no taller than the stack, 65.13 m (`docs/figures/vehicle_layout`) *(assumption)*. The
+vehicle base passes 65.13 m at T+5.3 s and is at 238.9 m, 48.8 m/s, q = 1.43 kPa at T+10.0 s *(run)*. For comparison,
+the LC-39A fixed service structure is 105.7 m (347 ft, NASA KSC facility page, archived 2008) *(src)*, passed at T+6.7
+s. Either way, T+10 s clears the structure by more than 130 m.
+
+*Correction 2026-11-24: an earlier version gave 243.8 m, 49 m/s, 1.46 kPa. Those were the T+10.1 s sample (off by one
+step), not T+10.0 s.*
 
 ### 3.2 Pitch-rate range, 0.5–1.5°/s
 

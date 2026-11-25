@@ -23,9 +23,9 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from kairos import iip
+from kairos import iip, pad
 
-PAD_GD = (28.60833, -80.60444)  # LC-39A, geodetic lat / lon [deg]
+PAD_GD = iip.PAD_GD             # the pad (kairos.pad: LC-48), geodetic lat / lon [deg]
 
 
 def _two_body_reference(r0, v0, t_s, mu, r_surf, omega):
@@ -49,8 +49,9 @@ def _wrap(dlon_deg):
 # ---------------------------------------------------------------- latitude and pad
 
 def test_pad_geocentric_latitude():
-    """CLAUDE.md: 28.608 deg geodetic <-> 28.447 deg geocentric."""
-    assert iip.geodetic_to_geocentric_lat(PAD_GD[0]) == pytest.approx(28.447, abs=1e-3)
+    """Old pad LC-39A: 28.608 deg geodetic <-> 28.447 deg geocentric (the value Mission used); LC-48 matches kairos.pad."""
+    assert iip.geodetic_to_geocentric_lat(pad.LC39A_LAT_GD) == pytest.approx(pad.LC39A_LAT_GC, abs=1e-3)
+    assert iip.geodetic_to_geocentric_lat(PAD_GD[0]) == pytest.approx(pad.PAD_LAT_GC, abs=1e-12)
     assert iip.geocentric_to_geodetic_lat(iip.geodetic_to_geocentric_lat(PAD_GD[0])) == pytest.approx(PAD_GD[0], abs=1e-10)
     assert iip.geodetic_to_geocentric_lat(0.0) == 0.0 and iip.geodetic_to_geocentric_lat(90.0) == pytest.approx(90.0)
 

@@ -139,7 +139,8 @@ def draw_inset(fig, g, P, T):
     t_meco = H["t"][-1]
     h_park_km = (g["r_t"] - Rp) / 1e3
     alt = lambda t: float(np.interp(t, np.r_[t1, t2], np.r_[h1, h2]))
-    ev = [(1, 1, 0.0, "Lift-off", "LC-39A", (25, 190)),
+    from kairos.pad import PAD_NAME
+    ev = [(1, 1, 0.0, "Lift-off", PAD_NAME, (25, 190)),
           (2, 1, g["T_KICK"], "Pitch-over", f"T+{g['T_KICK']:.0f} s", (25, 130)),
           (3, 1, H["t"][iq], "Max-q", f"T+{H['t'][iq]:.0f} s · {H['q'][iq] / 1e3:.1f} kPa", (25, 72)),
           (4, 1, t_meco, "MECO + staging", f"T+{t_meco:.0f} s", (265, 15)),

@@ -34,26 +34,33 @@ LAND_JSON = ROOT / "data" / "reference" / "land_ne50m_atlantic.json"
 OUT_TRACES = ROOT / "results" / "AE443_IIP_traces.csv"
 OUT_DAILY = ROOT / "results" / "AE443_IIP_daily.csv"
 
-PAD = iip.PAD_LC39A_GD
+PAD = iip.PAD_GD
 S1_THIN_S = 0.5          # stage-1 history is at 0.1 s; keep every 0.5 s in the trace file
 NEAR_MISS_KM = 200.0     # report at-sea closest approaches to countries within this distance
 FEET_WET_PAD_S = 5.0     # a first land run starting within this time of liftoff is the launch site
 INC_SNAP_DEG = 0.005     # daily-CSV inclination rounding; within this of the pad latitude = due east
 LAUNCH_AREA_KM = 150.0   # IIP points closer than this to the pad are the launch area: excluded from closest-approach
+PAD_COUNTRY = "United States of America"   # land of the launch site (Natural Earth name)
 
 
 def summarize_day(date, inc_deg, turn, turn_unit, dv_avail_ms, beta_rad, tr, names, d_land, d_name, t_meco_s):
     t = tr["t_s"]
     finite = np.isfinite(tr["lat_gd_deg"])
     runs = iip.overflights(t, names)
-    feet_wet = 0.0
-    if runs and runs[0]["t_in_s"] <= FEET_WET_PAD_S:
+    downrange = iip.gc_distance_km(*PAD, tr["lat_gd_deg"], tr["lon_deg"])
+    # Launch-site land: leading land runs that start at the pad, or stay on the pad's own country inside the launch
+    # area. The second case exists because the 1:50m coastline puts LC-48 ~0.5 km offshore, so on some days the IIP
+    # starts "at sea" and then crosses Cape Canaveral itself (2026-11-24); that is the launch site, not an overflight.
+    feet_wet, site = 0.0, None
+    while runs and (runs[0]["t_in_s"] <= FEET_WET_PAD_S or (
+            runs[0]["name"] == PAD_COUNTRY
+            and np.nanmax(downrange[(t >= runs[0]["t_in_s"]) & (t <= runs[0]["t_out_s"])]) <= LAUNCH_AREA_KM)):
         site = runs.pop(0)
+    if site is not None:
         later = t[(t > site["t_out_s"]) & finite]
         feet_wet = float(later[0]) if len(later) else np.nan
     over = {r["name"] for r in runs}
 
-    downrange = iip.gc_distance_km(*PAD, tr["lat_gd_deg"], tr["lon_deg"])
     at_sea = finite & (names == "") & (t >= feet_wet) & (downrange > LAUNCH_AREA_KM)
     speed = np.gradient(np.c_[downrange], t, axis=0)[:, 0]   # IIP ground speed along the track [km/s]
     near = []

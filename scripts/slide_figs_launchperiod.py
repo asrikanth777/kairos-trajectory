@@ -1,5 +1,6 @@
 """Slide versions of the launch-period figures (short titles, large text, minimal annotation).
 Run: python scripts/slide_figs_launchperiod.py"""
+import sys
 from pathlib import Path
 
 import matplotlib.dates as mdates
@@ -7,6 +8,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from kairos.pad import PAD_LAT_GD as PAD_LAT_DEG, PAD_LON as PAD_LON_DEG  # noqa: E402
 CSV = ROOT / "results" / "AE443_LaunchPeriod_daily.csv"
 OUT = ROOT / "results" / "figs" / "slides"
 
@@ -106,7 +109,6 @@ def fig_window(d):
     plt.close(fig)
 
 
-PAD_LAT_DEG, PAD_LON_DEG = 28.60833, -80.60444
 AZ_MAX_DEG = 114.0
 R_E_KM = 6378.137
 RAY_KM = 1900.0

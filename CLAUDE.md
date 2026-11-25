@@ -20,7 +20,9 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 - Governing document: `docs/rfp/AE443_Fall2026_SLV_RFP.pdf`. Key requirements: LV-001, LV-005, LV-009.
 - Payload: ~4,313 kg combined, delivered to TMI. RFP C3 band 8–11 km²/s²; vehicle sized at C3 = 11.
-- Launch site: KSC LC-39A. Pad latitude: 28.447° geocentric for orbit geometry, 28.608° geodetic for maps.
+- Launch site: KSC LC-48 (ground operations' decision, final; Adi 2026-11-24). Pad latitude 28.437° geocentric for orbit
+  geometry, 28.599° geodetic for maps; defined once in `src/kairos/pad.py`. LC-39A (28.447° geocentric) was used until
+  2026-11-24 and is kept only for the golden regression test.
 - "2034 opportunity" = the Earth–Mars departure season opening spring 2033 (synodic period ≈ 780 d). Instructor
   agreement in writing still open.
 - Ephemeris: **DE440s is the baseline** (decided 2026-11-06; replaces the 2026-11-02 DE421 decision). PorkchopPlots
@@ -33,6 +35,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 | Item | Value | Note |
 |---|---|---|
+| Launch site | KSC LC-48 | Decided 2026-11-24 (ground ops); `kairos.pad`; clean pad, no fixed tower (NASA FS-2021-03-218-KSC); `docs/pad_lc48_2026-11-24.md` |
 | Transfer | Type I | |
 | Launch period | Apr 6 – May 23, 2033 (48 d) | `AZ_HOLD = 1.5°` above FAA 37° limit; Apr 1–5 conditional on range ruling |
 | Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 15–35 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
@@ -70,7 +73,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
 
-## Snapshot of results — 2026-11-24, finite pitch-over baseline (verify against `results/` before quoting)
+## Snapshot of results — 2026-11-24, finite pitch-over baseline, pad LC-48 (verify against `results/` before quoting)
 
 - Pitch-over 0.5948 °/s, T+10.0 → 21.8 s (q = 150 psf), gravity turn from T+27.8 s; peak α 1.6°, q·α 10.6 kPa·deg.
 - Margin +568 / +318 / +218 m/s at baseline C3 8.43 (−0.33 vs the old kick); at C3 11 +456 / +206 / +106 (+64 beyond

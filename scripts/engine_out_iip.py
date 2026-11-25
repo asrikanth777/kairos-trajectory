@@ -19,7 +19,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
-from kairos import engine_out_steer as es, engine_out_tables as eot, iip  # noqa: E402
+from kairos import ascent, engine_out_steer as es, engine_out_tables as eot, iip  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
 from kairos.steering import Steering  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
@@ -60,7 +60,8 @@ def job(spec):
     tr = iip.trace(t, r, phi, vr, vt, mis.beta, *PAD, mu=mis.earth.mu, r_surf=mis.earth.r_m)
     names = _LAND.name_at(tr["lat_gd_deg"], tr["lon_deg"])
     d_land, d_name = _LAND.nearest(tr["lat_gd_deg"], tr["lon_deg"])
-    s = summarize_day(spec["date"], spec["inc_deg"], spec["kick_deg"], float(R["dv_avail"]) if R is not None else np.nan,
+    s = summarize_day(spec["date"], spec["inc_deg"], spec["kick_deg"], ascent.turn_unit(mis),
+                      float(R["dv_avail"]) if R is not None else np.nan,
                       mis.beta, tr, names, d_land, d_name, t_meco)
     k_end = np.where(np.isfinite(tr["lat_gd_deg"]))[0][-1]
     s.update(case=spec["case"], t_fail_s=spec["t_fail"], program=spec["kind"] or "turn", flown=flown,

@@ -28,7 +28,6 @@ ROOT = Path(__file__).resolve().parents[1]
 N_WORKERS = int(__import__('os').environ.get('KAIROS_WORKERS', 8))   # each worker holds a full model; 32 at once ran the machine out of memory
 sys.path.insert(0, str(ROOT / "src"))
 from kairos import missed_pass as mp  # noqa: E402
-from kairos.constants import E2_WGS84  # noqa: E402
 from kairos.tmi import fb_loss, dv_avail  # noqa: E402
 from kairos import transfer  # noqa: E402
 
@@ -37,8 +36,7 @@ OUT_CSV = ROOT / "results" / "AE443_MissedPass.csv"
 
 H_PARK_M = 250e3
 A_M = mp.R_E + H_PARK_M
-PAD_LAT_GD, PAD_LON = 28.60833, -80.60444
-PAD_LAT_GC = np.degrees(np.arctan((1 - E2_WGS84) * np.tan(np.radians(PAD_LAT_GD))))
+from kairos.pad import PAD_LAT_GD, PAD_LON, PAD_LAT_GC  # noqa: E402,F401
 SID_DEG_S = 360.98564736629 / 86400.0
 T_INS_S = 470.6          # SECO-1 [s after liftoff]: Stage2Sim 470.6 s at i 54.6, 465.0 s due east (run 2026-11-13)
 ASCENT_ARC_DEG = 15.5    # inertial arc pad -> insertion [deg] = LaunchPeriod ASCENT_ARC; Stage2Sim 15.50 / 15.74 (due east)

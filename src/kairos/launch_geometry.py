@@ -20,13 +20,10 @@ from astropy.time import Time
 from astropy.coordinates import SkyCoord, TETE, GCRS, EarthLocation, CartesianRepresentation
 import astropy.units as u
 
-from kairos.constants import E2_WGS84
+from kairos.constants import E2_WGS84  # noqa: F401  (re-exported for the notebooks)
+from kairos.pad import PAD_NAME, PAD_LAT_GD, PAD_LON, PAD_LAT_GC as PAD_LAT   # noqa: F401  (pad: kairos.pad)
 
 D, R = np.radians, np.degrees
-PAD_NAME   = "LC-39A"
-PAD_LAT_GD = 28.60833
-PAD_LON    = -80.60444
-PAD_LAT    = R(np.arctan((1 - E2_WGS84) * np.tan(D(PAD_LAT_GD))))
 SIDEREAL_DEG_PER_DAY = 360.98564736629
 TDB_MINUS_UTC_S = 69.184
 RANGE_AZ   = (37.0, 114.0)
