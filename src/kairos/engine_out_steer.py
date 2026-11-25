@@ -159,7 +159,7 @@ def init_worker(*_):
 
 
 def _ctx(spec):
-    return _VEH or baseline_vehicle(), Mission(inc_deg=spec["inc_deg"]), spec["kick_deg"]
+    return _VEH or baseline_vehicle(), Mission(inc_deg=spec["inc_deg"], pitchover=None), spec["kick_deg"]
 
 
 def job_chain(spec):
@@ -211,7 +211,7 @@ def job_fixed(spec):
 
 def job_nominal(spec):
     """Nominal (no failure) ascent for a new day: best kick and its summary."""
-    veh, mis = _VEH or baseline_vehicle(), Mission(inc_deg=spec["inc_deg"])
+    veh, mis = _VEH or baseline_vehicle(), Mission(inc_deg=spec["inc_deg"], pitchover=None)
     R, kick = eo.best_kick(veh, mis)
     return {**spec, **_summary(R, kick, spec["c3"], mis)}
 

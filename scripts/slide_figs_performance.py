@@ -84,7 +84,7 @@ def fig_waterfall():
              ("Gravity loss", -grav, GREY),
              ("Steering loss\n(inertial frame)", -steer, GREY),
              ("Drag loss", -drag, GREY),
-             (f"Yaw penalty\n{yaw:.0f} (net of {kick:+.0f} kick)", -(yaw + kick), GREY),
+             (f"Yaw penalty\n{yaw:.0f} (net of {kick:+.0f} closure)", -(yaw + kick), GREY),
              (f"TMI burn\n{tmi_ideal:,.0f} ideal + {tmi - tmi_ideal:.0f} finite-burn", -tmi, BLUE)]
     closure = sum(v for _, v, _ in steps)
     assert abs(closure - left) < 2, f"waterfall does not close: {closure:.1f} vs {left}"

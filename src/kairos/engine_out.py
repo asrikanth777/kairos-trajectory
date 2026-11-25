@@ -27,8 +27,8 @@ def run(veh, mis, kick_deg, t_fail=NOMINAL, guess=None, frac=ENGINES_OUT_FRAC):
     return ascent.try_fly(veh, mis, kick_deg, guess=guess or flight.baseline_guess(), t_fail=t_fail, frac=frac)
 
 
-def best_kick(veh, mis, t_fail=NOMINAL, guess=None, frac=ENGINES_OUT_FRAC, grid=KICK_GRID):
-    """Kick maximising Δv available with the engine-out (kairos.ascent.kick_scan). Returns (ascent dict, kick) or
+def best_kick(veh, mis, t_fail=NOMINAL, guess=None, frac=ENGINES_OUT_FRAC, grid=None):
+    """Turn parameter maximising Δv available (kairos.ascent.kick_scan; grid None = by mode). Returns (ascent dict, kick) or
     (None, None)."""
     return ascent.kick_scan(veh, mis, grid=grid, guess=guess or flight.baseline_guess(), t_fail=t_fail, frac=frac)
 
@@ -64,7 +64,7 @@ def job(spec):
     """One sweep point. spec: case, inc_deg, c3, t_fail, policy in {"nominal", "held", "foreknown"}, kick_deg (used
     by "held"), guess (θ0, k) or None. Returns spec merged with summarize()."""
     veh = _VEH or baseline_vehicle()
-    mis = Mission(inc_deg=spec["inc_deg"])
+    mis = Mission(inc_deg=spec["inc_deg"], pitchover=None)   # instant kick: the sweeps predate the pitch-over
     if spec["policy"] == "held":
         kick = spec["kick_deg"]
         R = run(veh, mis, kick, spec["t_fail"], spec.get("guess"))

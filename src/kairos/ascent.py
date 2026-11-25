@@ -30,6 +30,8 @@ def fly(veh, mis, kick_deg, guess=(10.0, 1.0), dt=0.5, H=None, t_fail=stage1.NOM
     penalty), hist (stage-2 history), th0 [deg], k [1e-3/s], t_burn [s], veh, mis, r_t, oop (yaw penalty [m/s]),
     m_ins, prop_left, dv_avail, dv_req, margin, prop_req, maxq [Pa], c3."""
     mu, Rp = mis.earth.mu, mis.earth.r_m
+    if mis.frame == "earth" and mis.pitchover is not None:
+        raise NotImplementedError("the finite pitch-over is only in the inertial stage-1 model")
     if H is None and mis.frame == "earth":
         H = legacy_earth.fly(veh, mis, kick_deg)
         y0, _ = legacy_earth.staging_state(H, veh, mis)
@@ -64,23 +66,45 @@ def try_fly(veh, mis, kick_deg, **kw):
 
 # ------------------------------------------------------------------------------------------------- kick optimisers
 # The optimum maximises Δv available; the margin differs by the C3-dependent TMI requirement only.
+# "kick" is the stage-1 turn parameter (kairos.stage1.fly): the kick angle [deg] when mis.pitchover is None (original
+# model), the pitch-over rate [deg/s] when it is set (baseline since 2026-11-24). Grids and bounds follow the mode.
 
-def kick_bounded(veh, mis, bounds=(1.0, 1.8), guess=(10.0, 1.0), xatol=2e-3, **kw):
-    """Bounded scalar search for the margin-maximising kick (Stage2Sim §9 best()). Returns the ascent dict."""
+KICK_GRID = np.unique(np.r_[np.arange(0.02, 0.29, 0.02), np.arange(0.3, 3.2 + 1e-9, 0.1)].round(3))   # [deg]
+RATE_GRID = np.round(np.arange(0.2, 1.2 + 1e-9, 0.025), 3)   # [deg/s]; no orbit above ~0.8 on the baseline
+ARES_I_RATE_RANGE = (0.5, 1.5)   # [deg/s] Ares I search range, Dukeman & Hill 2008 §III (NTRS 20080048217)
+PITCH_RATE_BOUNDS = (0.1, 1.5)   # [deg/s] wide search (pitchover_study): the cited range checks the optimum, not clips it
+
+
+def turn_unit(mis):
+    """Unit of the turn parameter for this mission: "deg" (kick angle) or "deg/s" (pitch-over rate)."""
+    return "deg" if mis.pitchover is None else "deg/s"
+
+
+def default_grid(mis):
+    return KICK_GRID if mis.pitchover is None else RATE_GRID
+
+
+def _xatol(mis):
+    return 2e-3 if mis.pitchover is None else 1e-3
+
+
+def kick_bounded(veh, mis, bounds=None, guess=(10.0, 1.0), xatol=None, **kw):
+    """Bounded scalar search for the margin-maximising turn parameter (Stage2Sim §9 best()). Returns the ascent dict.
+    Default bounds: kick 1.0–1.8° or rate 0.45–0.80 °/s."""
+    bounds = bounds or ((1.0, 1.8) if mis.pitchover is None else (0.45, 0.80))
+
     def f(kk):
         R = try_fly(veh, mis, kk, guess=guess, **kw)
         return 1e4 if R is None else -R["margin"]
-    o = minimize_scalar(f, bounds=bounds, method="bounded", options={"xatol": xatol})
+    o = minimize_scalar(f, bounds=bounds, method="bounded", options={"xatol": xatol or _xatol(mis)})
     return fly(veh, mis, o.x, guess=guess, **kw)
 
 
-KICK_GRID = np.unique(np.r_[np.arange(0.02, 0.29, 0.02), np.arange(0.3, 3.2 + 1e-9, 0.1)].round(3))
-
-
-def kick_scan(veh, mis, grid=KICK_GRID, guess=(10.0, 1.0), **kw):
+def kick_scan(veh, mis, grid=None, guess=(10.0, 1.0), **kw):
     """Robust optimum for large perturbations: scan grid with continuation guesses, bounded refine between the best
     point's neighbours, keep the scan point if the refine is worse (kairos.engine_out.best_kick / Stage2Sim
-    best_scan). Returns (ascent dict, kick) or (None, None)."""
+    best_scan). grid None: KICK_GRID or RATE_GRID by mode. Returns (ascent dict, kick) or (None, None)."""
+    grid = default_grid(mis) if grid is None else grid
     g_, scan = guess, []
     for i, kk in enumerate(grid):
         R = try_fly(veh, mis, kk, guess=g_, **kw)
@@ -94,7 +118,7 @@ def kick_scan(veh, mis, grid=KICK_GRID, guess=(10.0, 1.0), **kw):
     def f(kk):
         R = try_fly(veh, mis, kk, guess=g0, **kw)
         return 1e4 if R is None else -R["dv_avail"]
-    o = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 2e-3})
+    o = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": _xatol(mis)})
     R, kick = try_fly(veh, mis, o.x, guess=g0, **kw), o.x
     if R is None or R["dv_avail"] < dv0:
         R0 = try_fly(veh, mis, grid[i0], guess=g0, **kw)
@@ -104,11 +128,16 @@ def kick_scan(veh, mis, grid=KICK_GRID, guess=(10.0, 1.0), **kw):
 
 
 def baseline_kick(veh, mis):
-    """The baseline kick exactly as Stage2Sim §5 picks it: continuation over 1.1–1.5°, bounded search on 1.2–1.55°,
-    rounded to 0.001°. Returns (kick [deg], guess (θ0, k) used)."""
+    """The baseline turn parameter. Instantaneous kick exactly as Stage2Sim §5 picks it: continuation over 1.1–1.5°,
+    bounded search on 1.2–1.55°, rounded to 0.001°. Pitch-over: the same recipe on the rate, continuation over
+    0.50–0.70 °/s, bounded search on 0.52–0.68 °/s, rounded to 0.0001 °/s. Returns (kick, guess (θ0, k) used)."""
+    if mis.pitchover is None:
+        cont, bounds, xatol, nd = [1.1, 1.2, 1.3, 1.4, 1.5], (1.2, 1.55), 2e-3, 3
+    else:
+        cont, bounds, xatol, nd = [0.50, 0.55, 0.60, 0.65, 0.70], (0.52, 0.68), 1e-3, 4
     guess = (10.0, 1.0)
-    for kick in [1.1, 1.2, 1.3, 1.4, 1.5]:
+    for kick in cont:
         R_ = fly(veh, mis, kick, guess=guess); guess = (R_["th0"], R_["k"])
-    opt = minimize_scalar(lambda kk: -fly(veh, mis, kk, guess=guess)["margin"], bounds=(1.2, 1.55), method="bounded",
-                          options={"xatol": 2e-3})
-    return round(opt.x, 3), guess
+    opt = minimize_scalar(lambda kk: -fly(veh, mis, kk, guess=guess)["margin"], bounds=bounds, method="bounded",
+                          options={"xatol": xatol})
+    return round(opt.x, nd), guess

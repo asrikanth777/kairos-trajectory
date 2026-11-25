@@ -36,6 +36,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 | Transfer | Type I | |
 | Launch period | Apr 6 – May 23, 2033 (48 d) | `AZ_HOLD = 1.5°` above FAA 37° limit; Apr 1–5 conditional on range ruling |
 | Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 15–35 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
+| Stage-1 turn | finite pitch-over, Ares I sequence (150 psf, 6 s blend), rate optimised | Decided 2026-11-24, `docs/pitchover_2026-11-24.md`; instant kick only in engine-out/dispersion studies |
 | Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open |
 | Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
 | Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
@@ -57,7 +58,10 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 ## Known model limits (state these when quoting results)
 
-- Ascent uses a single-kick gravity turn + linear-tangent family. Stage-1-thrust sensitivity rows carry
+- Ascent: stage 1 flies a finite pitch-over (Ares I sequence: constant rate from T+10 s to q = 150 psf, 6 s blend to
+  α = 0; rate optimised, baseline 0.5948 °/s), then a gravity turn; stage 2 linear tangent. The "kick" argument and
+  `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out and
+  dispersion studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6). Stage-1-thrust sensitivity rows carry
   ≈ ±40 m/s model error. Stage-2 rows are robust.
 - Not modelled: dispersions/winds, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
   IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
@@ -66,11 +70,12 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
 
-## Snapshot of results — 2026-11-03 (verify against `results/` before quoting)
+## Snapshot of results — 2026-11-24, finite pitch-over baseline (verify against `results/` before quoting)
 
-- Margin +568 / +318 / +218 m/s at baseline C3 8.43; at C3 11 +456 / +206 / +106 (+64 beyond allowance with a
-  1,500 kg fairing).
-- Worst day Apr 28 (+184 beyond allowance); best May 16 (+317); daily windows 142–185 min.
+- Pitch-over 0.5948 °/s, T+10.0 → 21.8 s (q = 150 psf), gravity turn from T+27.8 s; peak α 1.6°, q·α 10.6 kPa·deg.
+- Margin +568 / +318 / +218 m/s at baseline C3 8.43 (−0.33 vs the old kick); at C3 11 +456 / +206 / +106 (+64 beyond
+  allowance with a 1,500 kg fairing, −41.9 m/s re-optimised).
+- Worst day Apr 28 (+183 beyond allowance); best May 16 (+316); daily windows 142–185 min.
 - Max-q 35.8 kPa at T+62 s; MECO T+178.7 s; SECO-1 T+470.6 s; TMI T+23:52 to T+25:16.
 - RSS of adverse sensitivities ≈ 272 m/s. One stage-2 driver at its bound at C3 11 + fairing touches the reserve.
 

@@ -440,7 +440,7 @@ def main():
     traj, pc, lb, prof = [], [], [], []
     veh = F0["veh"]
     for c, (inc, c3) in CASES.items():
-        mis = Mission(inc_deg=inc)
+        mis = Mission(inc_deg=inc, pitchover=None)   # as the engine-out sweeps
         for tf in T_FAILS:
             b = best(c, tf, eot.HEADLINE)
             for policy in ("steered", "held"):

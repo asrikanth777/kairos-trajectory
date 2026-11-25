@@ -53,13 +53,14 @@ def main():
     out = dict(
         generated=datetime.now().isoformat(timespec="seconds"), by="scripts/gen_tables.py",
         dv_avail=dict(note="stage-2 Δv available at insertion [m/s] vs parking inclination [deg]; baseline vehicle, "
-                           "250 km, kick re-optimised (kairos.ascent.kick_scan)",
-                      inc_deg=[d[0] for d in dv], dv_ms=[d[1] for d in dv], kick_deg=[d[2] for d in dv]),
-        fb_loss=dict(note="TMI finite-burn loss [m/s] vs C3 [km^2/s^2]; baseline flight, kick held",
+                           "250 km, stage-1 turn parameter (pitch-over rate) re-optimised (kairos.ascent.kick_scan)",
+                      inc_deg=[d[0] for d in dv], dv_ms=[d[1] for d in dv], turn=[d[2] for d in dv],
+                      turn_unit=ascent.turn_unit(Mission())),
+        fb_loss=dict(note="TMI finite-burn loss [m/s] vs C3 [km^2/s^2]; baseline flight, pitch-over rate held",
                      c3_km2s2=[f[0] for f in fb], loss_ms=[f[1] for f in fb]))
     TABLES_JSON.write_text(json.dumps(out, indent=1))
     for i, d, k in dv:
-        print(f"  i {i:6.3f} deg  dv_avail {d:8.2f} m/s  kick {k:.3f} deg")
+        print(f"  i {i:6.3f} deg  dv_avail {d:8.2f} m/s  turn {k:.4f} {ascent.turn_unit(Mission())}")
     for c, l in fb:
         print(f"  C3 {c:6.3f}  finite-burn loss {l:.3f} m/s")
     print(f"wrote {TABLES_JSON.relative_to(ROOT)} in {time.time() - t0:.0f} s")

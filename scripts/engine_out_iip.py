@@ -39,7 +39,7 @@ def init():
 
 
 def job(spec):
-    veh, mis = baseline_vehicle(), Mission(inc_deg=spec["inc_deg"])
+    veh, mis = baseline_vehicle(), Mission(inc_deg=spec["inc_deg"], pitchover=None)   # as the engine-out sweeps
     st = None if spec["kind"] is None else Steering(spec["kind"], tuple(spec["params"]), spec["qa"], spec["am"])
     R, H = es.fly(veh, mis, spec["kick_deg"], spec["t_fail"], st)
     flown = "headline"

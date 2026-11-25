@@ -24,7 +24,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kairos import engine_out as eo  # noqa: E402
+from kairos import ascent, engine_out as eo  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 from kairos import iip  # noqa: E402
@@ -42,7 +42,7 @@ INC_SNAP_DEG = 0.005     # daily-CSV inclination rounding; within this of the pa
 LAUNCH_AREA_KM = 150.0   # IIP points closer than this to the pad are the launch area: excluded from closest-approach
 
 
-def summarize_day(date, inc_deg, kick_deg, dv_avail_ms, beta_rad, tr, names, d_land, d_name, t_meco_s):
+def summarize_day(date, inc_deg, turn, turn_unit, dv_avail_ms, beta_rad, tr, names, d_land, d_name, t_meco_s):
     t = tr["t_s"]
     finite = np.isfinite(tr["lat_gd_deg"])
     runs = iip.overflights(t, names)
@@ -71,7 +71,7 @@ def summarize_day(date, inc_deg, kick_deg, dv_avail_ms, beta_rad, tr, names, d_l
     k_m = int(np.argmin(np.abs(t - t_meco_s)))
     k_end = np.where(finite)[0][-1]
     return dict(
-        date=date, inc_deg=inc_deg, beta_inertial_deg=float(np.degrees(beta_rad)), kick_deg=kick_deg,
+        date=date, inc_deg=inc_deg, beta_inertial_deg=float(np.degrees(beta_rad)), turn=turn, turn_unit=turn_unit,
         dv_avail_ms=dv_avail_ms, feet_wet_s=feet_wet,
         s1_closest_land_km=float(d_land[k1]) if k1 is not None else np.nan,
         s1_closest_land_name=d_name[k1] if k1 is not None else "",
@@ -117,7 +117,7 @@ def job(spec):
     tr = iip.trace(t, r, phi, vr, vt, mis.beta, *PAD, mu=mis.earth.mu, r_surf=mis.earth.r_m)
     names = _LAND.name_at(tr["lat_gd_deg"], tr["lon_deg"])
     d_land, d_name = _LAND.nearest(tr["lat_gd_deg"], tr["lon_deg"])
-    summ = summarize_day(date, inc, float(kick), float(R["dv_avail"]), mis.beta, tr, names, d_land, d_name, t_meco)
+    summ = summarize_day(date, inc, float(kick), ascent.turn_unit(mis), float(R["dv_avail"]), mis.beta, tr, names, d_land, d_name, t_meco)
     df = pd.DataFrame(dict(date=date, t_s=tr["t_s"], alt_km=tr["alt_m"] / 1e3, iip_lat_gd_deg=tr["lat_gd_deg"],
                            iip_lon_deg=tr["lon_deg"], t_fall_s=tr["t_fall_s"],
                            downrange_km=iip.gc_distance_km(*PAD, tr["lat_gd_deg"], tr["lon_deg"]),

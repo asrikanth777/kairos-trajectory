@@ -7,7 +7,7 @@ from kairos import stage1
 from kairos.mission import Mission
 from kairos.vehicle import baseline_vehicle
 
-VEH, MIS = baseline_vehicle(), Mission()
+VEH, MIS = baseline_vehicle(), Mission(pitchover=None)   # engine-out studies use the instant kick
 K = 1.362
 
 

@@ -13,6 +13,33 @@ import numpy as np
 
 PROGRAMS = ("knots", "lintan", "rate")
 ALPHA_MAX_DEG = 10.0
+PSF_PA = 47.880259                       # 1 lbf/ft^2 [Pa]
+
+
+@dataclass(frozen=True)
+class PitchOver:
+    """Finite pitch-over after the vertical rise (replaces the instantaneous kick when set on Mission.pitchover).
+
+    Sequence (Dukeman & Hill 2008, Ares I, NTRS 20080048217, §II): vertical rise to Mission.t_kick_s; the thrust
+    attitude θ (above the local horizontal) then pitches down from 90° at a constant rate rate_deg_s until the dynamic
+    pressure reaches end_q_Pa (Ares I: 150 psf); over the next blend_s seconds (Ares I: 6 s) the vehicle returns to
+    the gravity turn (α = 0), here with α ramped linearly to zero (ramp shape assumed; the paper gives only the
+    duration). Gravity turn after that. The rate is the free parameter, optimised like the old kick angle (Ares I:
+    "only a very narrow range of pitch rates need be considered ... 0.5 deg/s to 1.5 deg/s").
+
+    Alternative end condition (Benedikter et al. 2020, VEGA, AAS 20-647, Table 5 and §"First guess"): fixed pitch-over
+    duration_s (VEGA: 6.6 s) with θ linear in time, chosen so α ≈ 0 at the end; use end_q_Pa=None, blend_s=0.
+
+    Not modelled in the pitch-over: body normal force (lift) at α ≠ 0, attitude dynamics (rate reached instantly;
+    see docs/pitchover_2026-11-24.md for the gimbal-authority check)."""
+    rate_deg_s: float = 1.0
+    end_q_Pa: float | None = 150.0 * PSF_PA
+    duration_s: float | None = None
+    blend_s: float = 6.0
+
+    def __post_init__(self):
+        if (self.end_q_Pa is None) == (self.duration_s is None):
+            raise ValueError("set exactly one of end_q_Pa and duration_s")
 
 
 @dataclass(frozen=True)

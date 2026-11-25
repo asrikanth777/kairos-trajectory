@@ -13,6 +13,9 @@ warnings.filterwarnings("ignore", message=".*polar motion.*")
 from astropy.utils import iers
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
+# Downloads are off, so the bundled IERS-A table is always used; the 30-day age check can't trigger a refresh and only
+# raises once that table is a month old (it did on 2026-11-24). 2033 epochs are extrapolated in any case.
+iers.conf.auto_max_age = None
 from astropy.time import Time
 from astropy.coordinates import SkyCoord, TETE, GCRS, EarthLocation, CartesianRepresentation
 import astropy.units as u

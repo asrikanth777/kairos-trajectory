@@ -22,7 +22,7 @@ Apr 28,beyond reserve,250.0,kick held (AE443_EngineOut),"gravity turn, nominal k
 Apr 28,beyond reserve + allowance,350.0,steered headline,"qα≤200, α≤20°",90.0,77.5397,60.0,90.0,0.5037,0.4339,False,178.6949,
 Apr 28,beyond reserve + allowance,350.0,steered tightest,"qα≤200, α≤10°",90.0,80.2914,60.0,90.0,0.5037,0.4493,False,178.6949,
 Apr 28,beyond reserve + allowance,350.0,steered loosest,"no qα limit, α≤30°",90.0,77.5353,60.0,90.0,0.5037,0.4339,False,178.6949,
-Apr 28,beyond reserve + allowance,350.0,kick held (AE443_EngineOut),"gravity turn, nominal kick",178.6949,132.6793,120.0,178.6949,1.0,0.7425,False,178.6949,T+120 s to MECO assumed monotonic
+Apr 28,beyond reserve + allowance,350.0,kick held (AE443_EngineOut),"gravity turn, nominal kick",178.6949,132.6791,120.0,178.6949,1.0,0.7425,False,178.6949,T+120 s to MECO assumed monotonic
 C3 11,after TMI,0.0,steered headline,"qα≤200, α≤20°",40.0,30.3735,20.0,40.0,0.2238,0.17,False,178.6949,
 C3 11,after TMI,0.0,steered tightest,"qα≤200, α≤10°",40.0,38.9063,20.0,40.0,0.2238,0.2177,False,178.6949,
 C3 11,after TMI,0.0,steered loosest,"no qα limit, α≤30°",40.0,26.6577,20.0,40.0,0.2238,0.1492,False,178.6949,

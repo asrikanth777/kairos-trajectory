@@ -1,4 +1,4 @@
-"""One-at-a-time sensitivities of the margin (Stage2Sim §9b tornado), kick re-optimised per case.
+"""One-at-a-time sensitivities of the margin (Stage2Sim §9b tornado), stage-1 turn parameter re-optimised per case.
 
 Ranges are bounding, not 1σ (CLAUDE.md): Isp ±2 %, dry mass ±10 % (stage-2 hardware = S2 dry − payload − adapter),
 thrust ±5 %, C_D ±20 %. Margin = impulsive margin after TMI, before the reserve.
@@ -13,9 +13,10 @@ SCAN_GRID = np.arange(0.3, 3.25, 0.1)
 
 
 def run_case(veh, mis, guess, isp1=1.0, isp2=1.0, thr1=1.0, thr2=1.0, cd=1.0, dm_s1=0.0, dm_s2=0.0):
-    """Ascent dict for one perturbed vehicle, kick from kairos.ascent.kick_scan over 0.3–3.2°."""
+    """Ascent dict for one perturbed vehicle, turn parameter from kairos.ascent.kick_scan (kick 0.3–3.2°, or the
+    pitch-over RATE_GRID)."""
     v = veh.scaled(isp1=isp1, isp2=isp2, thr1=thr1, thr2=thr2, cd=cd).with_mass(s1_kg=dm_s1, s2_kg=dm_s2)
-    R, _ = ascent.kick_scan(v, mis, grid=SCAN_GRID, guess=guess)
+    R, _ = ascent.kick_scan(v, mis, grid=SCAN_GRID if mis.pitchover is None else None, guess=guess)
     return R
 
 
@@ -34,14 +35,14 @@ def cases(veh):
 
 
 def tornado(veh, mis, guess):
-    """(baseline ascent dict, DataFrame label / adverse / favourable [m/s change] / kicks / max-q [kPa]), sorted by
-    |adverse|."""
+    """(baseline ascent dict, DataFrame label / adverse / favourable [m/s change] / turn parameter (turn_unit: pitch-over
+    rate deg/s on the baseline, kick deg with Mission(pitchover=None)) / max-q [kPa]), sorted by |adverse|."""
     base = run_case(veh, mis, guess)
     rows = []
     for lab, kb, kg in cases(veh):
         rb, rg = run_case(veh, mis, guess, **kb), run_case(veh, mis, guess, **kg)
         rows.append(dict(input=lab, adverse_ms=rb["margin"] - base["margin"], favourable_ms=rg["margin"] - base["margin"],
-                         kick_adverse_deg=rb["kick"], kick_favourable_deg=rg["kick"],
+                         turn_adverse=rb["kick"], turn_favourable=rg["kick"], turn_unit=ascent.turn_unit(mis),
                          maxq_adverse_kPa=rb["maxq"] / 1e3, maxq_favourable_kPa=rg["maxq"] / 1e3))
     df = pd.DataFrame(rows)
     return base, df.reindex(df.adverse_ms.abs().sort_values(ascending=False).index).reset_index(drop=True)

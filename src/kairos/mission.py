@@ -12,6 +12,7 @@ import numpy as np
 
 from kairos import atmosphere
 from kairos.constants import EARTH, Earth
+from kairos.steering import PitchOver
 
 
 @dataclass(frozen=True)
@@ -20,7 +21,9 @@ class Mission:
     h_target_m: float = 250e3            # circular parking altitude (team baseline)
     c3_km2s2: float = 8.430              # departure C3 at the baseline launch time
     lat_deg: float = 28.447              # LC-39A geocentric latitude (orbit geometry)
-    t_kick_s: float = 10.0               # vertical rise, then instantaneous pitch kick
+    t_kick_s: float = 10.0               # end of the vertical rise (start of the kick / pitch-over)
+    pitchover: PitchOver | None = PitchOver()  # finite pitch-over (baseline since 2026-11-24, docs/pitchover_2026-11-24.md);
+                                         # None = the original instantaneous kick (golden regression, engine-out studies)
     t_stage_s: float = 4.0               # MECO -> stage-2 ignition coast (placeholder)
     reserve_ms: float = 250.0            # Charlie's reserve, held in the propellant left at TECO
     loss_allow_ms: float = 100.0         # unmodelled-loss allowance

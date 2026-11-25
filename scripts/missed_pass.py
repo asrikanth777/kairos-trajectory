@@ -55,6 +55,7 @@ def _icrf_to_tod_matrix(t_utc):
     from astropy.utils import iers
     iers.conf.auto_download = False
     iers.conf.iers_degraded_accuracy = "ignore"
+    iers.conf.auto_max_age = None   # as kairos.launch_geometry: bundled table, downloads off
     from astropy.time import Time
     from astropy.coordinates import SkyCoord, TETE
     import astropy.units as u

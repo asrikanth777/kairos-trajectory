@@ -20,7 +20,7 @@ from kairos.vehicle import baseline_vehicle
 ROOT = Path(__file__).resolve().parents[1]
 G = json.loads((ROOT / "tests" / "golden" / "stage2sim_golden.json").read_text())
 K = G["KICK"]
-VEH, MIS = baseline_vehicle(), Mission(earth=HW7)
+VEH, MIS = baseline_vehicle(), Mission(earth=HW7, pitchover=None)   # the notebook's Earth and instantaneous kick
 
 
 def close(a, b, rtol=1e-9, atol=1e-6):

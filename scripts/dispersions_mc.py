@@ -49,7 +49,7 @@ def init(cases):
 def job(spec):
     case, mode, k, rows = spec["case"], spec["mode"], spec["k_sigma"], spec["rows"]
     inc, c3, kick0 = _CASES[case]
-    mis = Mission(inc_deg=inc)
+    mis = Mission(inc_deg=inc, pitchover=None)   # the case kicks are instant-kick angles
     base = baseline_vehicle()
     out = []
     for i, s in rows:

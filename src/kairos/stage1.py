@@ -7,10 +7,13 @@ One integrator for every stage-1 case; the variants are arguments, not copies:
 Replaces Stage2Sim simulate_s1i, kairos.engine_out.simulate_s1i_eo and kairos.engine_out_steer.simulate_s1_steer
 (identical step for step; tests/test_golden.py).
 
-State y = [r, φ, v_r, v_θ, m] (inertial). Vertical rise (thrust radial) to t_kick, instantaneous rotation of the
-air-relative velocity by the kick, then gravity turn (thrust along the air-relative velocity) unless a steering law
-adds α. Thrust T = min(T_max, a_cap·m) (throttle to hold the acceleration cap), constant exhaust velocity.
+State y = [r, φ, v_r, v_θ, m] (inertial). Vertical rise (thrust radial) to t_kick, then either an instantaneous
+rotation of the air-relative velocity by kick_deg (Mission.pitchover None, the original Stage2Sim model) or a finite
+pitch-over (Mission.pitchover = steering.PitchOver; kick_deg unused), then gravity turn (thrust along the air-relative
+velocity) unless a steering law adds α. Thrust T = min(T_max, a_cap·m) (throttle to hold the acceleration cap), constant exhaust velocity.
 """
+from dataclasses import replace
+
 import numpy as np
 
 from kairos.integrate import rk4
@@ -88,7 +91,9 @@ def event_times(veh, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC):
 
 
 def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None, dt=0.1, w_in=None, grav="mu"):
-    """Stage 1 from liftoff to burnout. Returns a dict of histories (SI; angles noted):
+    """Stage 1 from liftoff to burnout. kick_deg is the stage-1 turn parameter: the kick angle [deg] when
+    mis.pitchover is None, the pitch-over rate [deg/s] otherwise (None: mis.pitchover.rate_deg_s).
+    Returns a dict of histories (SI; angles noted):
     t, r, phi, vr, vt, m, q [Pa], mach, theta [rad, thrust above horizontal], v (air-relative speed),
     gam [deg, air-relative flight-path angle], h, x (in-plane arc × R), v_i (inertial speed), alpha_deg, qalpha_kPa_deg;
     scalars t_sw, t_bo, y (state at burnout), w_in, t_fail, frac, t_kick, t_steer, steering."""
@@ -104,6 +109,12 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
     rows = [(0.0, *y, 0.0, 0.0, np.pi / 2, np.pi / 2, 0.0, 0.0)]
     prog = None
     a_prev = [0.0, 0.0]
+    po = mis.pitchover
+    if po is not None and kick_deg is not None:      # turn parameter = pitch rate [deg/s] in pitch-over mode
+        po = replace(po, rate_deg_s=float(kick_deg))
+    po_out = {}
+    if po is not None and np.isfinite(t_fail) and t_fail <= t_kick:
+        raise NotImplementedError("engine failure before the end of the finite pitch-over is not modelled")
 
     def limited(prog_):
         """prog_ with the rate limit about a_prev (the rate-limited alpha at the start of the step)."""
@@ -153,7 +164,11 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
             else:
                 al = 0.0
             rec(t, y, vertical, al)
-        if abs(t_end - t_kick) < 1e-9:
+        if abs(t_end - t_kick) < 1e-9 and po is not None:
+            y, t, po_out = _pitchover(y, t, po, veh, mis, T1, c1, w_in, grav, dt, rec, air, t_sw)
+            if np.isfinite(t_fail) and t_fail < t:
+                raise NotImplementedError("engine failure before the end of the finite pitch-over is not modelled")
+        elif abs(t_end - t_kick) < 1e-9:
             vta = y[3] - w_in * y[0]; Va = np.hypot(y[2], vta); ga = np.radians(90.0 - kick_deg)
             y[2], y[3] = Va * np.sin(ga), Va * np.cos(ga) + w_in * y[0]
             rec(t, y, False)
@@ -163,7 +178,38 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
                 v_i=np.hypot(A[:, 3], A[:, 4]), alpha_deg=A[:, 11], qalpha_kPa_deg=A[:, 6] / 1e3 * np.abs(A[:, 11]),
                 t_sw=t_sw, t_bo=t_bo, y=y.copy(), w_in=w_in, t_fail=t_fail, frac=frac, t_kick=t_kick,
                 t_steer=t_steer, steering=st, alpha_rate=None if st is None else st.alpha_rate,
-                normal_force=False if st is None else st.normal_force)
+                normal_force=False if st is None else st.normal_force, pitchover=po, **po_out)
+
+
+def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw):
+    """Finite pitch-over from t (= end of the vertical rise), see steering.PitchOver. Phase A: thrust attitude
+    θ = 90° − rate·(t − t0) until q ≥ end_q_Pa (checked after each step, so the trigger is late by < dt) or for
+    duration_s (exact). Phase B: α ramps linearly from its phase-A end value to 0 over blend_s. Advances y, t and
+    records every step through rec. Returns (y, t, dict of pitch-over results)."""
+    t0 = t
+    theta = lambda tt: 90.0 - po.rate_deg_s * (tt - t0)
+    step = lambda f, t_, y_: derivs_steered(t_, y_, veh, mis, T_max, c, w_in, f, None, 90.0, grav)
+    cmd_a = lambda tt, gam: theta(tt) - gam
+    while True:
+        h = dt if po.duration_s is None else min(dt, t0 + po.duration_s - t)
+        if h <= 1e-9:
+            break
+        y = rk4(lambda tt, yy: step(cmd_a, tt, yy), t, y, h); t += h
+        rho, a, Va, ga = air(y)
+        al = theta(t) - np.degrees(ga)
+        rec(t, y, False, al)
+        if po.end_q_Pa is not None and 0.5 * rho * Va**2 >= po.end_q_Pa:
+            break
+        if theta(t) <= 0.0 or t >= t_sw:
+            raise RuntimeError("pitch-over did not reach its end condition before θ = 0 or the throttle-down")
+    t_trig, al_trig, th_trig = t, theta(t) - np.degrees(air(y)[3]), theta(t)
+    cmd_b = lambda tt, gam: al_trig * max(0.0, 1.0 - (tt - t_trig) / po.blend_s) if po.blend_s > 0 else 0.0
+    while t < t_trig + po.blend_s - 1e-9:
+        h = min(dt, t_trig + po.blend_s - t)
+        y = rk4(lambda tt, yy: step(cmd_b, tt, yy), t, y, h); t += h
+        rec(t, y, False, cmd_b(t, None))
+    return y, t, dict(t_po_trig=t_trig, t_po_end=t, theta_po_trig_deg=th_trig, alpha_po_trig_deg=al_trig,
+                      gam_po_end_deg=float(np.degrees(air(y)[3])))
 
 
 def staging_state(H, veh, mis, dt=0.1):

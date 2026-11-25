@@ -73,8 +73,9 @@ def fly(veh, mis, kick_deg, guess=(10.0, 1.0), B=None):
 
 @lru_cache(maxsize=None)
 def baseline(veh=None, mis=None):
-    """Team baseline flight (cached per vehicle and mission): kick chosen as Stage2Sim §5, ascent from the default
-    guidance guess, then fly(). Vehicle and Mission are frozen dataclasses, so they are valid cache keys."""
+    """Team baseline flight (cached per vehicle and mission): turn parameter from ascent.baseline_kick (pitch-over
+    rate [deg/s] by default, kick [deg] with Mission(pitchover=None)), ascent from the default guidance guess, then
+    fly(). F["KICK"] holds the turn parameter. Vehicle and Mission are frozen dataclasses, so they are valid cache keys."""
     veh = veh or baseline_vehicle()
     mis = mis or Mission()
     kick, _ = ascent.baseline_kick(veh, mis)

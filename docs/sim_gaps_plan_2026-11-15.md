@@ -18,7 +18,7 @@ allowance) *(run)*.
 | 3 | **Stage-1 residuals + ullage gas** | none booked | 70–180 m/s *(est.)*: residuals alone 23–58 m/s at 0.21–0.53 % of load | `vehicle` | Charlie, propulsion |
 | 4 | **Stage-1 engine model**: constant thrust, trajectory-averaged Isp 341.8 s, no ambient-pressure term | constant | S1-thrust sensitivity rows carry ≈ ±40 m/s model error | `vehicle.Engine`, `stage1` | propulsion (SL/vac Isp, exit area) |
 | 5 | **Staging sequence** | MECO → S2 ignition coast 4 s *(placeholder)*; instant MECO and S2 start; no separation push | a few m/s per extra second of coast *(est.)* | `mission.t_stage_s`, `stage1`, `stage2` | propulsion (timeline) |
-| 6 | **Instantaneous pitch kick** | velocity rotated 1.362° in one step at T+10 s, then a pure gravity turn | −1.2 m/s closure term *(run)*; real pitch-over costs single-digit m/s *(est.)* | `stage1`, `steering` | propulsion (gimbal rate) |
+| 6 | **Instantaneous pitch kick** | velocity rotated 1.362° in one step at T+10 s, then a pure gravity turn | −1.2 m/s closure term *(run)*; real pitch-over costs single-digit m/s *(est.)*. **2026-11-24: modelled and made the baseline, −0.33 m/s *(run)*, `docs/pitchover_2026-11-24.md`** | `stage1`, `steering` | propulsion (gimbal rate) |
 | 7 | **Planar (2-D) flight** | out-of-plane pad speed 308 m/s charged as a 12.3 m/s yaw penalty | IIP planar error "tens of km" vs **21 km** Hatteras clearance *(est.)* | new 3-D EOM; `iip` | none |
 | 8 | **No winds; generic aero** | C_D(Mach) lecture curve; C_N Allen-Perkins ±30 % | q·α and lateral load are zero by construction | `aero`, `stage1` | aero (vehicle data), structures (q·α limit) |
 | 9 | **Mixed Earth constants** | HW7 in the ascent, WGS-84 in IIP / missed pass | small; consistency | `constants` | none |
@@ -112,7 +112,7 @@ say-so.
 - [ ] Ullage gas mass derived from the tank volumes in `data/inputs/*fluid_columns.csv` × gas density at the
       pressure and temperature propulsion supply (placeholder until they reply).
 - [ ] Staging coast 4 → 10 s as a sensitivity row.
-- [ ] Finite pitch-over as a steering phase. Re-optimise the kick; update the golden file deliberately.
+- [x] Finite pitch-over as a steering phase (2026-11-24, `docs/pitchover_2026-11-24.md`). Baseline since 2026-11-24; golden stays on the instant kick as an algorithm regression.
 - [ ] Unify Earth constants (one `Earth` everywhere, or document why IIP keeps WGS-84).
 - [ ] Tests: booked mass at zero reproduces golden; each item's margin cost matches the rocket-equation hand
       estimate.
