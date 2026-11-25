@@ -1,7 +1,7 @@
 # Stage-1 engine-out on the finite pitch-over: what guidance does (2026-11-24)
 
-**Status: decided by Adi 2026-11-24. Implemented on branch `engine-out-pitchover` (`stage1.fly`, steering kind
-"freeze"); comparison in `scripts/engine_out_po_compare.py` (§7).** The stored engine-out and dispersion studies still fly
+**Status: decided by Adi 2026-11-24. Full comparison done 2026-11-25 (§7.2). Implemented on branch `engine-out-pitchover` (`stage1.fly`, steering kind
+"freeze"); comparison in `scripts/engine_out_po_compare.py` (§7). Committed c5571bb on the branch; not merged.** The stored engine-out and dispersion studies still fly
 the old instant kick (`docs/pitchover_2026-11-24.md` §6) until they are rerun.
 
 Tags: *(src)* = read in a source, *(run)* = computed by this repo's code, *(derived)* = hand calculation from sourced or
@@ -81,10 +81,28 @@ number we would have to source.
 **Failure during the rise.** With t_detect = 0 the failure is known before T+10 s, so no pitch-over is flown: the vehicle
 stays vertical to T+10 s (D1) and the steering program starts there.
 
-**Variant run alongside: chi-freeze.** At t_f + t_detect, hold the thrust attitude constant for a freeze length chosen
-by optimisation per failure time, then ramp α to 0 over 6 s (the Ares I blend) and fly a gravity turn. Freeze length is
-counted from detection; for a failure during the rise the held attitude is vertical. This copies Saturn V's method and makes the
-headline's optimism visible.
+**Variant run alongside: chi-freeze (Saturn V form).** At t_f + t_detect, hold the thrust attitude for a freeze length
+chosen by optimisation per failure time. Then **resume the nominal pitch-over, shifted later by the freeze**: the attitude
+falls at the nominal rate from the held value down to the nominal end-of-pitch-over attitude (θ at the nominal 150 psf
+trigger, 90° − rate × nominal pitch-over duration, taken from the no-failure flight). Then α ramps to 0 over 6 s (the
+Ares I blend) and the vehicle flies a gravity turn. If the held attitude is already below that end attitude (failure
+after the nominal trigger), the resume step is skipped. Freeze length is counted from detection. For a failure during
+the rise the held attitude is vertical (air-relative γ at the end of the rise, 90.02°), so the vehicle stays vertical
+for the freeze and then pitches over late.
+
+Why the resume step *(assumption, from the source's method)*: Saturn V's LVDC "updates tilt arrest by the length of the
+Chi-freeze" (§3) *(src)*. Its tilt program was a function of time, so after the freeze it carried on from where it
+stopped, later. Our nominal pitch-over is time-based in attitude but ends on q; shifting it in time means ending at the
+nominal end *attitude*, not at 150 psf (the slower vehicle would otherwise pitch for longer than nominal).
+
+What it does **not** copy from Saturn V: the schedule. Saturn's freeze starts at T+38 s for early failures and its
+length is a fixed function of t_f (§3). Ours starts at detection and its length is optimised, which makes it the best
+case of this family of laws, the same footing as the headline programs.
+
+A first version without the resume step (hold, then ramp straight to a gravity turn) was run in the quick check and
+dropped. A gravity turn from a vertical held attitude never tilts over, so rise failures gave a meaningless 300 s
+"optimum" (−3,060 m/s). After the pitch-over it was about 270 m/s worse than the headline, because a gravity turn cannot
+recover attitude (`results/AE443_EngineOutPO_runs_quick.csv`, freeze rows; superseded).
 
 **Defence.**
 - **One rule for every failure time.** Failures after T+28 s already use exactly this law, and the stored results use
@@ -122,6 +140,8 @@ already has a `t_detect` variant).
    vehicle loss near the pad.
 4. Clearance assumes our erector is no taller than the stack. There is no erector design (D1).
 5. No winds, no attitude dynamics. These are the same limits as the nominal pitch-over.
+6. Chi-freeze variant: the freeze length is optimised, not Saturn's schedule, and the resumed pitch-over ends on the
+   nominal end attitude, not on q (D2). It is a bound on that family of laws, not a model of real flight software.
 
 ## 6. Implementation and check plan (done on the branch except item 4)
 
@@ -129,13 +149,85 @@ already has a `t_detect` variant).
    variant.
 2. Tests (`tests/test_pitchover.py`): nominal attitude kept until t_fail + t_detect, then the steering law; a failure in
    the rise steers from T+10 s with no pitch-over; mass flow drops at t_fail; a T+3 s failure is refused; chi-freeze
-   holds then ramps.
+   holds, resumes the nominal rate down to the nominal end attitude, then ramps out (unit test and a rise-failure
+   flight).
 3. Small check: Apr 6, failures at T+6, 10, 15, 20, 25 s, headline and chi-freeze. Compare with the instant-kick results
    at the same times.
 4. Then rerun the steered sweep and the dispersion Monte Carlo on the pitch-over (hours, by hand), and remove the
    instant-kick pins.
 
-## 7. Sources
+## 7. Results
+
+### 7.1 Quick check (Apr 6, LC-48, 2026-11-24) *(run)*
+
+`python scripts/engine_out_po_compare.py --quick`; `results/AE443_EngineOutPO_compare_quick.csv`. Margin after TMI
+[m/s] of the best headline program (q·α ≤ 200 kPa·deg, α ≤ 20°). Nominal: kick 1.3625° → +568.6; pitch-over
+0.5949 °/s → +568.3.
+
+| Failure | Instant kick | Pitch-over | Best program |
+|---|---|---|---|
+| T+6 s | −214.5 | −214.6 | lintan |
+| T+10 s | −143.0 | −143.3 | lintan |
+| T+15 s | −63.9 | −64.4 | lintan |
+| T+20 s | +6.4 | +5.8 | lintan |
+| T+25 s | +68.7 | +68.8 | rate |
+
+- **The rule changes nothing that matters.** Differences are ≤ 0.6 m/s, the size of the gap between the two nominal
+  flights (0.33 m/s). On this grid the latest fatal failure is T+15 s against TMI and T+25 s against the reserve, for
+  both models.
+- **Why so close.** A failure during the rise is known before T+10 s (t_detect = 0), so both models hand straight to
+  the steering program at T+10 s. A failure during the pitch-over leaves a partly flown pitch-over, and the optimised
+  program absorbs the difference.
+- **All best runs sit on the limits** (α = 20°, q·α = 200 kPa·deg), as in the stored study. Survivability below
+  ~T+20 s is set by the load limits, not by the turn model.
+- Freeze rows in this file are from the dropped first version (§4 D2).
+
+### 7.2 Full comparison (2026-11-25) *(run)*
+
+`python scripts/engine_out_po_compare.py` (270 jobs, 3.5 h on 4 workers); `results/AE443_EngineOutPO_compare.csv`
+(best per case, failure time and model) and `results/AE443_EngineOutPO_runs.csv` (every run). Cases Apr 6, Apr 28
+(worst day) and C3 11 on Apr 6; failures at T+6, 8, 10, 12, 15, 20, 25, 30, 40, 60 s; headline limits.
+
+**Check against the stored study.** The kick model here reproduces the stored refined sweep
+(`AE443_EngineOutSteered_refined.csv`, LC-39A, same limits) to +0.2–0.3 m/s at all 12 shared points. That offset is
+the pad move (`docs/pad_lc48_2026-11-24.md`). The script is like-for-like with the stored work.
+
+**Pitch-over vs instant kick: no change to any conclusion.**
+- Best-program margins differ by −1.5 to +1.5 m/s over all 30 points. Most are −0.1 to −0.6, the size of the
+  nominal gap (−0.33). The two ±1.4–1.5 outliers (T+8 s, and T+30 s on Apr 6 / C3 11) come from the optimiser landing
+  on different local optima of the knots/lintan programs, not from the turn model.
+- Latest fatal failure time on this grid, identical for both models:
+
+  | Case | vs TMI (margin after TMI < 0) | vs reserve (margin beyond reserve < 0) |
+  |---|---|---|
+  | Apr 6 | T+15 s | T+40 s |
+  | Apr 28 | T+20 s | T+40 s |
+  | C3 11 | T+25 s | T+60 s (still short at the last grid point) |
+
+- Every best run below T+60 s rides both limits (α = 20°, q·α = 200 kPa·deg). At T+60 s it rides only q·α (α 18.5°).
+
+**Chi-freeze (Saturn V form) vs headline.** The degenerate results are gone: optimised freezes are 65–115 s for every
+case and failure time. The freeze costs the same in every case (the penalty depends on the failure time, not on the
+day or C3):
+
+| Failure | T+6 | T+8 | T+10 | T+12 | T+15 | T+20 | T+25 | T+30 | T+40 | T+60 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Freeze − headline [m/s] | −230 | −243 | −253 | −260 | −268 | −273 | −274 | −264 | −186 | −127 |
+
+(Apr 6; Apr 28 and C3 11 are within 1 m/s of these.) Reading: a fixed attitude hold is a far poorer use of α than an
+optimised profile. The headline's optimism (§5 item 1) is worth up to ~270 m/s against this simpler, flown-heritage
+law. With the freeze, every failure up to T+30 s falls short of TMI on all three cases, and up to T+40 s on Apr 28 and C3 11 (`AE443_EngineOutPO_compare.csv`,
+freeze columns).
+
+**Run failures (recorded, not hidden).** 99 of 270 runs reach no orbit. The unsteered gravity turn after the failure
+("turn") fails at every failure time in every case, as known (§2.1). The 3-knot program fails to find a feasible start
+at T+6–20 s in both models (start-grid limit; lintan and rate find orbits there). The pitch-over knots run at T+25 s
+found no orbit where the kick one did; the rate program is best there anyway.
+
+**What this settles.** The stored engine-out results on the instant kick remain valid for the pitch-over baseline to
+±1.5 m/s. The rerun in §6 item 4 is bookkeeping (to remove the kick pins and move to LC-48), not a correction.
+
+## 8. Sources
 
 - Boeing D5-15555-4 (rev. B), *SA-504 Saturn V Launch Vehicle Emergency Detection System Analysis*, Fig. 2-16 p. 2-25,
   §2.3 p. 2-21. https://ibiblio.org/apollo/Documents/BOEING-D5-15555-4C%20-%20SA-504%20-%20Saturn%20V%20Launch%20Vehicle%20-%20Emergency%20Detection%20System%20Analysis.pdf
