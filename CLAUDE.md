@@ -66,7 +66,8 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
   `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out and
   dispersion studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6). Stage-1-thrust sensitivity rows carry
   ≈ ±40 m/s model error. Stage-2 rows are robust.
-- Not modelled: dispersions/winds, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
+- Winds: only the max-qα study (`kairos.wind`, in-plane, point mass); the baseline ascent is still windless.
+- Not modelled: dispersions/winds in the baseline, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
   IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
   `AE443_EngineOutSteered`, `AE443_IIP`, `AE443_MissedPass`, `AE443_GimbalTrim`.
 - Orbit lifetime (`kairos.lifetime`): NRLMSIS 2.1, orbit- and local-time-averaged, F10.7 70/100/155/180 (SWPC Cycle
@@ -80,6 +81,8 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
   allowance with a 1,500 kg fairing, −41.9 m/s re-optimised).
 - Worst day Apr 28 (+183 beyond allowance); best May 16 (+316); daily windows 142–185 min.
 - Max-q 35.8 kPa at T+62 s; MECO T+178.7 s; SECO-1 T+470.6 s; TMI T+23:52 to T+25:16.
+- Max q·α in a 95 % KSC design wind (NASA/TM-2008-215633), no load relief: ≈ 350 kPa·deg headwind at 10.5 km, max q
+  rises to 42.8 kPa (`docs/maxqalpha_2026-11-25.md`; no allowable yet).
 - RSS of adverse sensitivities ≈ 272 m/s. One stage-2 driver at its bound at C3 11 + fairing touches the reserve.
 
 ## Open items
