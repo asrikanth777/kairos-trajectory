@@ -84,7 +84,7 @@ Apr 6 at σ = 1 m/s needs 37,000 km, the same size as MSL's ≈ 40,000 km. May 8
 
 ## 5. Open items and inputs needed
 
-These go in the team request docs sent 2026-11-28:
+These go in the team request docs drafted 2026-11-28 (§6):
 - Propulsion: RCS Δv and pointing; blowdown Δv; CCAM and blowdown reliability.
 - Structures: separation-system reliability.
 - Customer: TMI accuracy (TMI-003), and acceptance of a bias-removal TCM.
@@ -92,3 +92,15 @@ These go in the team request docs sent 2026-11-28:
   - the failed-restart uncontrolled re-entry casualty risk (NASA-STD-8719.14C, 1:10,000), which needs a materials
     list for DAS;
   - NPR 8715.24 status.
+
+## 6. Team request docs (drafted 2026-11-28, all open asks, not only this study)
+
+| Team | Doc |
+|---|---|
+| Sizing (Charlie) | https://claude.ai/artifact/PVC16sZVUtrN4TSuFY9D2z |
+| Propulsion | https://claude.ai/artifact/89SoDcNRfER82GQiuPgyHa |
+| Structures | https://claude.ai/artifact/RLsxq3mSgzLLtRTEb6Xwj1 |
+| Aerodynamics | https://claude.ai/artifact/2ByLJBCPUxBVwaHmcufg1B |
+| Avionics / GNC | https://claude.ai/artifact/SpRQL1mktXkwuRvD9jG9tW |
+| Ground ops / range | https://claude.ai/artifact/EBrxP9XcPbfUgBoWz2cd6i |
+| Customer / instructor | https://claude.ai/artifact/9UmGPtCHAEDL6m7GnsyTUA |
