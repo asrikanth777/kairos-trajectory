@@ -34,3 +34,9 @@ class Earth:
 WGS84 = Earth(mu=3.986004418e14, r_m=6378137.0)
 EARTH = WGS84                                    # project baseline
 HW7 = Earth(mu=3.986e14, r_m=6378e3)             # legacy: golden regression and comparison only
+
+# Mars, for the arrival / planetary-protection B-plane (kairos.planetary_protection). Values copied unchanged from
+# notebooks/AE443_PorkchopPlots.ipynb (MU_MARS, R_MARS, added 2026-11-28 at Adi's call). km units, as in the
+# heliocentric code. R_MARS_KM is the impact radius (surface; the PP Handbook NASA/SP-20240016475 does not define one).
+MU_MARS_KM3S2 = 42828.0      # [km^3/s^2]
+R_MARS_KM = 3396.0           # [km]
