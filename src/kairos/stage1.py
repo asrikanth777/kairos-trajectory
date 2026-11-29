@@ -76,10 +76,14 @@ def event_times(veh, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC):
     T1, c1, a_cap = veh.s1.engine.thrust_N, veh.s1.engine.c_ms, veh.a_cap
     m0, mf = veh.m0_1, veh.mf_1
     m_sw = T1 / a_cap
-    t_sw = (m0 - m_sw) * c1 / T1
+    # Cap never reached (m_sw <= mf: heavy upper stack / fairing, or low thrust): full thrust to burnout, t_sw = t_bo.
+    # Before 2026-11-28 this case returned t_sw > t_bo and fly() integrated to t_sw, burning propellant below mf_1.
+    t_sw = (m0 - max(m_sw, mf)) * c1 / T1
     if not np.isfinite(t_fail) or t_fail >= t_sw:
         if np.isfinite(t_fail):
             raise ValueError("failure after the stage-1 throttle-down is not modelled")
+        if m_sw <= mf:
+            return t_sw, t_sw
         return t_sw, t_sw + c1 / a_cap * np.log(m_sw / mf)
     Tb = frac * T1
     m_f = m0 - T1 * t_fail / c1
