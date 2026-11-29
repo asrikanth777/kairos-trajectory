@@ -39,7 +39,8 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 | Transfer | Type I | |
 | Launch period | Apr 6 – May 23, 2033 (48 d) | `AZ_HOLD = 1.5°` above FAA 37° limit; Apr 1–5 conditional on range ruling |
 | Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 15–35 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
-| Stage-1 turn | finite pitch-over, Ares I sequence (150 psf, 6 s blend), rate optimised | Decided 2026-11-24, `docs/pitchover_2026-11-24.md`; instant kick only in engine-out/dispersion studies |
+| Stage-1 turn | finite pitch-over, Ares I sequence (150 psf, 6 s blend), rate optimised | Decided 2026-11-24, `docs/pitchover_2026-11-24.md`; instant kick only in engine-out studies |
+| Dispersion MC for slides | pitch-over run (`AE443_DispersionsPO_*`) | Decided 2026-11-29 (Adi); replaces the 2026-11-13 instant-kick run in slides and reports; `docs/unattended_2026-11-28.md` §3 |
 | Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open |
 | Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
 | Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
@@ -63,32 +64,51 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 
 - Ascent: stage 1 flies a finite pitch-over (Ares I sequence: constant rate from T+10 s to q = 150 psf, 6 s blend to
   α = 0; rate optimised, baseline 0.5948 °/s), then a gravity turn; stage 2 linear tangent. The "kick" argument and
-  `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out and
-  dispersion studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6). Stage-1-thrust sensitivity rows carry
-  ≈ ±40 m/s model error. Stage-2 rows are robust.
+  `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out
+  studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6); the dispersion MC flies the pitch-over since
+  2026-11-28 (`scripts/dispersions_mc.py --turn pitchover`). Stage-2 rows are robust. The old "S1-thrust rows carry
+  ≈ ±40 m/s model error" note predates the 2026-11-28 stage-1 burnout fix, which moved the −5 % row by −47 m/s; not
+  re-derived since.
+- Stage 1 burns at full thrust to burnout when the 6 g cap is never reached (S1 thrust below ≈ −3.8 %, or more than
+  ≈ 4.7 t extra on stage 1). Before the 2026-11-28 fix (`stage1.event_times`, `tests/test_stage1_cap.py`) it burned
+  propellant below m_f,1 in that case. `legacy_earth` still has the old formula (comparison only).
+- Dispersion MC: two stage-1 policies bracket reality. Fixed (open-loop rate) has a thrust cliff: no orbit for every
+  sample below −3 % S1 thrust (MECO 48 km, γ 1.5° at −3.2 %). Reopt (rate re-optimised, perfect knowledge) is
+  optimistic. Which bracket applies depends on the real Raptor 3 thrust dispersion and a stage-1 thrust update (open).
 - Winds: only the max-qα study (`kairos.wind`, in-plane, point mass); the baseline ascent is still windless.
-- Not modelled: dispersions/winds in the baseline, boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
+- Not modelled: winds in the baseline (dispersions only in the MC), boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
   IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
   `AE443_EngineOutSteered`, `AE443_IIP`, `AE443_MissedPass`, `AE443_GimbalTrim`.
 - Orbit lifetime (`kairos.lifetime`): NRLMSIS 2.1, orbit- and local-time-averaged, F10.7 70/100/155/180 (SWPC Cycle
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
 
-## Snapshot of results — 2026-11-24, finite pitch-over baseline, pad LC-48 (verify against `results/` before quoting)
+## Snapshot of results — 2026-11-28, finite pitch-over baseline, pad LC-48 (verify against `results/` before quoting)
 
 - Pitch-over 0.5948 °/s, T+10.0 → 21.8 s (q = 150 psf), gravity turn from T+27.8 s; peak α 1.6°, q·α 10.6 kPa·deg.
 - Margin +568 / +318 / +218 m/s at baseline C3 8.43 (−0.33 vs the old kick); at C3 11 +456 / +206 / +106 (+64 beyond
   allowance with a 1,500 kg fairing, −41.9 m/s re-optimised).
+- Fairing sweep (`AE443_Fairing_sweep.csv`, `fig_fairing_sweep.png`, for payloads): −2.78 m/s per 100 kg, linear to 6 t;
+  C3 11 margin beyond allowance reaches 0 at 3,812 kg; worst day still +19 at 6 t. Fairing on top of GLOM (open).
 - Worst day Apr 28 (+183 beyond allowance); best May 16 (+316); daily windows 142–185 min.
 - Max-q 35.8 kPa at T+62 s; MECO T+178.7 s; SECO-1 T+470.6 s; TMI T+23:52 to T+25:16.
 - Max q·α in a 95 % KSC design wind (NASA/TM-2008-215633), no load relief: ≈ 350 kPa·deg headwind at 10.5 km, max q
   rises to 42.8 kPa (`docs/maxqalpha_2026-11-25.md`; no allowable yet).
-- RSS of adverse sensitivities ≈ 272 m/s. One stage-2 driver at its bound at C3 11 + fairing touches the reserve.
+- Tornado: S1 thrust −5 % now −88.8 m/s (was −41.6 before the stage-1 burnout fix). RSS of adverse sensitivities
+  ≈ 284 m/s (was 272): = worst-day margin beyond reserve (283.6), inside on Apr 6 (318), short by 78 at C3 11 (206).
+  One stage-2 driver at its bound at C3 11 + fairing touches the reserve.
+- Dispersion MC, pitch-over, k = 3 (bound = 3σ, assumed), margin after TMI: reopt mean 568.6 / SD 94.8 / −3σ 303.7 m/s
+  (Apr 6); P(< reserve + allowance) 0.8 % Apr 6, 1.6 % Apr 28, 13.3 % C3 11; = instant kick within 0.4 m/s. Fixed:
+  6.7 % no orbit (15.1 % at k = 2); P(< reserve + allowance) 38 / 43 / 57 %.
 
 ## Open items
 
 - Structures: q / q·α limit (now 35.8 kPa; 40.8 at +5 % S1 thrust); fairing mass.
 - Range: 37° azimuth convention (Apr 1–5). Customer: TMI accuracy (TMI-003).
+- Propulsion: Raptor 3 thrust dispersion (3σ) and whether stage 1 gets a measured-thrust guidance update (decides the
+  MC bracket; not yet in the team request doc). Charlie: is a fairing inside GLOM? Payloads: fairing sweep to send.
+- Stale numbers in R4/PDR material: RSS 272, S1 thrust −41.6 m/s, "±40 m/s model error"; PDR deck slide 20 still says
+  "1.36° pitch kick" (now the 0.5948 °/s pitch-over).
 - Stale text: some requirements-sheet rows still carry Oct 23
   values (5 g cap, Mar 15 period, T+180.2 s separation).
 - To build: stability/controllability notebook (disturbance recovery, pitch-kick gimbal, max-q α); Summary
@@ -112,7 +132,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 - `notebooks/` — thin: import from `src/`, plot, explain. No physics defined only in a notebook.
 - `scripts/` — batch runs. `python scripts/run_all.py` regenerates everything in dependency order (generator scripts
   `gen_tables`, `ascent_arc`, `iip_trace`, `missed_pass`, `engine_out_iip`, then the notebooks). Long sweeps
-  (`engine_out_steer_run`, `dispersions_mc`) and the workbooks/slide figures are run by hand. Parallelize with
+  (`engine_out_steer_run`, `dispersions_mc`, `fairing_sweep`) and the workbooks/slide figures are run by hand. Parallelize with
   `multiprocessing`, not with more agents.
 - `tests/` — regression and sanity checks (see `tests/README.md`). `tests/test_golden.py` pins the ascent to the
   pre-refactor notebook numbers (`tests/golden/stage2sim_golden.json`); a physics change that is meant to move numbers
