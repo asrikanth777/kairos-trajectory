@@ -8,9 +8,14 @@ Two stage-1 policies bracket reality:
   reopt  - kick re-optimised per sample (kairos.engine_out.best_kick): perfect knowledge. Optimistic.
 Margin after TMI = Δv available − impulsive TMI − finite-burn loss; no-orbit samples count as failures.
 
-Outputs: results/AE443_Dispersions_samples.csv (every sample), results/AE443_Dispersions_summary.csv.
-Usage (repo root):  python scripts/dispersions_mc.py [--n-fixed 5000] [--n-reopt 1000] [--modes reopt3]
-Timing (2026-11-13, 8 workers): fixed ~0.2 s/sample; reopt ~5 min/sample (best_kick). Set KAIROS_WORKERS.
+Stage-1 turn (--turn): "pitchover" (default since 2026-11-28, the baseline finite pitch-over, turn parameter = pitch
+rate [deg/s]) or "kick" (the 2026-11-13 instantaneous-kick run, Mission(pitchover=None), turn = kick [deg]). The
+nominal turn per case is re-optimised here (kairos.engine_out.best_kick on the nominal vehicle).
+
+Outputs: pitchover -> results/AE443_DispersionsPO_samples.csv, AE443_DispersionsPO_summary.csv;
+         kick      -> results/AE443_Dispersions_samples.csv, AE443_Dispersions_summary.csv (the stored 2026-11-13 run).
+Usage (repo root):  python scripts/dispersions_mc.py [--turn pitchover] [--n-fixed 5000] [--n-reopt 1000] [--modes reopt3]
+Timing (2026-11-13, 8 workers, kick): fixed ~0.2 s/sample; reopt ~5 min/sample (best_kick). Set KAIROS_WORKERS.
 """
 import sys
 import time
@@ -29,27 +34,41 @@ from kairos.mission import Mission  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 from kairos.tmi import fb_loss  # noqa: E402
 
-OUT_S = ROOT / "results" / "AE443_Dispersions_samples.csv"
-OUT_SUM = ROOT / "results" / "AE443_Dispersions_summary.csv"
 CHUNK = 25
 SEED = 20261113
 # reopt kick search: 0.5-2.4 deg. Kicks <= 0.3 deg never reach orbit and take ~9 s each to fail; the smoke test's optimal
 # kicks spanned 0.81-1.64 deg, and the narrow grid returns the full grid's optimum (checked 2026-11-13: 1.3685 deg both).
 KICK_GRID = np.round(np.arange(0.5, 2.4 + 1e-9, 0.1), 3)
+# reopt rate search [deg/s]: the bounding stage-1 thrust cases (+-5 %) move the optimum 0.34-1.02 deg/s
+# (docs/pitchover_2026-11-24.md); a 3-sigma sample sits inside that. Checked against the full RATE_GRID: see the run doc.
+RATE_GRID = np.round(np.arange(0.30, 1.10 + 1e-9, 0.05), 3)
 
 _CASES = None
 
 
-def init(cases):
-    global _CASES
+_TURN = None
+
+
+def mission(inc, turn):
+    return Mission(inc_deg=inc) if turn == "pitchover" else Mission(inc_deg=inc, pitchover=None)
+
+
+def outputs(turn):
+    tag = "DispersionsPO" if turn == "pitchover" else "Dispersions"
+    return ROOT / "results" / f"AE443_{tag}_samples.csv", ROOT / "results" / f"AE443_{tag}_summary.csv"
+
+
+def init(cases, turn):
+    global _CASES, _TURN
     eo.init_worker()
-    _CASES = cases
+    _CASES, _TURN = cases, turn
 
 
 def job(spec):
     case, mode, k, rows = spec["case"], spec["mode"], spec["k_sigma"], spec["rows"]
     inc, c3, kick0 = _CASES[case]
-    mis = Mission(inc_deg=inc, pitchover=None)   # the case kicks are instant-kick angles
+    mis = mission(inc, _TURN)
+    grid = RATE_GRID if _TURN == "pitchover" else KICK_GRID
     base = baseline_vehicle()
     out = []
     for i, s in rows:
@@ -57,9 +76,9 @@ def job(spec):
         if mode == "fixed":
             R, kick = eo.run(veh, mis, kick0), kick0
         else:
-            R, kick = eo.best_kick(veh, mis, grid=KICK_GRID)
+            R, kick = eo.best_kick(veh, mis, grid=grid)
         m = np.nan if R is None else float(R["dv_avail"] - eo.ascent.tmi_dv(R["r_t"], c3, mis.earth.mu) - fb_loss(c3))
-        out.append(dict(case=case, mode=mode, k_sigma=k, i=i, **s, kick_deg=np.nan if kick is None else float(kick),
+        out.append(dict(case=case, mode=mode, k_sigma=k, i=i, **s, turn=np.nan if kick is None else float(kick),
                         margin_after_TMI_ms=m, maxq_kPa=np.nan if R is None else float(R["maxq"]) / 1e3))
     return out
 
@@ -69,13 +88,19 @@ def main(argv):
     ap.add_argument("--n-fixed", type=int, default=5000)
     ap.add_argument("--n-reopt", type=int, default=1000)
     ap.add_argument("--modes", default="fixed3,fixed2,reopt3", help="subset of fixed3,fixed2,reopt3,reopt2")
+    ap.add_argument("--turn", default="pitchover", choices=["pitchover", "kick"])
+    ap.add_argument("--out-tag", default="", help="suffix on the output names (smoke tests)")
     a = ap.parse_args(argv)
+    OUT_S, OUT_SUM = (p.with_name(p.stem + a.out_tag + p.suffix) for p in outputs(a.turn))
     daily = pd.read_csv(ROOT / "results" / "AE443_LaunchPeriod_daily.csv").set_index("date")
-    old = pd.read_csv(ROOT / "results" / "AE443_EngineOut_sweep.csv")
-    kick = old[old.policy == "nominal"].set_index("case").kick_deg.to_dict()
-    cases = {"Apr 6": (float(daily.loc["2033-04-06", "inc_deg"]), float(daily.loc["2033-04-06", "C3_km2s2"]), kick["Apr 6"]),
-             "Apr 28": (float(daily.loc["2033-04-28", "inc_deg"]), float(daily.loc["2033-04-28", "C3_km2s2"]), kick["Apr 28"]),
-             "C3 11": (float(daily.loc["2033-04-06", "inc_deg"]), 11.0, kick["C3 11"])}
+    geo = {"Apr 6": ("2033-04-06", None), "Apr 28": ("2033-04-28", None), "C3 11": ("2033-04-06", 11.0)}
+    cases = {}
+    for case, (date, c3) in geo.items():
+        inc = float(daily.loc[date, "inc_deg"])
+        c3 = float(daily.loc[date, "C3_km2s2"]) if c3 is None else c3
+        _, turn0 = eo.best_kick(baseline_vehicle(), mission(inc, a.turn))   # nominal optimum, default (full) grid
+        cases[case] = (inc, c3, float(turn0))
+        print(f"{case:7s} inc {inc:.4f} deg  C3 {c3:.4f}  nominal turn {turn0:.4f} ({'deg/s' if a.turn == 'pitchover' else 'deg'})", flush=True)
     specs = []
     runs = {"fixed3": ("fixed", 3.0, a.n_fixed), "fixed2": ("fixed", 2.0, a.n_fixed), "reopt3": ("reopt", 3.0, a.n_reopt), "reopt2": ("reopt", 2.0, a.n_reopt)}
     for mode, k, n in (runs[m] for m in a.modes.split(",")):
@@ -86,7 +111,7 @@ def main(argv):
                 specs.append(dict(case=case, mode=mode, k_sigma=k, rows=rows[j:j + CHUNK]))
     specs.sort(key=lambda s: s["mode"] != "reopt")      # long jobs first
     t0 = time.time()
-    with mp.get_context("spawn").Pool(N_WORKERS, initializer=init, initargs=(cases,)) as pool:
+    with mp.get_context("spawn").Pool(N_WORKERS, initializer=init, initargs=(cases, a.turn)) as pool:
         out = [r for rows in pool.imap_unordered(job, specs) for r in rows]
     df = pd.DataFrame(out).sort_values(["mode", "k_sigma", "case", "i"])
     df.to_csv(OUT_S, index=False, float_format="%.5f")
