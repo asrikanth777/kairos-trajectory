@@ -74,10 +74,64 @@ allowance is used up at about 3.8 t; on every day of the period it is not used u
 
 ## 3. Dispersion Monte Carlo on the pitch-over
 
-PENDING (running).
+`python scripts/dispersions_mc.py` (defaults: fixed k = 3 and k = 2 × 5,000, reopt k = 3 × 1,000; seed 20261113, the
+same unit draws as the 2026-11-13 run), on the fixed stage-1 code. 4,477 s on 10 workers. Outputs
+`results/AE443_DispersionsPO_samples.csv`, `AE443_DispersionsPO_summary.csv`; the instant-kick files are kept.
+
+Script changes: `--turn pitchover` (default) or `kick`; the nominal turn per case is re-optimised in the script
+(0.5949 °/s Apr 6 and C3 11, 0.5976 °/s Apr 28) instead of read from the old engine-out sweep; reopt searches
+0.30–1.10 °/s in 0.05 steps, then a bounded refine. Inputs and bounds unchanged (Isp ±2 %, thrust ±5 %, C_D ±20 %,
+dry mass ±10 %, independent normals, σ = bound / k; k = 3 is an assumption, as before).
+
+**Reopt (turn re-optimised per sample: perfect knowledge, the optimistic bracket), k = 3, margin after TMI [m/s]:**
+
+| Case | Mean | SD | 0.135 % (−3σ) | 5 % | P(< reserve) | P(< reserve + allowance) | Old instant-kick run (same columns) |
+|---|---|---|---|---|---|---|---|
+| Apr 6 | 568.6 | 94.8 | 303.7 | 415.6 | 0.0 % | 0.8 % | 569.0 / 94.6 / 303.8 / 415.9 / 0.0 % / 0.8 % |
+| Apr 28 | 533.8 | 94.7 | 269.0 | 380.9 | 0.1 % | 1.6 % | 534.2 / 94.6 / 269.1 / 381.3 / 0.1 % / 1.6 % |
+| C3 11 | 455.8 | 94.8 | 190.9 | 302.8 | 1.0 % | 13.3 % | 456.2 / 94.6 / 191.0 / 303.1 / 1.0 % / 13.2 % |
+
+- Pitch-over vs instant kick, sample by sample (reopt, samples outside the bugged regime): −0.13 ± 0.11 m/s. The
+  pitch-over changes nothing here, as in the engine-out comparison.
+- The 13 samples per case that hit the stage-1 bug in the old run lose 3–102 m/s now (e.g. thr1 −6.45 %: 637.9 →
+  535.6), but none sits in the extreme low tail, which is set by stage-2 dry mass and Isp. So the old reopt summary
+  stands to within 0.4 m/s and 0.1 percentage point.
+- No sample fails to reach orbit.
+
+**Fixed (turn held at the nominal rate: open-loop stage 1, the pessimistic bracket):**
+
+| Case | k | No orbit | Median | P(< reserve) | P(< reserve + allowance) |
+|---|---|---|---|---|---|
+| Apr 6 | 3 | 333 / 5,000 (6.7 %) | 424.7 | 27.4 % | 37.7 % |
+| Apr 28 | 3 | 336 (6.7 %) | 389.6 | 30.7 % | 42.7 % |
+| C3 11 | 3 | 333 (6.7 %) | 311.9 | 39.3 % | 57.4 % |
+| Apr 6 | 2 | 753 (15.1 %) | 275.0 | 47.4 % | 57.1 % |
+| Apr 28 | 2 | 754 (15.1 %) | 239.6 | 50.9 % | 61.2 % |
+| C3 11 | 2 | 753 (15.1 %) | 162.2 | 58.7 % | 70.9 % |
+
+(No-orbit samples count as failures in the probabilities; mean and SD of the survivors are in the CSV.)
+
+The no-orbit cases are a cliff in stage-1 thrust (Apr 6, k = 3): **every** sample below −3 % fails, 37 % of those
+between −2 % and −3 %, none above −2 %. Checked that it is physics, not the guidance solver: at thr1 −3.2 % with the
+nominal 0.5949 °/s, MECO is at 48.0 km with γ = 1.5° (nominal 92.8 km, 17.0°); a rate continuation from 0.40 °/s
+with warm starts reaches an orbit only up to 0.55 °/s. At −2.05 % MECO is 64.2 km, γ 6.9°, and it does reach orbit.
+Mechanism (inferred, not isolated): the gravity turn after a fixed pitch-over is very sensitive to thrust; about
+5° of MECO flight-path angle per 1 % of thrust here. The instant kick shows the same cliff (smoke test before the
+fix: 6 of 25 no-orbit for the kick vs 4 of 25 for the pitch-over, same samples), so this is not new with the
+pitch-over. The old fixed-mode results were not kept in `results/`, so there is no stored comparison.
+
+**What this means (for Adi to judge):** the truth lies between the brackets, and the gap is entirely stage-1 thrust.
+With σ(thr1) = 1.67 % (±5 % read as 3σ), a fixed open-loop stage-1 program is not viable; with a measured-thrust or
+closed-loop stage-1 update it is the reopt column. Two levers: (a) ask propulsion for the real Raptor 3 thrust
+dispersion (if 3σ is ~1–2 %, the cliff is outside it); (b) model a thrust-adaptive stage-1 program (e.g. pitch-over
+end on velocity or a day-of-launch/measured-thrust rate update). Neither was done.
 
 ## 4. Not done / open
 
 - Docs and slides still quote −41.6 m/s / RSS 272 and "±40 m/s model error"; left for Adi to decide (CLAUDE.md
   snapshot included).
 - Old instant-kick MC files kept unchanged for comparison; they predate the fix.
+- Decide whether `AE443_DispersionsPO_*` replaces the instant-kick MC in CLAUDE.md and the slides.
+- Propulsion ask (not yet in the team request doc): Raptor 3 thrust dispersion (3σ) and whether stage 1 gets a
+  measured-thrust guidance update; it decides which MC bracket is real.
+- Fairing sweep → payloads: CSV + figure ready; the "on top of GLOM?" question to Charlie still applies.
