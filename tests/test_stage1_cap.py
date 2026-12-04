@@ -7,9 +7,9 @@ import pytest
 
 from kairos import stage1
 from kairos.mission import Mission
-from kairos.vehicle import baseline_vehicle
+from kairos.vehicle import charlie_vehicle
 
-BASE = baseline_vehicle()
+BASE = charlie_vehicle()
 
 
 def _uncapped_vehicles():

@@ -5,9 +5,9 @@ import pytest
 from kairos import engine_out as eo
 from kairos import stage1
 from kairos.mission import Mission
-from kairos.vehicle import baseline_vehicle
+from kairos.vehicle import charlie_vehicle
 
-VEH, MIS = baseline_vehicle(), Mission(pitchover=None)   # engine-out studies use the instant kick
+VEH, MIS = charlie_vehicle(), Mission(pitchover=None)   # engine-out studies use the instant kick
 K = 1.362
 
 

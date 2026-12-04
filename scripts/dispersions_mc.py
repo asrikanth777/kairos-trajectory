@@ -41,7 +41,7 @@ SEED = 20261113
 KICK_GRID = np.round(np.arange(0.5, 2.4 + 1e-9, 0.1), 3)
 # reopt rate search [deg/s]: the bounding stage-1 thrust cases (+-5 %) move the optimum 0.34-1.02 deg/s
 # (docs/pitchover_2026-11-24.md); a 3-sigma sample sits inside that. Checked against the full RATE_GRID: see the run doc.
-RATE_GRID = np.round(np.arange(0.30, 1.10 + 1e-9, 0.05), 3)
+RATE_GRID = np.round(np.arange(0.30, 1.50 + 1e-9, 0.05), 3)   # widened from 1.10 on 2026-12-04 (budget nominal ~1.04)
 
 _CASES = None
 

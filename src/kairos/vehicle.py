@@ -6,7 +6,7 @@ it in. Upgrades to the physical model go here: e.g. an ambient-pressure thrust m
 items (residuals, pressurant, ...) in Stage / Vehicle.
 
 Mass conventions (as in AE443_Stage2Sim):
-  * stage-2 dry mass includes payload and adapter (sizing.CH S2_dry);
+  * stage-2 dry mass includes payload and adapter (payload_kg, adapter_kg: reporting only, e.g. s2_hardware_kg);
   * m_extra_kg is extra stage-2 dry mass (payload growth, adapter outside the dry mass ...), carried by stage 1 too;
   * s1_extra_dry_kg is extra stage-1 dry mass (hardware growth);
   * the fairing is carried from liftoff and dropped fairing_jettison_s seconds after stage-2 ignition;
@@ -18,7 +18,7 @@ import numpy as np
 
 from kairos.aero import Aero
 from kairos.constants import G0
-from kairos.sizing import CH as CH_SIZING
+from kairos.sizing import CH as CH_SIZING, PAYLOAD_KG, ADAPTER_KG, BUDGET, B_FAIRING_KG, B_PAYLOAD_KG, B_ADAPTER_KG
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,8 @@ class Vehicle:
     s1_extra_dry_kg: float = 0.0
     fairing_kg: float = 0.0
     fairing_jettison_s: float | None = None  # [s after stage-2 ignition]; None = never dropped
+    payload_kg: float = PAYLOAD_KG           # inside s2.dry_kg (Charlie's sizing values by default)
+    adapter_kg: float = ADAPTER_KG           # inside s2.dry_kg
 
     # -- masses [kg] -----------------------------------------------------------------------------------------------
     @property
@@ -103,8 +105,7 @@ class Vehicle:
     @property
     def s2_hardware_kg(self):
         """Stage-2 dry mass without payload and adapter."""
-        from kairos.sizing import PAYLOAD_KG, ADAPTER_KG
-        return self.s2.dry_kg - PAYLOAD_KG - ADAPTER_KG
+        return self.s2.dry_kg - self.payload_kg - self.adapter_kg
 
     @classmethod
     def from_sizing(cls, ch=CH_SIZING, aero=None, **kw):
@@ -120,6 +121,32 @@ class Vehicle:
         return cls(s1=s1, s2=s2, aero=aero or Aero(), **kw)
 
 
-def baseline_vehicle():
-    """Charlie's sizing, generic aero, 6 g cap, no fairing mass: the team baseline."""
+    @classmethod
+    def from_budget(cls, b=BUDGET, ch=CH_SIZING, fairing_jettison_s=None, aero=None, **kw):
+        """Vehicle from the team mass budget (sizing.BUDGET): its stage masses, payload, adapter (PAF) and fairing;
+        engines (thrust [N], Isp) exactly as from_sizing(ch), since the budget does not size them. fairing_jettison_s
+        [s after stage-2 ignition] defaults to FAIRING_JETTISON_S2_S."""
+        e = cls.from_sizing(ch)
+        t_j = FAIRING_JETTISON_S2_S if fairing_jettison_s is None else fairing_jettison_s
+        return cls(s1=Stage(prop_kg=b["S1_prop"], dry_kg=b["S1_dry"], engine=e.s1.engine),
+                   s2=Stage(prop_kg=b["S2_prop"], dry_kg=b["S2_dry"], engine=e.s2.engine),
+                   aero=aero or Aero(), fairing_kg=B_FAIRING_KG, fairing_jettison_s=t_j,
+                   payload_kg=B_PAYLOAD_KG, adapter_kg=B_ADAPTER_KG, **kw)
+
+
+# Fairing jettison on the budget baseline [s after stage-2 ignition]: where ½ρV³ falls to Mission.q_fm_jettison_Wm2
+# (1,135 W/m²) on the baseline flight (Apr 6, C3 8.43), found by iterating fly -> F["FAIR_T2_BASE"]; held fixed for
+# all days and variants (assumption; tests/test_sizing.py checks it against the baseline flight).
+FAIRING_JETTISON_S2_S = 23.86
+
+
+def charlie_vehicle():
+    """Charlie's sizing (sizing.CH), generic aero, 6 g cap, no fairing mass: the baseline until 2026-12-04, kept for
+    the regression tests (golden, pinned rates and kicks)."""
     return Vehicle.from_sizing()
+
+
+def baseline_vehicle():
+    """The team baseline since 2026-12-04: the bottom-up mass budget (sizing.BUDGET) with the 617 kg fairing dropped
+    FAIRING_JETTISON_S2_S after stage-2 ignition, Charlie's engines, generic aero, 6 g cap."""
+    return Vehicle.from_budget()

@@ -43,8 +43,10 @@ def test_h_of_V_bounds(tables):
 
 def test_history_against_flight(tables):
     from kairos import flight
+    from kairos.mission import Mission
     from kairos.sizing import CH
-    g = flight.baseline()
+    from kairos.vehicle import charlie_vehicle
+    g = flight.baseline(charlie_vehicle(), Mission())   # kairos.tanks is still built on Charlie's loads (CH)
     df = tanks.history(g, tables, dt=0.5)
     s1, asc, tmi = (df[df.phase == p] for p in ("S1 burn", "S2 ascent", "TMI"))
     assert s1.n_axial.iloc[0] == pytest.approx(CH["S1_TWR0"], abs=1e-3)

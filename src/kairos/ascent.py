@@ -70,7 +70,7 @@ def try_fly(veh, mis, kick_deg, **kw):
 # model), the pitch-over rate [deg/s] when it is set (baseline since 2026-11-24). Grids and bounds follow the mode.
 
 KICK_GRID = np.unique(np.r_[np.arange(0.02, 0.29, 0.02), np.arange(0.3, 3.2 + 1e-9, 0.1)].round(3))   # [deg]
-RATE_GRID = np.round(np.arange(0.2, 1.2 + 1e-9, 0.025), 3)   # [deg/s]; no orbit above ~0.8 on the baseline
+RATE_GRID = np.round(np.arange(0.2, 1.5 + 1e-9, 0.025), 3)   # [deg/s]; widened from 1.2 on 2026-12-04 (budget optimum ~1.04)
 ARES_I_RATE_RANGE = (0.5, 1.5)   # [deg/s] Ares I search range, Dukeman & Hill 2008 §III (NTRS 20080048217)
 PITCH_RATE_BOUNDS = (0.1, 1.5)   # [deg/s] wide search (pitchover_study): the cited range checks the optimum, not clips it
 
@@ -90,8 +90,8 @@ def _xatol(mis):
 
 def kick_bounded(veh, mis, bounds=None, guess=(10.0, 1.0), xatol=None, **kw):
     """Bounded scalar search for the margin-maximising turn parameter (Stage2Sim §9 best()). Returns the ascent dict.
-    Default bounds: kick 1.0–1.8° or rate 0.45–0.80 °/s."""
-    bounds = bounds or ((1.0, 1.8) if mis.pitchover is None else (0.45, 0.80))
+    Default bounds: kick 1.0–1.8° or rate 0.50–1.35 °/s (widened from 0.45–0.80 on 2026-12-04 for the budget vehicle)."""
+    bounds = bounds or ((1.0, 1.8) if mis.pitchover is None else (0.50, 1.35))
 
     def f(kk):
         R = try_fly(veh, mis, kk, guess=guess, **kw)
@@ -127,17 +127,35 @@ def kick_scan(veh, mis, grid=None, guess=(10.0, 1.0), **kw):
     return R, (kick if R is not None else None)
 
 
+# Pitch-over rate scan for baseline_kick [deg/s]. Widened 2026-12-04: on the mass-budget vehicle (liftoff T/W 1.55,
+# stage-2 ignition T/W 0.74) the optimum is ~1.06 deg/s, outside the 0.50-0.70 window tuned to Charlie's sizing (whose
+# optimum, 0.5948, the wide scan reproduces). Rates that do not reach orbit are skipped.
+BASELINE_RATE_SCAN = np.round(np.arange(0.50, 1.40 + 1e-9, 0.05), 3)
+
+
 def baseline_kick(veh, mis):
     """The baseline turn parameter. Instantaneous kick exactly as Stage2Sim §5 picks it: continuation over 1.1–1.5°,
-    bounded search on 1.2–1.55°, rounded to 0.001°. Pitch-over: the same recipe on the rate, continuation over
-    0.50–0.70 °/s, bounded search on 0.52–0.68 °/s, rounded to 0.0001 °/s. Returns (kick, guess (θ0, k) used)."""
+    bounded search on 1.2–1.55°, rounded to 0.001°. Pitch-over: continuation scan over BASELINE_RATE_SCAN (0.50–1.40
+    °/s), bounded search between the best point's neighbours, rounded to 0.0001 °/s. Returns (kick, guess (θ0, k)
+    used)."""
     if mis.pitchover is None:
         cont, bounds, xatol, nd = [1.1, 1.2, 1.3, 1.4, 1.5], (1.2, 1.55), 2e-3, 3
-    else:
-        cont, bounds, xatol, nd = [0.50, 0.55, 0.60, 0.65, 0.70], (0.52, 0.68), 1e-3, 4
-    guess = (10.0, 1.0)
-    for kick in cont:
-        R_ = fly(veh, mis, kick, guess=guess); guess = (R_["th0"], R_["k"])
+        guess = (10.0, 1.0)
+        for kick in cont:
+            R_ = fly(veh, mis, kick, guess=guess); guess = (R_["th0"], R_["k"])
+        opt = minimize_scalar(lambda kk: -fly(veh, mis, kk, guess=guess)["margin"], bounds=bounds, method="bounded",
+                              options={"xatol": xatol})
+        return round(opt.x, nd), guess
+    g_, scan = (10.0, 1.0), []
+    for i, rate in enumerate(BASELINE_RATE_SCAN):
+        R_ = try_fly(veh, mis, float(rate), guess=g_)
+        if R_ is not None:
+            g_ = (R_["th0"], R_["k"]); scan.append((R_["margin"], i, g_))
+    if not scan:
+        raise RuntimeError("baseline_kick: no pitch-over rate in BASELINE_RATE_SCAN reaches orbit")
+    _, i0, guess = max(scan)
+    G = BASELINE_RATE_SCAN
+    bounds = (float(G[max(i0 - 1, 0)]), float(G[min(i0 + 1, len(G) - 1)]))
     opt = minimize_scalar(lambda kk: -fly(veh, mis, kk, guess=guess)["margin"], bounds=bounds, method="bounded",
-                          options={"xatol": xatol})
-    return round(opt.x, nd), guess
+                          options={"xatol": 1e-3})
+    return round(opt.x, 4), guess
