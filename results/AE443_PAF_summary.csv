@@ -1,0 +1,4 @@
+case,slope_ms_per_100kg,beyond_reserve_at_389kg_ms,beyond_reserve_at_600kg_ms,beyond_reserve_at_900kg_ms,beyond_allow_at_389kg_ms,beyond_allow_at_600kg_ms,beyond_allow_at_900kg_ms,paf_kg_at_zero_beyond_allow,paf_kg_at_zero_beyond_reserve,paf_kg_at_zero_after_TMI,max_qfm_at_jettison_Wm2
+Apr 28,-31.51,265.63,193.99,94.64,165.63,93.99,-5.36,883.64,1193.94,2010.38,1157.38
+Apr 6,-31.52,300.36,228.70,129.32,200.36,128.70,29.32,990.19,1303.55,2128.03,1155.51
+C3 11,-31.52,187.57,115.91,16.53,87.57,15.91,-83.47,647.58,950.86,1748.72,1155.51
