@@ -7,7 +7,7 @@ from here).
 
 Conventions (as in the notebook):
   * coast_min is the parking-orbit coast from insertion to the IMPULSIVE TMI point [min], from the inertial ascent arc
-    ASCENT_ARC_DEG. The finite burn ignites earlier by TMI_LEAD_MIN (≈ 0.76 min, kairos.flight: phi_imp - phi_ign),
+    ASCENT_ARC_DEG. The finite burn ignites earlier by TMI_LEAD_MIN (≈ 0.74 min, kairos.flight: phi_imp - phi_ign),
     so SECO-1 -> TMI ignition = coast_min - TMI_LEAD_MIN.
   * Earth constants: kairos.constants.EARTH (WGS-84 sphere) everywhere, as in the flight model (2026-11-18). The
     notebook mixed WGS-84 (period, insertion speed) with HW7 (TMI Δv); that was gap #9 in
@@ -29,7 +29,8 @@ from kairos.transfer import best_tof, jd_tdb, jd_utc, traj
 
 MU_E_KM, R_E_KM = EARTH.mu / 1e9, EARTH.r_m / 1e3   # [km^3/s^2], [km]
 H_PARK_KM = 250.0
-ASCENT_ARC_DEG = 15.5          # = flight.baseline()["phi_ins"] (15.50 deg, checked 2026-11-16)
+ASCENT_ARC_DEG = 17.14         # = flight.baseline()["phi_ins"] (17.14 deg on the mass budget, 2026-12-04; was 15.50)
+T_INS_S = 525.1                # SECO-1 = flight.baseline()["t_seco"] [s after liftoff] (mass budget; was 470.6)
 MIN_COAST_MIN = 5.0            # minimum insertion -> impulsive-TMI coast used for the 2026-11-03 period [min]
 AZ_MIN, AZ_MAX = 37.0, 114.0   # range limits on the flight azimuth [deg]
 AZ_HOLD = 1.5                  # hold above AZ_MIN [deg]
@@ -38,7 +39,8 @@ C3_MAX, DTH_MAX = 11.0, 170.0  # [km²/s²], transfer angle [deg]
 RESERVE_MS, ALLOW_MS = 250.0, 100.0
 WINDOW_BUDGET_MS = 10.0
 SID_DEG_PER_S = 360.98564736629 / 86400.0
-TMI_LEAD_MIN = 0.76            # impulsive point - ignition, 0.752 / 0.760 / 0.768 min at C3 8.43 / 9.7 / 10.955
+TMI_LEAD_MIN = 0.744           # impulsive point - ignition, 0.736 / 0.744 / 0.752 min at C3 8.43 / 9.7 / 10.955
+                               # (mass budget, 2026-12-04; was 0.76 on Charlie's sizing)
 
 R_P_KM = R_E_KM + H_PARK_KM
 P_MIN = 2 * np.pi * np.sqrt(R_P_KM**3 / MU_E_KM) / 60          # parking-orbit period [min]

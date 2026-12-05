@@ -38,10 +38,11 @@ H_PARK_M = 250e3
 A_M = mp.R_E + H_PARK_M
 from kairos.pad import PAD_LAT_GD, PAD_LON, PAD_LAT_GC  # noqa: E402,F401
 SID_DEG_S = 360.98564736629 / 86400.0
-T_INS_S = 470.6          # SECO-1 [s after liftoff]: Stage2Sim 470.6 s at i 54.6, 465.0 s due east (run 2026-11-13)
-ASCENT_ARC_DEG = 15.5    # inertial arc pad -> insertion [deg] = LaunchPeriod ASCENT_ARC; Stage2Sim 15.50 / 15.74 (due east)
+from kairos.launch_period import T_INS_S, ASCENT_ARC_DEG  # noqa: E402  SECO-1 [s], pad -> insertion arc [deg] (baseline)
 N_MAX = 3
-M_DRY_KG, ISP2_S = 10173.72, 365.0   # S2 dry incl. payload + adapter (Charlie), S2 Isp (propulsion 2026-11-03)
+from kairos.vehicle import baseline_vehicle  # noqa: E402
+_V = baseline_vehicle()
+M_DRY_KG, ISP2_S = _V.mf_2, _V.s2.engine.isp_s   # S2 burnout mass incl. payload + PAF, S2 Isp (baseline vehicle)
 RESERVE_MS, ALLOW_MS = 250.0, 100.0
 
 

@@ -14,7 +14,7 @@ def test_fb_loss_table_shape_and_clamp():
     assert np.all(np.diff(c3) > 0) and np.all(np.diff(loss) > 0)          # longer burn at higher C3 -> more loss
     assert tmi.fb_loss(c3[0] - 1) == pytest.approx(loss[0]) and tmi.fb_loss(c3[-1] + 1) == pytest.approx(loss[-1])
     np.testing.assert_allclose(tmi.fb_loss(np.array(c3)), loss)
-    np.testing.assert_allclose(loss, (0.83, 0.87, 0.91), atol=0.006)      # the values once typed in by hand
+    np.testing.assert_allclose(loss, (0.795, 0.832, 0.869), atol=0.006)   # mass budget 2026-12-04 (Charlie: 0.83/0.87/0.91)
 
 
 def test_dv_avail_table_matches_daily_csv():

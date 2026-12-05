@@ -37,6 +37,18 @@ def powered(hst, veh, mis, T_max=None):
     return ideal, grav, steer, dV
 
 
+def dv_vehicle(veh, hist):
+    """Vehicle ideal Δv [m/s], both stages, rocket equation. With a fairing dropped during the stage-2 burn
+    (veh.fairing_jettison_s), the stage-2 term is split at the drop: c2 ln(m0_2 / m_j⁻) + c2 ln(m_j⁺ / mf_2), with m_j⁺ the
+    post-drop mass recorded in the stage-2 history hist [t, r, phi, vr, vt, m, pitch] and m_j⁻ = m_j⁺ + fairing."""
+    c1, c2 = veh.s1.engine.c_ms, veh.s2.engine.c_ms
+    dv1 = c1 * np.log(veh.m0_1 / veh.mf_1)
+    if not (veh.fairing_kg > 0 and veh.fairing_jettison_s is not None):
+        return dv1 + c2 * np.log(veh.m0_2 / veh.mf_2)
+    m_after = float(hist[np.searchsorted(hist[:, 0], veh.fairing_jettison_s - 1e-9), 5])
+    return dv1 + c2 * np.log(veh.m0_2 / (m_after + veh.fairing_kg)) + c2 * np.log(m_after / veh.mf_2)
+
+
 def budget(F):
     """Δv budget liftoff -> TECO for a flight dict F (kairos.flight), inertial frame (Stage2Sim §8 and the waterfall).
     Returns a dict [m/s unless noted]: dv_vehicle (rocket equation, both stages), dv_ideal_integrated (∫T/m over the
@@ -51,7 +63,7 @@ def budget(F):
     coast = H["v_i"][-1] - np.hypot(B["y0"][2], B["y0"][3])
     v_ins = float(np.hypot(B["y"][2], B["y"][3]))
     tmi_used = c2 * np.log(F["y_tmi_ign"][4] / F["y_end"][4])
-    out = dict(dv_vehicle=c1 * np.log(veh.m0_1 / veh.mf_1) + c2 * np.log(veh.m0_2 / veh.mf_2),
+    out = dict(dv_vehicle=dv_vehicle(veh, B["hist"]),
                dv_ideal_integrated=ideal1 + i2 + i3 + F["mrg"], v_ins=v_ins, v_rot=mis.v_rot,
                gravity=grav1 + coast + gr2, drag=drag1, steering=steer1 + st2, yaw=B["oop"], kick_resid=res1,
                tmi_dv=tmi_used, tmi_ideal=B["dv_req"], loss_fb=F["loss_fb"], left_ms=F["mrg"], left_kg=F["left"],
