@@ -83,6 +83,25 @@ Open-loop sensitivity (single runs, not in results/): with the stage-1 rate held
 orbit and +3 % costs 343 m/s; Charlie's vehicle was similar (−3 % no orbit, +3 % −564 m/s). The MC's fixed bracket
 stays pessimistic for the same reason as before.
 
+## Dispersion MC (2026-12-04, `scripts/dispersions_mc.py`, seed 20261113, 5527 s; results/AE443_DispersionsPO_summary.csv)
+
+Same setup as the 2026-11-28 pitch-over run (k = bound/σ, assumed). Margin after TMI [m/s]; probabilities count
+no-orbit samples as failures.
+
+| Case | Charlie basis (11-28) | Mass budget |
+|---|---|---|
+| Reopt k=3, Apr 6: mean / SD / −3σ | 568.6 / 94.8 / 303.7 | **682.0 / 87.6 / 440.0** |
+| Reopt k=3, Apr 28: mean / −3σ | 533.8 / 269.0 | 648.8 / 406.8 |
+| Reopt k=3, C3 11: mean / −3σ | 455.8 / 190.9 | 569.2 / 327.2 |
+| Reopt P(< reserve + allowance) Apr 6 / Apr 28 / C3 11 | 0.8 / 1.6 / 13.3 % | **0.0 / 0.0 / 0.5 %** |
+| Fixed k=3 no orbit | 6.7 % | 7.0 % |
+| Fixed k=2 no orbit | 15.1 % | 15.7 % |
+| Fixed k=3 P(< reserve + allowance) Apr 6 / Apr 28 / C3 11 | 38 / 43 / 57 % | 18 / 20 / 28 % |
+
+Reading: with the rate re-optimised, −3σ is above reserve + allowance (350) on every case, including C3 11. The
+fixed-rate thrust cliff is unchanged (no orbit below ≈ −3 % S1 thrust, same as Charlie's vehicle), so the bracket
+question (Raptor 3 thrust dispersion, guidance update) still decides which policy applies.
+
 ## Redo later (Sunday)
 
 Engine-out (steered sweep, tables, IIP), fairing sweep, PAF sweep (its 389 kg reference is now 1,433 kg),
