@@ -24,6 +24,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from kairos.sizing import B_FAIRING_KG  # noqa: E402
 from kairos import flight, losses  # noqa: E402
 from kairos.ascent import tmi_dv  # noqa: E402
 from kairos.pad import PAD_LAT_GC, PAD_NAME  # noqa: E402
@@ -97,8 +98,19 @@ def gather():
 
     fa = pd.read_csv(RES / "AE443_Fairing_summary.csv").set_index("case")
     c = fa.loc["C3 11"]
-    v["c3_11"] = (c.margin_after_TMI_0kg_ms, c.margin_beyond_reserve_0kg_ms, c.margin_beyond_allow_0kg_ms)
-    v["fair_1500"], v["fair_slope"], v["fair_zero"] = c.delta_1500kg_ms, c.slope_ms_per_100kg, c.fairing_kg_at_zero_beyond_allow
+    # Mass-budget basis (2026-12-05): the baseline carries the budget's 616.72 kg fairing, so the C3 11 triple is read
+    # off the sweep at that mass (the 0 kg point is now fairing-free, not the baseline).
+    fs = pd.read_csv(RES / "AE443_Fairing_sweep.csv")
+    fs = fs[fs.case == "C3 11"].sort_values("fairing_kg")
+    at = lambda col: float(np.interp(B_FAIRING_KG, fs.fairing_kg, fs[col]))  # noqa: E731
+    v["c3_11"] = (at("margin_after_TMI_ms"), at("margin_beyond_reserve_ms"), at("margin_beyond_reserve_allowance_ms"))
+    v["fair_slope"], v["fair_zero"] = c.slope_ms_per_100kg, c.fairing_kg_at_zero_beyond_allow
+    v["fair_max_kg"] = float(fs.fairing_kg.max())
+    v["fair_at_max"] = float(fs.margin_beyond_reserve_allowance_ms.iloc[-1])
+    sw = pd.read_csv(RES / "AE443_EngineOutSteered_sweep.csv")
+    sw = sw[(sw.case == "Apr 6") & (sw.orbit.astype(str) == "True") & (sw.qa_max.astype(str).isin(["200", "200.0"]))
+            & (sw.alpha_max <= 20)]
+    v["eo_raw"] = sw.groupby("t_fail").margin_after_TMI_ms.max().to_dict()   # raw headline best, pre-refine
 
     q = pd.read_csv(RES / "AE443_MaxQAlpha_cases.csv")
     e = q[(q.case == "envelope") & (q.direction == "headwind") & (q.pct == 95)].iloc[0]
@@ -172,14 +184,17 @@ def edits(v):
     R["TRAJ-MSN-003"] = "Note said RLA 270.0°, the statement 269.2°; daily CSV gives the note value."
 
     E["TRAJ-MSN-004"] = dict(
-        ver=f"Full ascent (finite pitch-over) + finite TMI at C3 11 (AE443_Fairing_sweep, 0 kg fairing): "
+        ver=f"Full ascent (finite pitch-over) + finite TMI at C3 11 (AE443_Fairing_sweep at the mass-budget "
+            f"{B_FAIRING_KG:.0f} kg fairing): "
             f"+{c11[0]:.0f} / +{c11[1]:.0f} / +{c11[2]:.0f} m/s after TMI / beyond the reserve / beyond the reserve "
             f"and allowance.",
-        notes=f"Covers Traj-009. Fairing not in the baseline: {v['fair_slope']:+.2f} m/s per 100 kg; a 1,500 kg "
-              f"placeholder costs {-v['fair_1500']:.1f} m/s (+{c11[2] + v['fair_1500']:.0f} beyond allowance); margin "
-              f"beyond allowance reaches 0 at a {v['fair_zero']:,.0f} kg fairing. Whether the fairing is inside GLOM is "
-              f"open with Charlie.")
-    R["TRAJ-MSN-004"] = "Re-run on the pitch-over baseline; fairing sweep added (2026-11-28)."
+        notes=f"Covers Traj-009. Sizing: team mass budget (2026-12-04), fairing {B_FAIRING_KG:.0f} kg flown and "
+              f"jettisoned. Fairing mass costs {v['fair_slope']:+.2f} m/s per 100 kg; "
+              + (f"margin beyond allowance reaches 0 at a {v['fair_zero']:,.0f} kg fairing."
+                 if v["fair_zero"] == v["fair_zero"] else
+                 f"margin beyond allowance stays positive to a {v['fair_max_kg']:,.0f} kg fairing "
+                 f"(+{v['fair_at_max']:.0f} m/s)."))
+    R["TRAJ-MSN-004"] = "Re-run on the mass-budget baseline, fairing in the baseline (2026-12-05)."
 
     E["TRAJ-MSN-005"] = dict(
         ver=f"Launch time of day for every day of the period (AE443_LaunchPeriod, pad {v['pad']}): one NE opportunity "
@@ -250,9 +265,11 @@ def edits(v):
     R["TRAJ-ASC-006"] = "Wind study done 2026-11-25 with the primary source; old secondary-source estimate removed."
 
     E["TRAJ-ASC-007"] = dict(
+        req=f"Stage separation shall occur at T+{v['t_meco']:.1f} s and {v['h_meco']:.1f} km, followed by a [TBD] s "
+            f"coast to second-stage ignition.",
         ver=f"Simulated staging state (flight.baseline): MECO T+{v['t_meco']:.1f} s, {v['h_meco']:.1f} km; 4 s coast "
             f"placeholder; stage-2 ignition T+{v['t_ign2']:.1f} s.")
-    R["TRAJ-ASC-007"] = "Source updated to the pitch-over baseline (numbers unchanged)."
+    R["TRAJ-ASC-007"] = "Statement and source updated to the mass-budget baseline (2026-12-05)."
 
     E["TRAJ-ORB-002"] = dict(
         req=f"The upper stage shall insert into a 250 km circular parking orbit with inclination max(|DLA|, "
@@ -336,7 +353,9 @@ def edits(v):
                      f"margins within {v['eo_dmin']:+.1f} to {v['eo_dmax']:+.1f} m/s of the instant-kick results; "
                      f"latest fatal failure time unchanged. Gimbal trim along the headline trajectories: worst "
                      f"{v['trim_eo']:.2f}° of 5.8° (AE443_GimbalTrim). Stored runs are on LC-39A (+0.2–0.3 m/s to "
-                     f"LC-48).")
+                     f"LC-48). STALE: these engine-out numbers are on Charlie's vehicle; the mass-budget rerun is "
+                     f"pending (raw steered sweep 2026-12-05, before refinement: Apr 6 T+10 s "
+                     f"{v['eo_raw'][10.0]:+.0f} m/s, T+20 s {v['eo_raw'][20.0]:+.0f} m/s after TMI).")
     R["TRAJ-PERF-004"] = "Pitch-over comparison and trim check added; gimbal-trim open item closed."
 
     E["GNC-002"] = dict(

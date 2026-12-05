@@ -1,7 +1,7 @@
 """Finite pitch-over vs the instantaneous kick: margin, timeline, α and q·α, gimbal demand (docs/pitchover_2026-11-24.md).
 
-Cases (all: Charlie's vehicle, Mission() baseline day, WGS-84, vertical rise to T+10 s):
-  instant         original model: velocity rotated by the optimum kick (1.362 deg) at T+10 s
+Cases (all: baseline vehicle (team mass budget since 2026-12-04), Mission() baseline day, WGS-84, vertical rise to T+10 s):
+  instant         original model: velocity rotated by the optimum kick (2.455 deg on the budget; 1.362 on Charlie's vehicle) at T+10 s
   aresI           Ares I sequence (Dukeman & Hill 2008, NTRS 20080048217 §II): constant pitch rate until q = 150 psf,
                   then α -> 0 over 6 s; rate optimised for margin
   q100 / q200     end trigger 100 / 200 psf (±50 psf about Ares I's, sensitivity; not sourced values)
@@ -90,8 +90,10 @@ def main():
         m = base.replace(pitchover=po)
         if name == "aresI":                  # the baseline itself (ascent.baseline_kick recipe)
             F = flight.baseline(veh, m)
-        else:                                # wide bounds: the VEGA optimum (~0.93 deg/s) is outside the baseline's
-            rate = round(ascent.kick_bounded(veh, m, bounds=ascent.PITCH_RATE_BOUNDS)["kick"], 4)
+        else:                                # robust wide search (grid scan on ascent.RATE_GRID 0.2-2.5 deg/s, then a
+            # bounded refine): a bounded search over 0.1-1.5 clipped the budget VEGA optimum (1.60 deg/s), and wider
+            # bounds land on the no-orbit plateau (2026-12-05)
+            rate = round(float(ascent.kick_scan(veh, m, grid=ascent.RATE_GRID)[1]), 4)
             F = flight.fly(veh, m, rate)
         rows.append(row(name, F, veh))
         print(f"{name:8s} rate {F['KICK']:.4f} deg/s  margin {rows[-1]['margin_ms']:.2f} m/s")
@@ -100,7 +102,7 @@ def main():
     df.to_csv(out / "AE443_Pitchover_cases.csv", index=False, float_format="%.4f")
 
     scan = []
-    for rate in np.round(np.arange(0.40, 0.801, 0.05), 3):
+    for rate in np.round(np.arange(0.40, 1.601, 0.05), 3):
         R = ascent.try_fly(veh, base.replace(pitchover=replace(ares, rate_deg_s=float(rate))), None)
         scan.append(dict(rate_deg_s=rate, margin_impulsive_ms=None if R is None else R["margin"],
                          gam_meco_deg=None if R is None else R["H"]["gam"][-1]))
