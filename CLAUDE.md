@@ -130,8 +130,9 @@ repo consumes sizing; it does not set it.
 - Range: 37° azimuth convention (Apr 1–5). Customer: TMI accuracy (TMI-003).
 - Propulsion: Raptor 3 thrust dispersion (3σ) and whether stage 1 gets a measured-thrust guidance update (decides the
   MC bracket).
-- Not rechecked on the budget: planetary-protection allocation and the long-term (50-yr) MC (vehicle enters only via
-  the TECO state).
+- Planetary protection: allocation/bias/B-plane unchanged by the budget (inputs identical); 50-yr MC rerun 2026-12-06
+  with the stage + whole budget PAF left on it (5,325.5 kg, assumed): 0 impacts, 50-yr term ≈ its 3×10⁻⁵ share, not
+  demonstrated per day (May 8 3.5×10⁻⁵, May 23 3.1×10⁻⁵ at 50,000 km). PP budget split 5/2/3×10⁻⁵ is a proposal.
 - Stale numbers in R4/PDR material: everything on Charlie's basis (margins +568/+318/+218, RSS 272/284, max-q 35.8 kPa,
   MECO T+178.7 s, 0.5948 °/s or "1.36° pitch kick", PAF ≤ 880 kg message to payloads, now superseded by 2,045 kg).
 - To build: stability/controllability notebook (disturbance recovery, pitch-kick gimbal, max-q α); Summary
