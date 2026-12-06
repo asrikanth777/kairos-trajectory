@@ -107,10 +107,6 @@ def gather():
     v["fair_slope"], v["fair_zero"] = c.slope_ms_per_100kg, c.fairing_kg_at_zero_beyond_allow
     v["fair_max_kg"] = float(fs.fairing_kg.max())
     v["fair_at_max"] = float(fs.margin_beyond_reserve_allowance_ms.iloc[-1])
-    sw = pd.read_csv(RES / "AE443_EngineOutSteered_sweep.csv")
-    sw = sw[(sw.case == "Apr 6") & (sw.orbit.astype(str) == "True") & (sw.qa_max.astype(str).isin(["200", "200.0"]))
-            & (sw.alpha_max <= 20)]
-    v["eo_raw"] = sw.groupby("t_fail").margin_after_TMI_ms.max().to_dict()   # raw headline best, pre-refine
 
     q = pd.read_csv(RES / "AE443_MaxQAlpha_cases.csv")
     e = q[(q.case == "envelope") & (q.direction == "headwind") & (q.pct == 95)].iloc[0]
@@ -155,6 +151,27 @@ def gather():
     v["rss"] = float(np.sqrt((adv**2).sum()))
     v["s1thr"] = float(t[t.input.str.startswith("Stage-1 thrust")].adverse_ms.iloc[0])
     v["maxq_s1p5"] = float(t[t.input.str.startswith("Stage-1 thrust")].maxq_favourable_kPa.iloc[0])
+
+    # Engine-out on the mass budget (rerun 2026-12-05): per-day latest fatal failure times and the Apr 6 variants.
+    d = pd.read_csv(RES / "AE443_EngineOut_daily.csv")
+    v["eo_rng"] = {k: (d[f"steered_{k}_latest_fatal_est_s"].min(), d[f"steered_{k}_latest_fatal_est_s"].max())
+                   for k in ("TMI", "reserve", "allowance")}
+    v["eo_held"] = {k: (d[f"held_{k}_latest_fatal_est_s"].min(), d[f"held_{k}_latest_fatal_est_s"].max())
+                    for k in ("reserve", "allowance")}
+    v["eo_held_tmi_cons"] = (d.held_TMI_latest_fatal_cons_s.min(), d.held_TMI_latest_fatal_cons_s.max())
+    v["eo_latest_day"] = d.loc[d.steered_allowance_latest_fatal_est_s.idxmax(), "date"]
+    va = pd.read_csv(RES / "AE443_EngineOutSteered_variants.csv")
+    best = va[va.orbit.astype(str) == "True"].groupby(["variant", "t_fail"]).margin_after_TMI_ms.max()
+    q1 = best.loc["qa100"].reindex(sorted(va[va.variant == "qa100"].t_fail.unique()))
+    v["qa100_noorbit"] = [t for t, m in q1.items() if pd.isna(m)]
+    v["qa100_neg"] = [t for t, m in q1.items() if pd.notna(m) and m < 0]
+    bad = [t for t, m in q1.items() if pd.isna(m) or m < 0]
+    v["qa100_ok_after"] = max(bad) if bad else None
+    a6 = d.set_index("date").loc["2033-04-06"]
+    nf = best.loc["normal_force"]
+    dn = [nf[t] - a6[f"steered_margin_after_TMI_tf{int(t)}_ms"] for t in nf.index
+          if f"steered_margin_after_TMI_tf{int(t)}_ms" in a6.index]
+    v["nf_dmin"], v["nf_dmax"] = min(dn), max(dn)
 
     eo = pd.read_csv(RES / "AE443_EngineOutPO_compare.csv")
     piv = eo.pivot_table(index=["case", "t_fail"], columns="model", values="margin_after_TMI_ms")
@@ -347,16 +364,35 @@ def edits(v):
         notes="Allowance now covers engine transients, trim and winds (baseline ascent is windless).")
     R["TRAJ-PERF-003"] = "Pitch-over study done; old ≈ 19 m/s steering note was stale."
 
+    rg, hd = v["eo_rng"], v["eo_held"]
+    fmt = lambda a: f"T+{a[0]:.0f}–{a[1]:.0f} s"  # noqa: E731
+    q100 = (f"at q·α ≤ 100 kPa·deg (Apr 6) failures at "
+            + ("/".join(f"T+{t:.0f}" for t in v["qa100_noorbit"]) + " s reach no orbit" if v["qa100_noorbit"]
+               else "every failure time reaches orbit")
+            + (f", T+{'/'.join(f'{t:.0f}' for t in v['qa100_neg'])} s end below 0" if v["qa100_neg"] else "")
+            + (f"; TMI ≥ 0 holds after T+{v['qa100_ok_after']:.0f} s" if v["qa100_ok_after"] else ""))
     E["TRAJ-PERF-004"] = dict(
-        notes_replace=("Open: engine-out gimbal trim vs the 5.8° sim limit (15° engine capability). ", ""),
-        notes_append=f" Pitch-over check (2026-11-25, AE443_EngineOutPO_compare, Apr 6 / Apr 28 / C3 11): best "
+        notes_replace=[
+            ("Open: engine-out gimbal trim vs the 5.8° sim limit (15° engine capability). ", ""),
+            ("TMI margin ≥ 0 T+12–22 s; beyond reserve T+32–52 s; beyond reserve + allowance T+45–76 s (latest on "
+             "2033-04-26). Held gravity turn (no re-plan): T+108–112 s / T+115–119 s / T+118–133 s.",
+             f"TMI margin ≥ 0 {fmt(rg['TMI'])}; beyond reserve {fmt(rg['reserve'])}; beyond reserve + allowance "
+             f"{fmt(rg['allowance'])} (latest on {v['eo_latest_day']}). Held gravity turn (no re-plan): TMI fatal "
+             f"to between T+60 and T+{v['eo_held_tmi_cons'][1]:.0f} s (no orbit at T+60 s) / {fmt(hd['reserve'])} / "
+             f"{fmt(hd['allowance'])}. Mass-budget vehicle, LC-48 (rerun 2026-12-05)."),
+            ("at q·α ≤ 100 kPa·deg (Apr 6) failures at T+35/40 s reach no orbit and TMI ≥ 0 holds only after T+45 s",
+             q100),
+            ("Detection delay 1–2 s and α-rate limit 2–5 °/s cost < 1 m/s; normal force in the EOM is slightly "
+             "favourable.",
+             f"Detection delay 1–2 s and α-rate limit 2–5 °/s cost < 1 m/s (Charlie's vehicle, 2026-11; not rerun); "
+             f"normal force in the EOM changes the best margin by {v['nf_dmin']:+.0f} to {v['nf_dmax']:+.0f} m/s."),
+        ],
+        notes_append=f" Pitch-over check (rerun 2026-12-05, AE443_EngineOutPO_compare, Apr 6 / Apr 28 / C3 11): best "
                      f"margins within {v['eo_dmin']:+.1f} to {v['eo_dmax']:+.1f} m/s of the instant-kick results; "
                      f"latest fatal failure time unchanged. Gimbal trim along the headline trajectories: worst "
-                     f"{v['trim_eo']:.2f}° of 5.8° (AE443_GimbalTrim). Stored runs are on LC-39A (+0.2–0.3 m/s to "
-                     f"LC-48). STALE: these engine-out numbers are on Charlie's vehicle; the mass-budget rerun is "
-                     f"pending (raw steered sweep 2026-12-05, before refinement: Apr 6 T+10 s "
-                     f"{v['eo_raw'][10.0]:+.0f} m/s, T+20 s {v['eo_raw'][20.0]:+.0f} m/s after TMI).")
-    R["TRAJ-PERF-004"] = "Pitch-over comparison and trim check added; gimbal-trim open item closed."
+                     f"{v['trim_eo']:.2f}° of 5.8° (AE443_GimbalTrim).")
+    R["TRAJ-PERF-004"] = ("Engine-out rerun on the mass budget (2026-12-05): failure-time ranges, q·α 100 and normal-force "
+                          "variants regenerated; pitch-over comparison and trim check; gimbal-trim open item closed.")
 
     E["GNC-002"] = dict(
         ver=f"Stage-1 pitch-over (TRAJ-ASC-004) and stage-2 linear-tangent law (flight.baseline): stage-2 pitch "
@@ -588,9 +624,10 @@ def main():
             if key == "notes_append":
                 base = ws[f"{COL['notes']}{r}"].value or ""
                 if "notes_replace" in cols:
-                    a, b_ = cols["notes_replace"]
-                    assert a in base, (rid, a)
-                    base = base.replace(a, b_)
+                    pairs = cols["notes_replace"]
+                    for a, b_ in ([pairs] if isinstance(pairs[0], str) else pairs):
+                        assert a in base, (rid, a)
+                        base = base.replace(a, b_)
                 key, new = "notes", base + new
             new = MINUS.sub("−", new)
             cell = ws[f"{COL[key]}{r}"]

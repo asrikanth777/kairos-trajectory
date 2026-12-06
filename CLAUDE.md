@@ -87,8 +87,8 @@ repo consumes sizing; it does not set it.
 - Tank head (`kairos.tanks`): quasi-static axial only (no slosh, lateral load, transients); stage propellant split by
   Charlie's mixture ratios (S1 3.6, S2 3.0; the budget gives stage totals only); S2 tank geometry is a barrel stretch
   of Charlie's tables (`fit_tables`).
-- Engine-out (`AE443_EngineOut*`, gimbal-trim engine-out rows, `test_engine_out_tables`): still on Charlie's vehicle
-  until the steered chain is rerun (Adi: overnight). Only the raw budget `--sweep` exists.
+- Engine-out: rerun on the mass budget 2026-12-05 (sweep, refine, overnight, lookup, variants, PO compare). The
+  detection-delay / α-rate checks (< 1 m/s) are still from Charlie's vehicle (not rerun).
 - Orbit lifetime (`kairos.lifetime`): NRLMSIS 2.1, orbit- and local-time-averaged, F10.7 70/100/155/180 (SWPC Cycle
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
@@ -114,15 +114,16 @@ repo consumes sizing; it does not set it.
   (Apr 6); no samples on land.
 - Tank head (barrel-stretched S2): p_hydro,max S1 CH4 74.6 / S1 LOX 265.9 kPa (liftoff, n 1.549); S2 CH4 105.8 /
   S2 LOX 311.7 kPa (MECO, n 5.469) (`AE443_tank_pressure_history.xlsx`).
-- Engine-out (raw budget sweep, before refinement, Apr 6 margin after TMI): T+10 −16, T+20 +125, T+40 +315, T+60
-  +421, T+90 +544, T+120 +628 m/s. Not final until the refine/overnight/lookup chain runs.
+- Engine-out (steered, headline q·α ≤ 200, α ≤ 20°), latest fatal failure time over the period (estimate): TMI
+  T+10–13 s; beyond reserve T+21–36 s; beyond reserve + allowance T+30–52 s (latest Apr 26). Apr 6 margin after TMI:
+  T+10 −17, T+20 +124, T+40 +315, T+60 +420, T+120 +627 m/s. Held gravity turn: TMI fatal to T+60–90 s. Two-engine
+  liftoff T/W 1.03 (Charlie's 0.98). `AE443_EngineOut_survivability.csv`, `_daily.csv`, `_summary.xlsx`.
 
 ## Open items
 
-- Engine-out chain on the budget (Adi runs overnight): `engine_out_steer_run --refine` resumes (11/108 chains),
-  then `--overnight` (keep `AE443_EngineOutSteered_gapruns.csv` out of `results/` until then), `--lookup`,
-  `engine_out_po_compare.py` (no resume), EngineOutSteered notebook, `slide_figs_performance.py`, requirements sheet.
-  Keep workers ≤ 6–10 when the PC is in use.
+- TRAJ-PERF-004 statement says "at or after T+25 s [TBR q·α limit]": at q·α ≤ 200, TMI ≥ 0 holds after T+13 s on
+  every day, but at q·α ≤ 100 (Apr 6) T+30/35 s failures reach no orbit and TMI ≥ 0 holds only after T+35 s. The
+  structures q·α allowable decides the number. Engine-out boundary to propulsion (PDR slides 27/38 still say T+32 s).
 - Structures: q / q·α allowable (40.5 kPa windless, 48.1 in a 95 % headwind, 46.0 at +5 % S1 thrust); S2 tank geometry
   (barrel stretch assumed) and its mass (budget dry-tank lines are 0 kg); vehicle length / CG-CP figures in
   `docs/figures/` are Charlie-era (65.13 m stack).
