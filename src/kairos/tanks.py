@@ -1,4 +1,11 @@
-"""Propellant-tank liquid head under axial acceleration, for tank pressure design."""
+"""Propellant-tank liquid head under axial acceleration, for tank pressure design.
+
+Geometry: Charlie's V-h tables (data/inputs/*_fluid_columns.csv), sized for his loads. For a vehicle that loads more
+propellant than a table holds (the mass budget's stage 2, 2026-12-05), fit_tables stretches the tank's constant-
+diameter barrel by the missing volume (Adi 2026-12-05: barrel stretch at the same 4.5 m diameter, assumed; no new
+geometry from structures). A tank that holds more than it is loaded with is kept as is (larger ullage): the liquid
+height above the tank bottom depends only on the volume below the liquid, so trimming the empty top would not change h.
+Stage propellant is split between the tanks by Charlie's per-stage mixture ratios (the budget gives stage totals only)."""
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +47,71 @@ def h_of_V(table, V, tank="", tol_m3=V_TOL_M3):
         raise ValueError(f"{tank}: V outside table [{Vt[0]:.6f}, {Vt[-1]:.6f}] m^3 "
                          f"(got {V.min():.6f}..{V.max():.6f})")
     return np.interp(np.clip(V, Vt[0], Vt[-1]), Vt, ht)
+
+
+def tank_masses(veh, mr=None):
+    """{tank: initial propellant mass [kg]} from the vehicle's stage propellant, split by mixture ratio mr
+    {stage: O/F} (default: Charlie's per-stage ratios from sizing.CH, S1 3.6, S2 3.0)."""
+    from kairos.sizing import CH
+    mr = mr or stage_props(CH)[1]
+    out = {}
+    for st, mp in (("S1", veh.s1.prop_kg), ("S2", veh.s2.prop_kg)):
+        out[f"{st}_CH4"] = mp / (1.0 + mr[st])
+        out[f"{st}_LOX"] = mp * mr[st] / (1.0 + mr[st])
+    return out
+
+
+def barrel(table, rel_tol=1e-3):
+    """(V_lo, V_hi, A [m^2]) of the constant-area (barrel) section of a V-h table: the longest run of table segments
+    whose dV/dh is within rel_tol of the largest area in the table."""
+    V, h = table
+    A = np.diff(V) / np.diff(h)
+    A_ref = np.median(A[A > (1 - rel_tol) * A.max()])
+    ok = np.abs(A / A_ref - 1) < rel_tol
+    best, start = (0, 0), None
+    for i, o in enumerate(np.r_[ok, False]):
+        if o and start is None:
+            start = i
+        elif not o and start is not None:
+            best = max(best, (start, i), key=lambda b: b[1] - b[0])
+            start = None
+    i0, i1 = best
+    if i1 - i0 < 2:
+        raise ValueError("no barrel section found")
+    seg = slice(i0, i1)
+    return V[i0], V[i1], float(np.sum(np.diff(V)[seg]) / np.sum(np.diff(h)[seg]))
+
+
+def stretch_barrel(table, dV_m3):
+    """Table of the same tank with its barrel lengthened by dL = dV/A at the barrel's mid-volume (same diameter,
+    domes unchanged). Returns ((V, h), dL [m])."""
+    V, h = table
+    V_lo, V_hi, A = barrel(table)
+    V_s = 0.5 * (V_lo + V_hi)
+    h_s = float(np.interp(V_s, V, h))
+    dL = dV_m3 / A
+    lo, hi = V < V_s, V > V_s
+    V_new = np.r_[V[lo], V_s, V_s + dV_m3, V[hi] + dV_m3]
+    h_new = np.r_[h[lo], h_s, h_s + dL, h[hi] + dL]
+    return (V_new, h_new), dL
+
+
+def fit_tables(tables, m0, tol_m3=V_TOL_M3):
+    """Tables that hold the loads m0 {tank: kg}: a tank whose loaded volume m0/RHO exceeds the table's full volume
+    by more than tol_m3 gets its barrel stretched by the difference (stretch_barrel); the others are kept. Returns
+    (tables, info DataFrame: tank, V_table_m3, V_load_m3, dV_m3, barrel_area_m2, dL_m, h_full_m)."""
+    out, rows = {}, []
+    for k in TANKS:
+        V_tab, V_load = tables[k][0][-1], m0[k] / RHO[k]
+        dV, dL = V_load - V_tab, 0.0
+        if dV > tol_m3:
+            out[k], dL = stretch_barrel(tables[k], dV)
+        else:
+            out[k] = tables[k]
+        A = barrel(tables[k])[2]
+        rows.append(dict(tank=k, V_table_m3=V_tab, V_load_m3=V_load, dV_m3=dV, barrel_area_m2=A, dL_m=dL,
+                         h_full_m=float(h_of_V(out[k], V_load, k))))
+    return out, pd.DataFrame(rows).set_index("tank")
 
 
 def stage_props(CH):
@@ -95,18 +167,20 @@ def rerun_baseline(F, dt):
                 t_teco=t_seco + t_coast + t_tmi, y_end=y_end, margin_after_TMI_ms=margin, veh=veh)
 
 
-def history(F, tables, dt=0.5, run=None):
+def history(F, tables, dt=0.5, run=None, mr=None):
     """DataFrame on a dt grid per burn (stage 1, stage-2 ascent, TMI) from a flight dict F (kairos.flight.fly /
     baseline). Columns: t_s (T+), phase, t_phase_s, n_axial, and per tank V_m3, h_m, nh_m, p_hydro_kPa. ``run``:
-    optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing F's."""
+    optional dict with keys H, B, h_tmi, t_ign_s2, t_tmi_ign (e.g. from rerun_baseline) replacing F's. Tank loads
+    from the vehicle (tank_masses(veh, mr)); a fairing still on is subtracted from the stage-2 mass before the split.
+    tables must hold the loads (fit_tables)."""
     from kairos.constants import G0 as g0
     from kairos.sizing import CH
     veh = F["veh"]
-    if veh.fairing_kg != 0:
-        raise NotImplementedError("fairing mass in stage-2 mass history is not handled")
     run = run or {k: F[k] for k in ("H", "B", "h_tmi", "t_ign_s2", "t_tmi_ign")}
     H, B, h_tmi = run["H"], run["B"], run["h_tmi"]
-    m0, mr = stage_props(CH)
+    mr = mr or stage_props(CH)[1]
+    m0 = tank_masses(veh, mr)
+    has_fairing = veh.fairing_kg > 0 and veh.fairing_jettison_s is not None
     a_cap, T1, T2 = veh.a_cap, veh.s1.engine.thrust_N, veh.s2.engine.thrust_N
     phases = []
     D = H["q"] * veh.aero.s_ref * veh.aero.cd(H["mach"])
@@ -117,8 +191,9 @@ def history(F, tables, dt=0.5, run=None):
                    {"S1": mp1, "S2": np.full_like(tg, m0["S2_CH4"] + m0["S2_LOX"])}))
     for name, hist, t_start in (("S2 ascent", B["hist"], run["t_ign_s2"]), ("TMI", h_tmi, run["t_tmi_ign"])):
         mh = hist[:, 5]
-        tg, (m, n) = _resample(hist[:, 0], mh, np.minimum(T2, a_cap * mh) / (mh * g0), dt=dt)
-        phases.append((name, t_start + tg, tg, n, {"S1": None, "S2": np.maximum(m - veh.mf_2, 0.0)}))
+        fair = veh.fairing_kg * (hist[:, 0] < veh.fairing_jettison_s) if (has_fairing and name == "S2 ascent") else 0.0
+        tg, (mp2, n) = _resample(hist[:, 0], mh - veh.mf_2 - fair, np.minimum(T2, a_cap * mh) / (mh * g0), dt=dt)
+        phases.append((name, t_start + tg, tg, n, {"S1": None, "S2": np.maximum(mp2, 0.0)}))
     frames = []
     for name, t, tp, n, mp in phases:
         d = pd.DataFrame({"t_s": t, "phase": name, "t_phase_s": tp, "n_axial": n})

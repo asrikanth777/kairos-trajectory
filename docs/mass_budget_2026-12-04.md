@@ -5,8 +5,8 @@ the final sizing basis. Design decisions close 2026-12-06; analysis continues af
 `data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx`; code in `kairos.sizing.BUDGET`, `Vehicle.from_budget`,
 `baseline_vehicle()`. Charlie's sizing stays as `charlie_vehicle()` for the regression tests (golden etc.).
 
-**Not confirmed:** Charlie has not signed off on the new stage split (Adi unsure). The propellant rows in the
-workbook are marked "tbu — mass budget/sim updates".
+**Stage split:** final for now (Adi 2026-12-05; was "Charlie not signed off" on 12-04). The propellant rows in the
+workbook are still marked "tbu — mass budget/sim updates".
 
 ## Mapping (sourced = workbook cell; inferred = my reading, agreed with Adi)
 
@@ -25,7 +25,8 @@ Compared with Charlie: S1 propellant −11.4 %, S2 propellant +19.7 %, GLOW −5
 ## Held unchanged (assumptions)
 
 - Engines: Charlie's thrust (S1 7.357 MN, S2 0.890 MN) and Isp 341.8 / 365.0 s. The workbook lists the stage-2 engine
-  as "Archimedes Vacuum, 900 kg (guessed)"; Adi: keep our numbers, revisit later.
+  as "Archimedes Vacuum, 900 kg (guessed)". Adi 2026-12-05: stage 2 is the Archimedes, and our S2 thrust / Isp are
+  meant to be its values (closed).
 - Liftoff T/W is now 1.549 (was 1.464); stage-2 ignition T/W 0.743 (was 0.871). Stage 1 no longer reaches the 6 g
   cap (burnout ≈ 5.5 g): full thrust to burnout.
 - No system mass margin: the workbook's margin cell (Mass Summary B15) is blank. Several lines are 0 kg or "guess"

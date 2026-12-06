@@ -1,7 +1,9 @@
 # Kairos Mars Launch Service — AE443 Trajectory & GNC
 
 Repo for Adi Srikanth's trajectory, ascent, launch-period and GNC analysis for the AE442/443 senior design
-launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizing; this repo consumes it.
+launch vehicle (Kairos Mars Launch Service RFP). Sizing basis since 2026-12-04: the team bottom-up mass budget
+(`data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx`); Charlie Pluth's PDR sizing is kept for regression tests. This
+repo consumes sizing; it does not set it.
 
 ## How to work with me (read first)
 
@@ -11,7 +13,7 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 - Distinguish derived numbers from sourced numbers. Cite the RFP requirement ID (LV-xxx) or lecture when a choice
   rests on one. RFP "shall" language overrides convenience and source-study figures.
 - Challenge my assumptions. Don't agree by default.
-- Never change a number in `data/inputs/` (Charlie's sizing, propulsion values) without asking. If a result
+- Never change a number in `data/inputs/` (mass budget, Charlie's sizing, propulsion values) without asking. If a result
   disagrees with an input, report it; don't "fix" the input.
 - After any change to `src/`, run `pytest` and say what passed or failed. Don't report a number from code that
   hasn't been run.
@@ -41,14 +43,16 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 | Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 15–35 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
 | Stage-1 turn | finite pitch-over, Ares I sequence (150 psf, 6 s blend), rate optimised | Decided 2026-11-24, `docs/pitchover_2026-11-24.md`; instant kick only in engine-out studies |
 | Dispersion MC for slides | pitch-over run (`AE443_DispersionsPO_*`) | Decided 2026-11-29 (Adi); replaces the 2026-11-13 instant-kick run in slides and reports; `docs/unattended_2026-11-28.md` §3 |
-| Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open |
-| Isp (S1 / S2) | 341.8 s / 365.0 s | S1 is trajectory-averaged effective Isp; confirmed by propulsion 2026-11-03 |
-| Sizing | GLOM 512,446 kg; S2 dry 10,173.72 kg (incl. payload + adapter) | Charlie's, used unchanged |
+| Thrust-accel cap | 6 g | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open. The budget vehicle's stage 1 never reaches it (≈ 5.47 g at MECO): full thrust to burnout |
+| Engines | S1 7.357 MN, Isp 341.8 s; S2 0.890 MN, Isp 365.0 s | S1 Isp trajectory-averaged effective (propulsion 2026-11-03). Stage 2 is the Archimedes; these S2 values are meant to be its (Adi 2026-12-05). Engines are outside the mass budget: values from Charlie's sizing (`Vehicle.from_budget`) |
+| Sizing | Team mass budget: GLOW 484,455 kg; S1 prop 347,274 / dry 14,405; S2 prop 112,520 / dry 9,638 (incl. payload 4,312.65, PAF 1,433.04, He 42) | Adopted 2026-12-04, split final for now (Adi 2026-12-05); `kairos.sizing.BUDGET`, `baseline_vehicle()`; mapping in `docs/mass_budget_2026-12-04.md`. Charlie's sizing (GLOM 512,446) = `charlie_vehicle()`, tests only |
+| PAF / fairing | 1,433.04 kg / 616.72 kg, as booked | Final even where they differ from NX (Adi 2026-12-05) |
 | Stage 1 | 3× Raptor 3, expendable; gimbal 15° engine capability (published figure), 5.8° limit applied in team sims and the engine layout | Ring radius ≈ 1.17 m; layouts in `docs/figures/` (engine_layout, vehicle_layout: CG/CP, 65.13 m stack) |
-| Reserve | 250 m/s (≈736 kg) held inside the propellant left at TECO | Flight performance reserve for dispersions only; residuals booked separately as inert mass, on top (decided 2026-11-18; residuals 0.21–0.53 % cost 94–234 m/s, run). Sizing basis TBD with Charlie |
+| Reserve | 250 m/s held inside the propellant left at TECO | Flight performance reserve for dispersions only; residuals booked separately as inert mass, on top (decided 2026-11-18; residuals 0.21–0.53 % cost 94–234 m/s, run). Sizing basis TBD with Charlie |
 | Unmodelled-loss allowance | 100 m/s | |
 | Yaw penalty | stage-2 basis, 12.3 m/s | |
-| Fairing | no mass in baseline; jettison T+201 s (½ρV³ < 1,135 W/m²) | `FAIR_M` switch, 1,500 kg placeholder |
+| Fairing | 616.72 kg (budget), dropped 23.86 s after S2 ignition (T+186.1 s) on every day | ½ρV³ = 1,135 W/m² on Apr 6 only; up to 1,294 on May 16 (cost ≤ 0.04 m/s, kept; `docs/redo_2026-12-05.md` §3) |
+| Tanks (pressure study) | Charlie's V–h tables; S2 barrels stretched at 4.5 m diameter (+0.65 m CH4, +0.77 m LOX) to hold the budget loads | Assumed (Adi 2026-12-05), no geometry from structures; S1 tanks kept (more ullage). Stretched tanks' mass and length not in the budget |
 | Separation | TECO + 60 s (placeholder) | |
 | Sensitivity ranges | Isp ±2 %, dry mass ±10 %, thrust ±5 %, C_D ±20 % | Bounding, not 1σ |
 
@@ -63,54 +67,72 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
 ## Known model limits (state these when quoting results)
 
 - Ascent: stage 1 flies a finite pitch-over (Ares I sequence: constant rate from T+10 s to q = 150 psf, 6 s blend to
-  α = 0; rate optimised, baseline 0.5948 °/s), then a gravity turn; stage 2 linear tangent. The "kick" argument and
+  α = 0; rate optimised, baseline 1.0391 °/s on the mass budget, 0.5948 on Charlie's), then a gravity turn; stage 2 linear tangent. The "kick" argument and
   `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out
   studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6); the dispersion MC flies the pitch-over since
   2026-11-28 (`scripts/dispersions_mc.py --turn pitchover`). Stage-2 rows are robust. The old "S1-thrust rows carry
   ≈ ±40 m/s model error" note predates the 2026-11-28 stage-1 burnout fix, which moved the −5 % row by −47 m/s; not
   re-derived since.
-- Stage 1 burns at full thrust to burnout when the 6 g cap is never reached (S1 thrust below ≈ −3.8 %, or more than
-  ≈ 4.7 t extra on stage 1). Before the 2026-11-28 fix (`stage1.event_times`, `tests/test_stage1_cap.py`) it burned
+- Stage 1 burns at full thrust to burnout when the 6 g cap is never reached: always on the mass-budget baseline
+  (≈ 5.47 g at MECO); on Charlie's vehicle only below ≈ −3.8 % S1 thrust or with > 4.7 t extra on stage 1. Before the
+  2026-11-28 fix (`stage1.event_times`, `tests/test_stage1_cap.py`) it burned
   propellant below m_f,1 in that case. `legacy_earth` still has the old formula (comparison only).
 - Dispersion MC: two stage-1 policies bracket reality. Fixed (open-loop rate) has a thrust cliff: no orbit for every
-  sample below −3 % S1 thrust (MECO 48 km, γ 1.5° at −3.2 %). Reopt (rate re-optimised, perfect knowledge) is
+  sample below ≈ −3 % S1 thrust (both vehicles). Reopt (rate re-optimised, perfect knowledge) is
   optimistic. Which bracket applies depends on the real Raptor 3 thrust dispersion and a stage-1 thrust update (open).
 - Winds: only the max-qα study (`kairos.wind`, in-plane, point mass); the baseline ascent is still windless.
 - Not modelled: winds in the baseline (dispersions only in the MC), boil-off / chill-down on a missed pass, stage-2 engine-out. Engine-out (stage 1),
   IIP trace (Hatteras, Newfoundland, Bermuda), missed-pass TMI and gimbal trim are modelled (2026-11-13): see
   `AE443_EngineOutSteered`, `AE443_IIP`, `AE443_MissedPass`, `AE443_GimbalTrim`.
+- Tank head (`kairos.tanks`): quasi-static axial only (no slosh, lateral load, transients); stage propellant split by
+  Charlie's mixture ratios (S1 3.6, S2 3.0; the budget gives stage totals only); S2 tank geometry is a barrel stretch
+  of Charlie's tables (`fit_tables`).
+- Engine-out (`AE443_EngineOut*`, gimbal-trim engine-out rows, `test_engine_out_tables`): still on Charlie's vehicle
+  until the steered chain is rerun (Adi: overnight). Only the raw budget `--sweep` exists.
 - Orbit lifetime (`kairos.lifetime`): NRLMSIS 2.1, orbit- and local-time-averaged, F10.7 70/100/155/180 (SWPC Cycle
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
 
-## Snapshot of results — 2026-11-28, finite pitch-over baseline, pad LC-48 (verify against `results/` before quoting)
+## Snapshot of results — 2026-12-05, mass-budget baseline, finite pitch-over, pad LC-48 (verify against `results/` before quoting)
 
-- Pitch-over 0.5948 °/s, T+10.0 → 21.8 s (q = 150 psf), gravity turn from T+27.8 s; peak α 1.6°, q·α 10.6 kPa·deg.
-- Margin +568 / +318 / +218 m/s at baseline C3 8.43 (−0.33 vs the old kick); at C3 11 +456 / +206 / +106 (+64 beyond
-  allowance with a 1,500 kg fairing, −41.9 m/s re-optimised).
-- Fairing sweep (`AE443_Fairing_sweep.csv`, `fig_fairing_sweep.png`, for payloads): −2.78 m/s per 100 kg, linear to 6 t;
-  C3 11 margin beyond allowance reaches 0 at 3,812 kg; worst day still +19 at 6 t. Fairing on top of GLOM (open).
-- Worst day Apr 28 (+183 beyond allowance); best May 16 (+316); daily windows 142–185 min.
-- Max-q 35.8 kPa at T+62 s; MECO T+178.7 s; SECO-1 T+470.6 s; TMI T+23:52 to T+25:16.
-- Max q·α in a 95 % KSC design wind (NASA/TM-2008-215633), no load relief: ≈ 350 kPa·deg headwind at 10.5 km, max q
-  rises to 42.8 kPa (`docs/maxqalpha_2026-11-25.md`; no allowable yet).
-- Tornado: S1 thrust −5 % now −88.8 m/s (was −41.6 before the stage-1 burnout fix). RSS of adverse sensitivities
-  ≈ 284 m/s (was 272): = worst-day margin beyond reserve (283.6), inside on Apr 6 (318), short by 78 at C3 11 (206).
-  One stage-2 driver at its bound at C3 11 + fairing touches the reserve.
-- Dispersion MC, pitch-over, k = 3 (bound = 3σ, assumed), margin after TMI: reopt mean 568.6 / SD 94.8 / −3σ 303.7 m/s
-  (Apr 6); P(< reserve + allowance) 0.8 % Apr 6, 1.6 % Apr 28, 13.3 % C3 11; = instant kick within 0.4 m/s. Fixed:
-  6.7 % no orbit (15.1 % at k = 2); P(< reserve + allowance) 38 / 43 / 57 %.
+- Pitch-over 1.0391 °/s (Ares I sequence); peak α 3.43°, pitch-over q·α 24.7 kPa·deg, onset gimbal 1.06°. Every
+  sequence studied (q100/q200, 3/9 s blend, VEGA, instant kick) within 1 m/s (`AE443_Pitchover_cases.csv`).
+- Margin +682 / +432 / +332 m/s on Apr 6 (C3 8.43); at C3 11 +569 / +319 / +219 (617 kg fairing included).
+- Worst day Apr 26 (+299 beyond allowance); best May 16 (+440); daily windows 138–180 min; period Apr 6 – May 23 (48 d).
+- Max-q 40.5 kPa at T+58 s; MECO T+158.2 s (83.5 km); fairing T+186.1 s; SECO-1 T+8:45 (525.1 s); TMI T+24:23 to
+  T+25:46. Liftoff T/W 1.549, S2 ignition T/W 0.743.
+- Fairing sweep: −2.6 m/s per 100 kg; no zero beyond allowance up to 6 t (C3 11 +81 at 6 t). PAF sweep: −37.4 m/s per
+  100 kg; C3 11 beyond allowance reaches 0 at a 2,045 kg PAF (budget 1,433).
+- Max q·α in a 95 % KSC design wind (NASA/TM-2008-215633), no load relief: 367 kPa·deg (headwind, T+56.8 s, 10.4 km);
+  max q rises to 48.1 kPa — the design number for structures (no allowable yet).
+- Tornado RSS of adverse rows 265 m/s (< worst-day beyond reserve 399, < C3 11 beyond reserve 319). Largest rows: S2 Isp
+  ±2 % ∓180, S2 hardware ±10 % −141/+147, S1 Isp ±2 % −91/+90, S1 thrust ±5 % −90/+76 (max-q 46.0 kPa at +5 %).
+- Dispersion MC, pitch-over, k = 3 (bound = 3σ, assumed), margin after TMI: reopt mean 682.0 / SD 87.6 / −3σ 440.0
+  (Apr 6); P(< reserve + allowance) 0.0 % Apr 6 and Apr 28, 0.5 % C3 11. Fixed: 7.0 % no orbit (15.7 % at k = 2);
+  P(< reserve + allowance) 18 / 20 / 28 %.
+- Stage-1 impact: nominal 1,121 km downrange; fixed-policy spread −694 / +164 km; closest sample 38 km off the US coast
+  (Apr 6); no samples on land.
+- Tank head (barrel-stretched S2): p_hydro,max S1 CH4 74.6 / S1 LOX 265.9 kPa (liftoff, n 1.549); S2 CH4 105.8 /
+  S2 LOX 311.7 kPa (MECO, n 5.469) (`AE443_tank_pressure_history.xlsx`).
+- Engine-out (raw budget sweep, before refinement, Apr 6 margin after TMI): T+10 −16, T+20 +125, T+40 +315, T+60
+  +421, T+90 +544, T+120 +628 m/s. Not final until the refine/overnight/lookup chain runs.
 
 ## Open items
 
-- Structures: q / q·α limit (now 35.8 kPa; 40.8 at +5 % S1 thrust); fairing mass.
+- Engine-out chain on the budget (Adi runs overnight): `engine_out_steer_run --refine` resumes (11/108 chains),
+  then `--overnight` (keep `AE443_EngineOutSteered_gapruns.csv` out of `results/` until then), `--lookup`,
+  `engine_out_po_compare.py` (no resume), EngineOutSteered notebook, `slide_figs_performance.py`, requirements sheet.
+  Keep workers ≤ 6–10 when the PC is in use.
+- Structures: q / q·α allowable (40.5 kPa windless, 48.1 in a 95 % headwind, 46.0 at +5 % S1 thrust); S2 tank geometry
+  (barrel stretch assumed) and its mass (budget dry-tank lines are 0 kg); vehicle length / CG-CP figures in
+  `docs/figures/` are Charlie-era (65.13 m stack).
 - Range: 37° azimuth convention (Apr 1–5). Customer: TMI accuracy (TMI-003).
 - Propulsion: Raptor 3 thrust dispersion (3σ) and whether stage 1 gets a measured-thrust guidance update (decides the
-  MC bracket; not yet in the team request doc). Charlie: is a fairing inside GLOM? Payloads: fairing sweep to send.
-- Stale numbers in R4/PDR material: RSS 272, S1 thrust −41.6 m/s, "±40 m/s model error"; PDR deck slide 20 still says
-  "1.36° pitch kick" (now the 0.5948 °/s pitch-over).
-- Stale text: some requirements-sheet rows still carry Oct 23
-  values (5 g cap, Mar 15 period, T+180.2 s separation).
+  MC bracket).
+- Not rechecked on the budget: planetary-protection allocation and the long-term (50-yr) MC (vehicle enters only via
+  the TECO state).
+- Stale numbers in R4/PDR material: everything on Charlie's basis (margins +568/+318/+218, RSS 272/284, max-q 35.8 kPa,
+  MECO T+178.7 s, 0.5948 °/s or "1.36° pitch kick", PAF ≤ 880 kg message to payloads, now superseded by 2,045 kg).
 - To build: stability/controllability notebook (disturbance recovery, pitch-kick gimbal, max-q α); Summary
   notebook update; `worstcase.py` as a proper script.
 
@@ -120,12 +142,13 @@ launch vehicle (Kairos Mars Launch Service RFP). Charlie Pluth owns vehicle sizi
   - Inputs as data: `vehicle` (`Vehicle`/`Stage`/`Engine`: masses, thrust, Isp, aero, 6 g cap, fairing; variants via
     `veh.scaled(...)`, `veh.with_mass(...)`), `mission` (`Mission`: inclination, altitude, C3, pad, kick and staging
     times, reserve, allowance, atmosphere, Earth constants), `aero` (`Aero`: C_D(Mach), C_N(α), S_ref), `sizing`
-    (Charlie's numbers), `constants`, `atmosphere`.
+    (mass budget `BUDGET`; Charlie's `CH`), `constants`, `atmosphere`.
   - Flight: `stage1` (one integrator: nominal, engine-out, steered via `steering.Steering`), `stage2` (linear-tangent
     guidance), `ascent` (`fly`, kick optimisers), `tmi_burn` (coast, finite TMI), `flight` (liftoff → separation,
     timeline, margin triple; `flight.baseline()` is the cached team baseline), `losses` (loss integrals, Δv budget),
     `sensitivity` (tornado), `legacy_earth` (old Earth-relative stage 1, comparison only).
-  - Studies: engine_out(_steer, _tables), dispersions, iip, missed_pass, trim, tanks. Mission design: ephemeris,
+  - Studies: engine_out(_steer, _tables), dispersions, iip, missed_pass, trim, tanks (head; `fit_tables` stretches
+    the S2 barrels). Mission design: ephemeris,
     lambert, transfer, launch_geometry. `tmi` reads the generated tables in `results/AE443_tables.json`.
   - To change the model, edit the relevant module (or build a variant `Vehicle`/`Mission`), then
     `python scripts/run_all.py`. Never patch numbers inside a notebook.

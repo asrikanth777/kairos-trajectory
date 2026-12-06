@@ -26,7 +26,9 @@ ADAPTER_KG = 389.0
 #   * S2_dry includes payload (PAY-ITEM-006) and PAF (PAY-ITEM-001..003), as Charlie's S2_dry did;
 #   * GLOW is the sheet's total (Mass Summary I13): only the bookkeeping moves, no mass is added or removed;
 #   * the sheet's system mass margin (Mass Summary B15) is blank, i.e. 0 %; none is added here.
-# Engines are not in the sheet's scope: thrust and Isp stay Charlie's (Vehicle.from_budget).
+# Engines are not in the sheet's scope: thrust and Isp stay Charlie's (Vehicle.from_budget). The sheet names the stage-2
+# engine "Archimedes Vacuum"; Adi 2026-12-05: stage 2 is the Archimedes, and the S2 thrust/Isp used here are meant to be
+# its values. The stage split is final for now (Adi 2026-12-05), and the PAF rows are final as booked.
 BUDGET_XLSX = "data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx"
 _B_S1_DRY_BOOKED = 15022.06994        # Mass Summary B13 (incl. fairing)
 _B_S2_DRY_NO_PL = 5283.5498959        # Mass Summary C13 (incl. PAF, excl. payload and helium)

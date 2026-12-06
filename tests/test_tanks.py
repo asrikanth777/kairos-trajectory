@@ -59,3 +59,40 @@ def test_history_against_flight(tables):
     assert left == pytest.approx(g["y_end"][4] - g["veh"].mf_2, rel=1e-9)
     assert asc.t_s.iloc[0] == pytest.approx(g["t_ign_s2"]) and tmi.t_s.iloc[0] == pytest.approx(g["t_tmi_ign"])
     assert np.allclose(np.diff(asc.t_phase_s.values[:-1]), 0.5)
+
+
+def test_barrel_is_4p5_m(tables):
+    for k in tanks.TANKS:
+        A = tanks.barrel(tables[k])[2]
+        assert 2 * np.sqrt(A / np.pi) == pytest.approx(4.5, abs=1e-3), k
+
+
+def test_stretch_barrel(tables):
+    """The stretched S2 LOX tank: same bottom, every volume above mid-barrel raised by dL = dV/A, monotonic."""
+    t = tables["S2_LOX"]
+    (V, h), dL = tanks.stretch_barrel(t, 10.0)
+    V_lo, V_hi, A = tanks.barrel(t)
+    assert dL == pytest.approx(10.0 / A)
+    assert (np.diff(V) > 0).all() and (np.diff(h) > 0).all()
+    assert V[-1] == pytest.approx(t[0][-1] + 10.0) and h[-1] == pytest.approx(t[1][-1] + dL)
+    assert tanks.h_of_V((V, h), V_lo) == pytest.approx(tanks.h_of_V(t, V_lo))
+    assert tanks.h_of_V((V, h), t[0][-1] + 10.0 - 1.0) == pytest.approx(tanks.h_of_V(t, t[0][-1] - 1.0) + dL)
+
+
+def test_budget_history(tables):
+    """Budget baseline: stage-2 barrels stretched, stage 1 kept; fairing removed before the split; mass closes."""
+    from kairos import flight
+    g = flight.baseline()
+    m0 = tanks.tank_masses(g["veh"])
+    T, info = tanks.fit_tables(tables, m0)
+    assert (info.loc[["S1_CH4", "S1_LOX"], "dL_m"] == 0).all()
+    assert (info.loc[["S2_CH4", "S2_LOX"], "dL_m"] > 0).all()
+    df = tanks.history(g, T, dt=0.5)
+    s1, asc, tmi = (df[df.phase == p] for p in ("S1 burn", "S2 ascent", "TMI"))
+    rho = tanks.RHO
+    assert asc.S2_CH4_V_m3.iloc[0] * rho["S2_CH4"] + asc.S2_LOX_V_m3.iloc[0] * rho["S2_LOX"] == pytest.approx(
+        g["veh"].s2.prop_kg, rel=1e-9)
+    for k in tanks.TANKS:
+        assert s1[f"{k}_h_m"].iloc[0] == pytest.approx(info.loc[k, "h_full_m"], rel=1e-9)
+    left = tmi.S2_CH4_V_m3.iloc[-1] * rho["S2_CH4"] + tmi.S2_LOX_V_m3.iloc[-1] * rho["S2_LOX"]
+    assert left == pytest.approx(g["y_end"][4] - g["veh"].mf_2, rel=1e-9)
