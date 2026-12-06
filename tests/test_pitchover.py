@@ -6,9 +6,9 @@ import pytest
 from kairos import ascent, flight, stage1
 from kairos.mission import Mission
 from kairos.steering import FREEZE_BLEND_S, PSF_PA, PitchOver, Steering, make_program
-from kairos.vehicle import baseline_vehicle
+from kairos.vehicle import charlie_vehicle
 
-VEH = baseline_vehicle()
+VEH = charlie_vehicle()
 RATE = 0.5948          # [deg/s] optimum of the Ares I sequence on the baseline (results/AE443_Pitchover_cases.csv)
 
 

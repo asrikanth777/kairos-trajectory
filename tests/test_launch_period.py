@@ -72,3 +72,4 @@ def test_tmi_lead_matches_flight():
     lead_min = (F["phi_imp"] - F["phi_ign"]) / F["n_orb"] / 60
     assert lead_min == pytest.approx(lp.TMI_LEAD_MIN, abs=0.01)
     assert np.degrees(F["phi_ins"]) == pytest.approx(lp.ASCENT_ARC_DEG, abs=0.01)
+    assert F["t_seco"] == pytest.approx(lp.T_INS_S, abs=0.1)

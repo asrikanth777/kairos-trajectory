@@ -4,7 +4,8 @@ commit 4ccda6c). Same algorithm and steps, so agreement is to rounding, not "clo
 
 The notebook used the HW7 Earth (mu 3.986e14, R 6378 km). The baseline moved to WGS-84 on 2026-11-18, so this file pins
 Mission(earth=HW7), and since the pad moved to LC-48 on 2026-11-24 also lat_deg = 28.447 (LC-39A): it checks the
-algorithm, not the baseline numbers. The JSON cannot be regenerated (make_golden.py
+algorithm, not the baseline numbers. Since 2026-12-04 it also pins charlie_vehicle() (Charlie's sizing), not the
+mass-budget baseline. The JSON cannot be regenerated (make_golden.py
 only runs on 4ccda6c)."""
 import json
 from dataclasses import replace
@@ -17,12 +18,12 @@ from kairos import ascent, flight, losses
 from kairos.constants import HW7
 from kairos.mission import Mission
 from kairos.pad import LC39A_LAT_GC
-from kairos.vehicle import baseline_vehicle
+from kairos.vehicle import charlie_vehicle
 
 ROOT = Path(__file__).resolve().parents[1]
 G = json.loads((ROOT / "tests" / "golden" / "stage2sim_golden.json").read_text())
 K = G["KICK"]
-VEH, MIS = baseline_vehicle(), Mission(earth=HW7, pitchover=None, lat_deg=LC39A_LAT_GC)   # the notebook's Earth,
+VEH, MIS = charlie_vehicle(), Mission(earth=HW7, pitchover=None, lat_deg=LC39A_LAT_GC)   # the notebook's Earth,
                                                                                       # instant kick and pad (LC-39A)
 
 

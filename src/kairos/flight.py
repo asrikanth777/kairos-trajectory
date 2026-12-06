@@ -31,7 +31,10 @@ def fairing_jettison(B, mis):
     va2 = np.hypot(vr2, vt2 - w_in_ * r2)
     qfm2 = np.array([0.5 * rho_heat(rr - Rp) * vv**3 for rr, vv in zip(r2, va2)])
     Q = mis.q_fm_jettison_Wm2
-    j = np.where(qfm2 >= Q)[0][-1] + 1
+    above = np.where(qfm2 >= Q)[0]
+    if above.size == 0:          # already below the criterion at stage-2 ignition (e.g. a badly lofted trajectory)
+        return float(t_ign_s2), float(r2[0] - Rp) / 1e3, 0.0
+    j = above[-1] + 1
     t_jett = float(np.interp(np.log(Q), np.log(qfm2[[j, j - 1]]), t_s2[[j, j - 1]]))
     h_jett = float(np.interp(t_jett, t_s2, r2 - Rp)) / 1e3
     return t_jett, h_jett, t_jett - t_ign_s2

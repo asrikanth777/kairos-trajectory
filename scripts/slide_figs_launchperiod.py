@@ -47,7 +47,8 @@ def fig_margin(d):
     ax.bar(d["date"], d[m], width=0.8, color=col)
     ax.set_title(f"Positive margin every day: {start:%b} {start.day} – {end:%b} {end.day} ({len(p)} days)")
     ax.set_ylabel("margin beyond reserve\n+ allowance [m/s]")
-    ax.set_ylim(0, 380)
+    ymax = 1.3 * d[m].max()             # data-relative (was a fixed 380, which clipped the budget margins)
+    ax.set_ylim(0, ymax)
 
     def note(row, text, dy=55, dx_days=0):
         ax.annotate(text, (row["date"], row[m]), (row["date"] + pd.Timedelta(days=dx_days), row[m] + dy),
@@ -67,7 +68,7 @@ def fig_margin(d):
     for x, label, ha in ((start - pd.Timedelta(hours=12), f"opens: azimuth\n≥ {AZ_LIMIT_DEG:.0f}° + {AZ_HOLD_DEG}°", "right"),
                          (end + pd.Timedelta(hours=12), f"closes:\nC3 > {C3_MAX_KM2S2:.0f}", "left")):
         ax.axvline(x, color=MUTED, lw=1.2, ls="--")
-        ax.text(x + pd.Timedelta(hours=-18 if ha == "right" else 18), 360, label, ha=ha, va="top", fontsize=13,
+        ax.text(x + pd.Timedelta(hours=-18 if ha == "right" else 18), 0.97 * ymax, label, ha=ha, va="top", fontsize=13,
                 color=MUTED)
     if d["conditional"].any():
         c = d[d["conditional"]]

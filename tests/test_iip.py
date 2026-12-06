@@ -190,7 +190,7 @@ def test_hyperbolic_inbound_does_impact():
 
 @pytest.mark.slow
 def test_meco_iip_near_stage1impact():
-    """IIP at MECO (drag off) vs Stage1Impact's nominal impact, ~1,430 km downrange with drag (docs: drag <= 40 km,
+    """IIP at MECO (drag off) vs Stage1Impact's nominal impact, ~1,116 km downrange with drag (mass budget; was ~1,430) (docs: drag <= 40 km,
     pad-latitude difference < 20 km, Stage1Impact gaps 2 and 7)."""
     from kairos import flight
     F = flight.baseline()
@@ -200,8 +200,8 @@ def test_meco_iip_near_stage1impact():
     out = iip.impact_point(r, v, H["t_bo"], mu=mis.earth.mu, r_surf=mis.earth.r_m)
     la1, lo1, la2, lo2 = map(np.radians, (*PAD_GD, out["lat_gd_deg"], out["lon_deg"]))
     rng_km = 6371.0 * np.arccos(np.sin(la1) * np.sin(la2) + np.cos(la1) * np.cos(la2) * np.cos(lo2 - lo1))
-    assert rng_km == pytest.approx(1430.0, abs=60.0)
-    assert H["t_bo"] + out["t_fall_s"] == pytest.approx(9.5 * 60, abs=30.0)
+    assert rng_km == pytest.approx(1116.0, abs=60.0)   # Stage1Impact on the mass budget (2026-12-04; was 1,430)
+    assert H["t_bo"] + out["t_fall_s"] == pytest.approx(8.7 * 60, abs=30.0)   # Stage1Impact T+8.7 min (was 9.5)
 
 
 # ---------------------------------------------------------------- Stage2Sim history and land helpers
