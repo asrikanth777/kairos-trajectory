@@ -33,7 +33,6 @@ SIGMA_MS = 1.0             # injection error per axis [m/s] (Adi 2026-12-02, TBR
 YEARS = 50.0
 CR = 1.3                   # SRP reflectivity coefficient (assumption)
 AREA_M2 = 90.3             # tumbling projected area (kairos.lifetime, cylinder of the upper stage + payload stack)
-ADAPTER_KG = 389.0         # payload adapter left on the stage (kairos.sizing note, Charlie 2026-10-23)
 B_MAX_KM = (50_000.0, 100_000.0)   # flux-estimator radii (sensitivity)
 SEED = 20261203
 N_WORKERS = int(os.environ.get("KAIROS_WORKERS", 16))
@@ -50,7 +49,9 @@ def setup_day(date, daily, alloc):
     phi = np.radians(a.phi_deg)
     mu_B = a.bias_km * np.array([np.cos(phi), np.sin(phi)])
     dv_bias_kms = np.linalg.pinv(K) @ mu_B / 1e3          # K is km per (m/s)
-    mass = baseline_vehicle().s2_hardware_kg + ADAPTER_KG
+    veh = baseline_vehicle()
+    mass = veh.s2_hardware_kg + veh.adapter_kg   # stage + the whole PAF left on it (assumed; budget PAF 1,433 kg, 2026-12-05;
+                                                 # was Charlie's 389 kg adapter: 5,860.7 kg total on the 2026-12-03 run)
     k_srp = lt.srp_k(CR, AREA_M2, mass)
     y0, jd0, f = lt.target_start(nom, mu_B, dv_bias_kms, k_srp)
     return dict(date=date, nom=nom, frame=pp.bplane_frame(nom["vinf_arr"]), y0=y0, jd0=jd0, k_srp=k_srp,

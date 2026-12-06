@@ -8,10 +8,10 @@ Adi away; asked: finish engine-out, then carry on with other tasks and log here.
 | # | Task | State |
 |---|---|---|
 | 1 | Engine-out chain (refine → overnight → lookup → PO compare), 16 workers, below-normal priority | **done** 23:24 (refine 2 h 19 min, overnight 28 min, lookup 27 s, PO compare 71 min) |
-| 2 | Follow-ons: EngineOutSteered notebook, `slide_figs_performance.py`, requirements sheet, pytest, CLAUDE.md engine-out lines | notebooks, IIP, workbook, slide figs done; variants running; then requirements sheet, pytest |
+| 2 | Follow-ons: EngineOutSteered notebook, `slide_figs_performance.py`, requirements sheet, pytest, CLAUDE.md engine-out lines | **done** (commit d9044cb; pytest 202/202) |
 | 3 | Stale-number list for the SDR R3 / PDR REV2 decks (read-only) | **done**: `docs/deck_stale_numbers_2026-12-05.md` |
 | 4 | S2 = Archimedes: our 0.890 MN / 365 s vs published figures | **done: they match** |
-| 5 | PP allocation / bias / 50-yr MC on the budget vehicle (after 1, CPU) | allocation/bias/B-plane unaffected; 50-yr MC running since 23:26 (16 workers) |
+| 5 | PP allocation / bias / 50-yr MC on the budget vehicle (after 1, CPU) | **done**: allocation/bias/B-plane unaffected; 50-yr MC rerun (5,136 s), results ≈ unchanged |
 
 ## Log
 
@@ -65,3 +65,23 @@ Adi away; asked: finish engine-out, then carry on with other tasks and log here.
   (stage 1 cannot loft), same mechanism as on Charlie's vehicle.
 - **Requirements sheet** regenerated (`Trajectory_GNC_Requirements_2026-12-05.xlsx`, 49 cells vs source): PERF-004
   carries the new ranges and variants; trim worst 2.72° of 5.8°; PO vs kick −1.3 to −0.4 m/s.
+- **00:53 50-yr PP MC done** (5,136 s, 0 failed samples), then `pp_longterm_post.py` and the requirements sheet
+  (`Trajectory_GNC_Requirements_2026-12-06.xlsx`; vs 12-05 only TRAJ-DSP-002 changed: pooled 50k-km term 1.9 → 2.1×10⁻⁵,
+  95 % ≤ 4.1 → 4.4×10⁻⁵; returning samples 12–59 → 13–59). Still 0 impacts in 5,000. Per day, at most one more return
+  inside the radius: May 23 50k-km term 2.1 → 3.1×10⁻⁵ (now also just above its 3×10⁻⁵ share, with May 8 3.5×10⁻⁵);
+  May 8 100k-km 1.8 → 2.1×10⁻⁵. First-encounter n-body check unchanged (2.9–5.3×10⁻⁵, May 8 8.2×10⁻⁵). Worst-day
+  totals unchanged (1.1×10⁻⁴ at 50k km, 9.2×10⁻⁵ at 100k km). Conclusion unchanged: 50-yr term ≈ its share, not
+  demonstrated per day. `docs/disposal_2026-12-02.md` table updated; its S1-footprint section marked superseded
+  (budget values in redo §7).
+
+## For Adi when back
+
+1. Merge `unattended-2026-11-28` → main? (unmerged since Nov 28; now f432176, d9044cb + the PP commit.)
+2. TRAJ-PERF-004 "T+25 s [TBR]": holds with margin at q·α ≤ 200 (fatal only to T+13 s) but not at q·α ≤ 100
+   (T+30/35 no orbit). Needs the structures q·α allowable; worth sending propulsion the new boundary (their PDR
+   slides say T+32 s).
+3. PP 50-yr MC: disposal mass assumes the whole 1,433 kg PAF stays on the stage (was Charlie's 389 kg adapter). If
+   part of the PAF leaves with the payloads, the stage is lighter (higher A/m); effect seen here is small.
+4. Deck list `docs/deck_stale_numbers_2026-12-05.md` for whoever updates the PDR deck (ground ops slide 85 dates,
+   unsourced ConOps times on slides 42/48).
+5. Untracked files in the repo root (xlsx, pptx, screenshots): left alone.
