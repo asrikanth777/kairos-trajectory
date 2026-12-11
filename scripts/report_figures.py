@@ -264,44 +264,48 @@ def case_table_md(df, sigma3):
     (RES / "AE443_DV_budget_cases.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
-RAMP = ["#84b9f3", "#2370cd", "#0e3d7e"]                # dataviz blue ramp 250 / 500 / 700 (light -> dark by date)
-MAP_DAYS = [("6 Apr", "2033-04-06"), ("6 May", "2033-05-06"), ("16–23 May", "2033-05-16")]
+MAP_DAYS = [("Baseline, 6 Apr", "2033-04-06", "#257de0"), ("Worst case, 26 Apr", "2033-04-26", "#f47230"),
+            ("End of window, 23 May", "2033-05-23", "#00b894")]   # dataviz categorical slots 1-3
 
 
 def azimuth_map():
-    """Launch azimuth over the period from LC-48: range sector, stage-1 IIP traces to MECO and nominal impacts for three
-    days (open, mid, due east)."""
+    """Launch azimuth from LC-48: Eastern Range limits, the azimuth span used by the launch period (shaded) and the
+    launch azimuth on three days (baseline, worst margin, end of window)."""
     sys.path.insert(0, str(ROOT / "scripts"))
     import slide_figs_launchperiod as L
     import textwrap
     plt.rcParams.update({"axes.grid": False})
-    d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv").set_index("date")
-    tr = pd.read_csv(RES / "AE443_IIP_traces.csv")
-    iipd = pd.read_csv(RES / "AE443_IIP_daily.csv").set_index("date")
-    fig, ax = plt.subplots(figsize=(8.5, 6.4))
+    d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv")
+    p = d[d.in_period]
+    az_lo, az_hi = float(p.flight_azimuth_deg.min()), float(p.flight_azimuth_deg.max())
+    d = d.set_index("date")
+    R = 1500.0
+    fig, ax = plt.subplots(figsize=(8.0, 6.0))
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_xticks([]); ax.set_yticks([])
-    sec = [L.ray(a, 1900, 2) for a in np.linspace(L.AZ_LIMIT_DEG, L.AZ_MAX_DEG, 60)]
+    sec = [L.ray(a, R, 2) for a in np.linspace(az_lo, az_hi, 60)]
     ax.fill([L.PAD_LON_DEG] + [s_[1][-1] for s_ in sec], [L.PAD_LAT_DEG] + [s_[0][-1] for s_ in sec],
-            color="#eef4fc", zorder=0, lw=0)
+            color="#e3eefb", zorder=0, lw=0)
     for seg in L.coastline():
         seg = np.array(seg)
         ax.plot(seg[:, 0], seg[:, 1], color="#c4c9d0", lw=0.7, zorder=1)
-    for az, lab, dl in ((L.AZ_LIMIT_DEG, "37° limit", 1900), (L.AZ_MAX_DEG, "114° limit", 950)):
-        la, lo = L.ray(az, 1900)
+    for az, lab, rl, off, ha in ((L.AZ_LIMIT_DEG, "37° range limit", 1.12 * R, (-4, 4), "right"),
+                                 (L.AZ_MAX_DEG, "114° range limit", 0.8 * R, (6, 4), "left")):
+        la, lo = L.ray(az, 1.12 * R)
         ax.plot(lo, la, color="#cf222e", lw=1.0, ls=(0, (4, 3)), zorder=2)
-        la_l, lo_l = L.ray(az, dl)
-        ax.annotate(lab, (lo_l[-1], la_l[-1]), xytext=(6, 2), textcoords="offset points", fontsize=8.5,
-                    color="#cf222e", va="bottom")
-    for (lab, date), col in zip(MAP_DAYS, RAMP):
+        la_l, lo_l = L.ray(az, rl)
+        ax.annotate(lab, (lo_l[-1], la_l[-1]), xytext=off, textcoords="offset points", fontsize=8.5, color="#cf222e",
+                    ha=ha, va="bottom")
+    for lab, date, col in MAP_DAYS:
         az = float(d.loc[date, "flight_azimuth_deg"])
-        t = tr[(tr.date == date) & (tr.t_s <= iipd.loc[date, "meco_t_s"] + 1e-6)]
-        ax.plot(t.iip_lon_deg, t.iip_lat_gd_deg, color=col, lw=2.4, zorder=4)
-        x, y = iipd.loc[date, "meco_iip_lon_deg"], iipd.loc[date, "meco_iip_lat_deg"]
-        ax.plot(x, y, "o", ms=7, color=col, mec="white", mew=1.2, zorder=5)
-        ax.annotate(f"{lab}\nazimuth {az:.0f}°", (x, y), xytext=(8, 0), textcoords="offset points", fontsize=9,
+        la, lo = L.ray(az, R)
+        ax.plot(lo, la, color=col, lw=2.4, zorder=4)
+        ax.annotate(f"{lab}: {az:.0f}°", (lo[-1], la[-1]), xytext=(5, 0), textcoords="offset points", fontsize=9,
                     color=INK, va="center")
+    la, lo = L.ray(0.5 * (az_lo + az_hi), 0.62 * R)
+    ax.annotate(f"launch period\n{az_lo:.0f}°–{az_hi:.0f}°", (lo[-1], la[-1]), ha="center", va="center", fontsize=9,
+                color="#1757ac")
     for name, (lat, lon) in L.LANDMARKS.items():
         ax.plot(lon, lat, "o", color=INK2, ms=3.5, zorder=3)
         ax.annotate(name, (lon, lat), xytext=(-5, 0) if name == "Cape Hatteras" else (5, 0), textcoords="offset points",
@@ -309,13 +313,14 @@ def azimuth_map():
     ax.plot(L.PAD_LON_DEG, L.PAD_LAT_DEG, marker="*", ms=15, color="#f2b705", mec=INK, zorder=6)
     ax.annotate("KSC LC-48", (L.PAD_LON_DEG, L.PAD_LAT_DEG), xytext=(-8, 0), textcoords="offset points", ha="right",
                 va="center", fontsize=9, color=INK)
-    ax.set_xlim(-83, -55); ax.set_ylim(23, 43)
-    ax.set_aspect(1 / np.cos(np.radians(33)))
-    ax.set_title("Launch azimuth and stage-1 impact over the 2033 launch period", loc="left", fontsize=10.5, color=INK)
+    ax.set_xlim(-83, -58); ax.set_ylim(22.5, 41.5)
+    ax.set_aspect(1 / np.cos(np.radians(32)))
+    ax.set_title("Launch azimuth from KSC LC-48 over the 2033 launch period", loc="left", fontsize=10.5, color=INK)
     fig.text(0.02, 0.02, textwrap.fill(
-             "Shaded: Eastern Range sector 37°–114°. Lines: stage-1 instantaneous impact point to MECO; dots: nominal "
-             "stage-1 impact (≈ 1,100 km downrange). The impact point lies west of the launch azimuth because the Earth "
-             "rotates under the vehicle; the range limit applies to the launch azimuth.", 125), fontsize=7.5, color=INK2)
+             f"Shaded: azimuths flown over the period ({az_lo:.1f}°–{az_hi:.0f}°), inside the Eastern Range limits "
+             f"(37°–114°, dashed). The period opens when the azimuth clears 37° + 1.5° and closes on C3 ≤ 11. Lines: "
+             f"launch azimuth on the baseline day, the worst-margin day and the last day.", 120), fontsize=7.5,
+             color=INK2)
     out = FIGS / "fig_report_azimuth_map.png"
     fig.savefig(out); plt.close(fig)
     plt.rcParams.update({"axes.grid": True})

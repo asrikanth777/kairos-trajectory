@@ -53,15 +53,9 @@ ground operations. Its latitude is 28.60° N geodetic; the geocentric value, 28.
 go northeast and east over the Atlantic. The Eastern Range limits the launch azimuth to 37–114°, and the trajectory holds
 a 1.5° margin above the 37° limit.
 
-![Launch azimuths over the period from KSC LC-48, range limits, stage-1 IIP traces and impact points](notebooks/figs/fig_report_azimuth_map.png)
+![Launch azimuth from KSC LC-48 over the 2033 launch period](notebooks/figs/fig_report_azimuth_map.png)
 
-**Figure: Launch azimuth and stage-1 impact over the 2033 launch period.**
-- The launch azimuth moves from 39° at the period open (6 April) to due east (90°) from 16 May, staying inside
-  the Eastern Range sector (37°–114°).
-- Lines trace the stage-1 instantaneous impact point to MECO; dots mark the nominal impact, about 1,100 km
-  downrange.
-- The impact point lies west of the launch azimuth because the Earth rotates under the vehicle. The range
-  limit applies to the launch azimuth.
+**Figure: Launch azimuth from KSC LC-48.** The shaded sector is the range of azimuths flown over the period (39°–90°), inside the Eastern Range limits (37°–114°, dashed). The three lines are the launch azimuth on the baseline day (6 April, 39°), the worst-margin day (26 April, 42°) and the last day of the window (23 May, 90°).
 
 The mission uses the 2033 Type I Earth–Mars opportunity.
 - The departure asymptote (C3, DLA, RLA) comes from a Lambert solution on the JPL DE440s ephemeris, re-evaluated at each
