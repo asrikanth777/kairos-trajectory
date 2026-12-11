@@ -1,11 +1,11 @@
-"""Convert report_section.md to an Overleaf-ready LaTeX file plus a figures/ folder (build/overleaf/).
+"""Convert report_section.md to an Overleaf-ready LaTeX file plus a Trajectory/ figure folder (build/overleaf/).
 
     python scripts/report_to_tex.py
 
 Output (drop both into an Overleaf project, side by side):
     build/overleaf/report_section.tex   standalone document (pdfLaTeX); the body between the BEGIN/END markers can be
                                         pasted into an existing report instead
-    build/overleaf/figures/*.png        every figure the report uses, referenced as figures/<name>.png
+    build/overleaf/Trajectory/*.png     every figure the report uses, referenced as Trajectory/<name>.png
 
 The prompt blockquotes and HTML comments are template guidance and are dropped. "**Table: X**" paragraphs become table
 captions; the "**Figure: X**" paragraph after an image becomes that figure's caption. Unicode symbols are mapped to
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "report_section.md"
 OUT = ROOT / "build" / "overleaf"
-FIG = OUT / "figures"
+FIG = OUT / "Trajectory"
 
 UNICODE = {
     "ΔV": r"$\Delta V$", "Δv": r"$\Delta v$", "Δ": r"$\Delta$", "σ": r"$\sigma$", "α": r"$\alpha$",
@@ -53,11 +53,11 @@ def preprocess(md):
     def table(m):
         return f"{m.group(2).rstrip()}\n\nTable: {m.group(1).strip()}\n"
     md = re.sub(r"\*\*Table: ([^\n]*?)\*\*[ \t]*\n\s*\n((?:\|[^\n]*\n)+)", table, md)
-    # image followed by "**Figure: X.** rest" -> figure with that caption; image path -> figures/<name>
+    # image followed by "**Figure: X.** rest" -> figure with that caption; image path -> Trajectory/<name>
     def figure(m):
         path, title, rest = m.group(1), m.group(2).strip().rstrip("."), " ".join(m.group(3).split())
         cap = f"**{title}.** {rest}".strip()
-        return f"![{cap}](figures/{Path(path).name}){{width=100%}}\n"
+        return f"![{cap}](Trajectory/{Path(path).name}){{width=100%}}\n"
     md = re.sub(r"!\[[^\]]*\]\(([^)]+)\)\s*\n\s*\n\*\*Figure: (.*?)\*\*(.*?)(?=\n\s*\n)", figure, md, flags=re.S)
     # pandoc needs a blank line before a list that follows a paragraph line
     out, prev = [], ""
