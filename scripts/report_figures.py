@@ -177,7 +177,7 @@ def ascent_profile_wide():
             for _, g in d.groupby("phase", sort=False):
                 ax.plot(g.t_s, g[col], color=BLUE)
             ax.axhline(6.0, color=INK2, lw=0.8, ls=(0, (1, 2)))
-            ax.annotate("6 g limit", (t_seco, 6.0), xytext=(-2, 3), textcoords="offset points", ha="right",
+            ax.annotate("6 g limit", (300, 6.0), xytext=(0, 3), textcoords="offset points", ha="center",
                         fontsize=8, color=INK2)
         elif col == "v_inertial_ms":
             ax.plot(d.t_s, d[col] / 1e3, color=BLUE)
@@ -188,13 +188,18 @@ def ascent_profile_wide():
         else:
             ax.set_xlim(0, t_seco + 10)
         ax.set_title(lab, loc="left", fontsize=9.5, color=INK)
-        for name, t in marks:
+        if col == "throttle":
+            ax.set_ylim(0, 135)
+        else:                                                    # headroom at the top for the event labels
+            y0, y1 = ax.get_ylim()
+            ax.set_ylim(y0, y1 + 0.30 * (y1 - y0))
+        for name, t in marks:                                    # every event line labelled in every panel
             if t <= ax.get_xlim()[1]:
                 ax.axvline(t, color=INK2, lw=0.7, ls=(0, (3, 3)), zorder=0)
-    for name, t in marks:                                        # event names once, on the altitude panel
-        axs[0, 0].annotate(name, (t, 255), xytext=(2, 0), textcoords="offset points", fontsize=7.5, color=INK2,
-                           rotation=90, va="top")
-    axs[0, 0].set_ylim(0, 270)
+                left = name in ("SECO-1", "MECO")
+                ax.annotate(name, (t, 0.985), xycoords=ax.get_xaxis_transform(), xytext=(-2 if left else 2, 0),
+                            textcoords="offset points", fontsize=7, color=INK2, rotation=90, va="top",
+                            ha="right" if left else "left")
     axs[1, 2].set_xlabel("Time from liftoff [s]"); axs[1, 0].set_xlabel("Time from liftoff [s]")
     axs[1, 1].set_xlabel("Time from liftoff [s]")
     axs[0, 2].tick_params(labelbottom=True)
