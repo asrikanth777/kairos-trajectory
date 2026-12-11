@@ -46,18 +46,33 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 """
 
 
+LABELS = []
+
+
+def slug(text, n=3):
+    """'Launch azimuth from KSC LC-48' -> 'launch-azimuth-from-ksc' (first n words, lowercase, alphanumerics only)."""
+    stop = {"and", "the", "of", "from", "by", "to", "on", "m", "s", "ksc", "lc"}
+    words = [w for w in re.findall(r"[a-z0-9]+", re.sub(r"\(.*?\)", "", text.lower().replace("δv", "dv")))
+             if w not in stop and not w.isdigit()]
+    return "-".join(words[:n])
+
+
 def preprocess(md):
     md = re.sub(r"<!--.*?-->", "", md, flags=re.S)                         # comments
     md = re.sub(r"(?m)^>.*\n?", "", md)                                     # prompt blockquotes
     # "**Table: X**" before a table -> pandoc caption after the table
     def table(m):
-        return f"{m.group(2).rstrip()}\n\nTable: {m.group(1).strip()}\n"
+        lab = "tbl:traj-" + slug(m.group(1))
+        LABELS.append(lab)
+        return f"{m.group(2).rstrip()}\n\nTable: {m.group(1).strip()} {{#{lab}}}\n"
     md = re.sub(r"\*\*Table: ([^\n]*?)\*\*[ \t]*\n\s*\n((?:\|[^\n]*\n)+)", table, md)
     # image followed by "**Figure: X.** rest" -> figure with that caption; image path -> Trajectory/<name>
     def figure(m):
         path, title, rest = m.group(1), m.group(2).strip().rstrip("."), " ".join(m.group(3).split())
         cap = f"**{title}.** {rest}".strip()
-        return f"![{cap}](Trajectory/{Path(path).name}){{width=100%}}\n"
+        lab = "fig:traj-" + slug(title)
+        LABELS.append(lab)
+        return f"![{cap}](Trajectory/{Path(path).name}){{#{lab} width=100%}}\n"
     md = re.sub(r"!\[[^\]]*\]\(([^)]+)\)\s*\n\s*\n\*\*Figure: (.*?)\*\*(.*?)(?=\n\s*\n)", figure, md, flags=re.S)
     # pandoc needs a blank line before a list that follows a paragraph line
     out, prev = [], ""
@@ -92,6 +107,7 @@ def main():
                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
     for k, v in UNICODE.items():
         body = body.replace(k, v)
+    body = re.sub(r"(\\section\{[^}]*\})", r"\1\\label{sec:trajectory}", body, count=1)   # other sections cite it
     body = body.replace(r"\pandocbounded{", "{")                            # pandoc 3 macro, not in plain LaTeX
     body = re.sub(r"(?<![A-Za-z\\])([A-Za-z])\\_([A-Za-z]+)", r"$\1_{\\mathrm{\2}}$", body)   # C\_D -> $C_{\mathrm{D}}$
     left = sorted({c for c in body if ord(c) > 127})
@@ -101,6 +117,7 @@ def main():
            + "% ===== END report body =====\n\\end{document}\n")
     (OUT / "report_section.tex").write_text(tex, encoding="utf-8")
     print(f"wrote {OUT / 'report_section.tex'} and {len(figs)} figures in {FIG}")
+    print("labels: sec:trajectory, " + ", ".join(LABELS))
 
 
 if __name__ == "__main__":

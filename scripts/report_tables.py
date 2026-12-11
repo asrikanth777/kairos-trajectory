@@ -42,7 +42,7 @@ def timeline(F):
         "SECO-1 / parking-orbit insertion": f"Circular {mis.h_target_m / 1e3:.0f} km orbit (energy cutoff, linear-tangent guidance)",
         "TMI ignition": "Coast to the departure-asymptote ignition point",
         "TMI cutoff (TECO)": f"C3 = {mis.c3_km2s2:.2f} km$^2$/s$^2$ reached; stage 2 throttled to hold 6 g",
-        "spacecraft separation": f"TECO + {mis.t_sep_delay_s:.0f} s (placeholder)",
+        # spacecraft separation omitted: its time (TECO + t_sep_delay_s) is a placeholder, set by payload integration
     }
     rows = []
     for name, tr in trig.items():

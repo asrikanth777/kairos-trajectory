@@ -94,7 +94,7 @@ def margin_vs_date(sigma3):
     ax.set_title("Margin after TMI by launch date, 2033 launch period (48 days)", loc="left", fontsize=10, color=INK)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.text(0.01, 0.0, textwrap.fill("Baseline vehicle; each day at its own C3 and parking inclination. The low point near "
-             "26 April follows the rising C3 at high inclination; mid-May days launch due east (i = 28.4°).", 110),
+             "28 April follows the rising C3 at high inclination; mid-May days launch due east (i = 28.4°).", 110),
              fontsize=7.5, color=INK2)
     out = FIGS / "fig_report_margin_vs_date.png"
     fig.savefig(out); plt.close(fig)
@@ -129,7 +129,7 @@ def payload_vs_c3(sigma3):
 
 
 ORANGE, AQUA, GREY = "#f47230", "#00b894", "#9a9a9a"      # dataviz reference palette slots 2, 3; neutral grey
-CASES = [("6 Apr (baseline)", "2033-04-06"), ("26 Apr (worst)", "2033-04-26"),
+CASES = [("6 Apr (baseline)", "2033-04-06"), ("28 Apr (worst)", "2033-04-28"),
          ("16 May (best)", "2033-05-16"), ("23 May (last day)", "2033-05-23")]
 
 
@@ -269,7 +269,7 @@ def case_table_md(df, sigma3):
     (RES / "AE443_DV_budget_cases.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
-MAP_DAYS = [("Baseline, 6 Apr", "2033-04-06", "#257de0"), ("Worst case, 26 Apr", "2033-04-26", "#f47230"),
+MAP_DAYS = [("Baseline, 6 Apr", "2033-04-06", "#257de0"), ("Worst case, 28 Apr", "2033-04-28", "#f47230"),
             ("End of window, 23 May", "2033-05-23", "#00b894")]   # dataviz categorical slots 1-3
 
 

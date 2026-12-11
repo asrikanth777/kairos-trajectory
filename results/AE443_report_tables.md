@@ -14,7 +14,6 @@
 | SECO-1 / parking-orbit insertion | 517.9 | 250.0 | 7,755 | Circular 250 km orbit (energy cutoff, linear-tangent guidance) |
 | TMI ignition | 1,462.5 | 250.0 | 7,755 | Coast to the departure-asymptote ignition point |
 | TMI cutoff (TECO) | 1,543.3 | 258.9 | 11,338 | C3 = 8.43 km²/s² reached; stage 2 throttled to hold 6 g |
-| Spacecraft separation | 1,603.3 | -- | -- | TECO + 60 s (placeholder) |
 
 ### dv_budget
 

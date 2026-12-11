@@ -107,6 +107,9 @@ def gather():
              coast_max=p.coast_min.max(), coast_min_day=p.loc[p.coast_min.idxmin(), "date"])
     w, b = p.loc[p.margin_beyond_TMI_ms.idxmin()], p.loc[p.margin_beyond_TMI_ms.idxmax()]
     v.update(worst_day=w.date, best_day=b.date, worst=w.margin_beyond_TMI_ms, best=b.margin_beyond_TMI_ms)
+    fl = pd.read_csv(RES / "AE443_LaunchPeriod_flown_days.csv")          # named days flown (scripts/flown_days.py)
+    fw, fb = fl.loc[fl.margin_flown_ms.idxmin()], fl.loc[fl.margin_flown_ms.idxmax()]
+    v.update(worst_day=fw.date, best_day=fb.date, worst=fw.margin_flown_ms, best=fb.margin_flown_ms)
     nxt = d[d.date > last.date].iloc[0]
     v["c3_next"], v["d_next"] = nxt.C3_km2s2, nxt.date
 
@@ -245,7 +248,8 @@ def edits(v):
     E["TRAJ-MSN-007"] = dict(
         req=f"The launch vehicle shall maintain a performance margin after TMI of at least the {A} m/s unmodelled-loss "
             f"allowance for every launch date in the launch period.",
-        ver=f"Daily margin for every day of the launch period (AE443_LaunchPeriod, {BASIS}): worst day "
+        ver=f"Daily margin for every day of the launch period (AE443_LaunchPeriod, {BASIS}; named days flown, "
+            f"results/AE443_LaunchPeriod_flown_days.csv): worst day "
             f"{v['worst_day']}, +{v['worst']:.0f} m/s after TMI (+{v['worst'] - v['allow']:.0f} beyond the allowance); "
             f"best {v['best_day']}, +{v['best']:.0f}.",
         notes=f"All {v['n_days']} days keep the allowance. The 250 m/s Δv reserve was removed on 2026-12-10 (propellant "

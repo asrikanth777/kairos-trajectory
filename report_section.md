@@ -28,7 +28,7 @@ propellant reserve is carried; pressurant gas and chilldown are modelled on the 
 | Departure energy (LV-004, TRAJ-T0-003) | C3 8–11 km²/s² evaluated | Period C3 8.43–10.83; sized to 11 | Analysis (DE440s Lambert, finite TMI) |
 | Payload (LV-001) | 4,312.65 kg (two spacecraft) to TMI | Delivered on every period day | Analysis |
 | Launch period (LV-005, LV-009) | One opportunity per day | 2033-04-06 to 05-23, 48 days, 138–181 min windows | Analysis |
-| Performance margin (LV-006, TRAJ-PERF-001, -005) | > 0 after TMI, after the 100 m/s allowance and after the 3σ dispersion (232 m/s), every day | +452 / +352 / +120 m/s on the worst day | Analysis |
+| Performance margin (LV-006, TRAJ-PERF-001, -005) | > 0 after TMI, after the 100 m/s allowance and after the 3σ dispersion (232 m/s), every day | +451 / +351 / +119 m/s on the worst day | Analysis |
 | Max dynamic pressure (LV-021, TRAJ-ASC-005) | Stage-1 throttle holds 35 kPa | 35.0 kPa (no wind); 41.9 kPa in 95 % headwind | Analysis |
 | Max qα (TRAJ-ASC-006) | 550 kPa·deg provisional (structures) | 347 kPa·deg, 95 % KSC wind + gust | Analysis |
 | Axial acceleration (LV-022, ICD A3) | ≤ 6.0 g | S1 5.52 g at MECO; S2 held at 6.00 g by throttle | Analysis |
@@ -36,6 +36,12 @@ propellant reserve is carried; pressurant gas and chilldown are modelled on the 
 | TMI accuracy (TRAJ-TMI-003) | C3 ±0.07 km²/s², asymptote ±0.11° (3σ) | Met for the 1 m/s (1σ) planning injection error | Analysis |
 | Stage-1 engine-out (TRAJ-PERF-004) | Failure at or after T+33.7 s: TMI with ≥ 100 m/s margin, steering within qα ≤ 300 kPa·deg and α ≤ 20° | Analysed by propulsion; trajectory supplies the steering limits and states | Analysis (propulsion) |
 | Stage-1 disposal (LV-024, TRAJ-DSP-001) | Ocean impact, dispersed footprint ≥ 36 km from land | Analysed by range; trajectory supplies MECO states, IIP and impact points | Analysis (range) |
+
+Engine-out steering uses a tighter qα limit (300 kPa·deg) than the structural limit (550 kPa·deg, provisional) because
+qα 400 would need 6.0–6.3° of gimbal, beyond the 5.8° limit; 300 needs at most 5.1°. Structures' max-q load cases are
+at q = 35 kPa and their limit is set in qα, since bending scales with qα. In the 95 % headwind, the open-loop throttle
+schedule lets q reach 41.9 kPa (qα 347 kPa·deg, inside the limit); a throttle closed on measured q would hold about
+35 kPa. Whether 41.9 kPa is acceptable is open with structures.
 
 ## Launch Site, Azimuth, and Launch Window
 
@@ -49,30 +55,34 @@ selected by ground operations. The Eastern Range allows flight azimuths of 37–
 ![Launch azimuth from KSC LC-48 over the 2033 launch period](notebooks/figs/fig_report_azimuth_map.png)
 
 **Figure: Launch azimuth from KSC LC-48.** Shaded: azimuths flown over the period (39°–90°), inside the range limits
-(37°–114°, dashed). Lines: baseline day (6 April, 39°), worst-margin day (26 April, 42°) and last day (23 May, 90°).
+(37°–114°, dashed). Lines: baseline day (6 April, 39°), worst-margin day (28 April, 43°) and last day (23 May, 90°).
 
 The mission uses the 2033 Type I Earth–Mars opportunity. The departure asymptote (C3, DLA) comes from a Lambert solution
-on the JPL DE440s ephemeris; the parking-orbit inclination is at least |DLA|, and the azimuth follows from
-sin β = cos i / cos φ.
+on the JPL DE440s ephemeris; the parking-orbit inclination is at least |DLA|, and the inertial launch azimuth follows
+from sin β = cos i / cos φ (41.2° on 6 April). The range limits apply to the Earth-relative flight azimuth (38.9° on
+6 April), which is the value in the table and figure.
 
 The launch period is **2033-04-06 to 2033-05-23 (48 days)**, one opportunity per day with a 138–181 min window. Both ends
 are independent of vehicle performance:
 - **Start:** before 6 April the flight azimuth falls below 38.5° (1–5 April would need a range ruling on the 37° limit).
 - **End:** on 24 May C3 reaches 11.07 km²/s², outside the RFP band.
 
-Margin varies with date through C3 and inclination: lowest on 26 April (452 m/s), highest on 16 May (591 m/s, due-east
-launch with the most Earth-rotation benefit). Every day keeps at least 352 m/s beyond the allowance.
+Margin varies with date through C3 and inclination: lowest on 28 April (451 m/s; 26 April is within 0.1 m/s), highest
+on 16 May (590 m/s, due-east launch with the most Earth-rotation benefit). Every day keeps at least 351 m/s beyond the
+allowance. Margins in the table are flown at each day's C3 and inclination; the daily curve in the figure interpolates
+between flown cases and reads about 1 m/s high.
 
 **Table: Launch period, representative days (baseline vehicle)**
 
-| Date (2033) | Launch [EDT] | Window [min] | C3 [km²/s²] | i [deg] | Flight azimuth [deg] | Margin after TMI [m/s] |
+| Date (2033) | Launch [EDT] | Window [min] | C3 [km²/s²] | i [deg] | Flight azimuth [deg] | Margin after TMI [m/s] (flown) |
 |---|---|---|---|---|---|---|
-| 6 Apr (open, baseline) | 13:51 | 138 | 8.43 | 54.6 | 38.9 | 485 |
-| 16 Apr | 12:58 | 138 | 9.02 | 52.4 | 41.7 | 476 |
-| 26 Apr (worst) | 12:59 | 138 | 9.68 | 51.8 | 42.4 | 452 |
+| 6 Apr (open, baseline) | 13:51 | 138 | 8.43 | 54.6 | 38.9 | 484 |
+| 16 Apr | 12:58 | 138 | 9.02 | 52.4 | 41.7 | 475 |
+| 26 Apr | 12:59 | 138 | 9.68 | 51.8 | 42.4 | 451 |
+| 28 Apr (worst) | 13:06 | 140 | 9.78 | 51.2 | 43.2 | 451 |
 | 6 May | 14:02 | 144 | 9.89 | 46.0 | 50.2 | 484 |
-| 16 May (best) | 16:57 | 162 | 9.84 | 28.4 | 90.0 | 591 |
-| 23 May (close) | 13:22 | 181 | 10.83 | 28.4 | 90.0 | 548 |
+| 16 May (best) | 16:57 | 162 | 9.84 | 28.4 | 90.0 | 590 |
+| 23 May (close) | 13:22 | 181 | 10.83 | 28.4 | 90.0 | 547 |
 
 ![Margin beyond the 100 m/s allowance by launch date](results/figs/slides/slide_launchperiod_1_margin.png)
 
@@ -102,7 +112,7 @@ Flight phases:
 - **Aerodynamics:** drag only, C_D(Mach) table (0.42 at Mach 1.3, 0.20 at Mach 5), S_ref 15.90 m² (4.5 m diameter).
 - **Propulsion:** stage 1 three Raptor 3, 7.357 MN, effective Isp 341.8 s; stage 2 one Archimedes, 890 kN, Isp 365 s.
 - **Masses:** stage 1 339,660 kg propellant / 14,676 kg dry; stage 2 110,337 kg / 9,500 kg (incl. payload and adapters);
-  fairing 175 kg. Pressurant gas (1,243 / 380 kg) booked as unusable; 10 kg chilldown dumped before TMI.
+  fairing 175 kg. Pressurant gas (1,243 / 380 kg) booked as unusable (stage 2: gas to drain the full load; 375 kg is generated on 6 April, when 1,431 kg is left at TMI cutoff); 10 kg chilldown dumped before TMI.
 - **Integration:** fourth-order Runge–Kutta, 0.1 s (stage 1), 0.5 s (stage 2), 0.05 s (TMI); events by bisection.
 
 **Validation**
@@ -154,7 +164,6 @@ neglected).
 | SECO-1 / parking-orbit insertion | 517.9 | 250.0 | 7,755 | Circular 250 km orbit (energy cutoff, linear-tangent guidance) |
 | TMI ignition | 1,462.5 | 250.0 | 7,755 | Coast to the departure-asymptote ignition point |
 | TMI cutoff (TECO) | 1,543.3 | 258.9 | 11,338 | C3 = 8.43 km²/s² reached; stage 2 throttled to hold 6 g |
-| Spacecraft separation | 1,603.3 | -- | -- | TECO + 60 s (placeholder) |
 
 ## ΔV Budget and Losses
 
@@ -163,8 +172,11 @@ neglected).
 
 **Capability** is each stage's ideal (rocket-equation) ΔV. **Required** is the speed gain to the parking orbit plus the
 integrated gravity, drag, steering and yaw losses, then TMI and chilldown. Gravity loss dominates (1,084 m/s); drag is
-small (28 m/s) because of the throttle bucket. No reserve is carried: the 484 m/s margin covers the 100 m/s allowance and
-the 3σ dispersion (232 m/s), leaving 152 m/s (about 120 m/s on the worst day).
+small (28 m/s) because of the throttle bucket. Steering loss is measured against the inertial velocity: at liftoff the
+inertial velocity is the pad's 269 m/s eastward rotation while the thrust points up, so 403 m/s of the 437 m/s accrues
+on stage 1 (141 m/s in the 10 s vertical rise). The angle-of-attack part is 0.2 m/s; stage 2 adds 35 m/s. The speed
+gain is counted from the rotation speed, so the budget closes. No reserve is carried: the 484 m/s margin covers the 100 m/s allowance and
+the 3σ dispersion (232 m/s), leaving 152 m/s (119 m/s on the worst day, 28 April).
 
 **Table: ΔV budget, baseline day (6 April 2033, C3 8.43 km²/s²)**
 
@@ -208,8 +220,8 @@ baseline day (970 kg on the worst day), or 420 / 330 kg after the 3σ dispersion
 | Case | After TMI | Beyond allowance (100) | Beyond allowance + 3σ (232) |
 |---|---|---|---|
 | 6 April (baseline, C3 8.43) | 484 | 384 | 152 |
-| 26 April (worst day, C3 9.68) | 452 | 352 | 120 |
-| 16 May (best day) | 591 | 491 | 259 |
+| 28 April (worst day, C3 9.78) | 451 | 351 | 119 |
+| 16 May (best day) | 590 | 490 | 258 |
 
 **Table: Margin and payload capability versus C3 (6 April geometry)**
 
@@ -234,7 +246,7 @@ density, navigation and cutoff errors are not dispersed; the 100 m/s allowance c
 |---|---|---|
 | Isp, stage 1 and stage 2 (each) | ±2 % | 0.67 % |
 | Thrust, stage 1 and stage 2 (each) | ±5 % | 1.67 % |
-| Dry mass (stage 1; stage-2 hardware) | ±10 % | 3.3 % |
+| Dry mass incl. pressurant gas (stage 1; stage-2 hardware) | ±10 % | 3.3 % |
 | Drag coefficient C_D(Mach) | ±20 % | 6.7 % |
 
 Two stage-1 policies bracket reality:
@@ -251,17 +263,18 @@ Which policy applies depends on the Raptor 3 thrust dispersion and whether stage
 **Figure: Dispersion Monte Carlo, 6 April.** Margin after TMI for both policies; dashed lines at the allowance and the
 allowance plus 3σ (332 m/s). Open-loop samples that reach no orbit are counted in the title.
 
-**Sensitivities.** One input at a time (pitch-over re-optimised). The root-sum-square of the adverse rows (258 m/s) is
-below the worst-day margin beyond the allowance (352 m/s).
+**Sensitivities.** One input at a time (pitch-over re-optimised). Dry-mass rows scale the stage burnout mass including
+the unusable pressurant gas (stage 1: 14,676 + 1,243 kg; stage-2 hardware: 3,755 + 380 kg). The root-sum-square of the adverse rows (258 m/s) is
+below the worst-day margin beyond the allowance (351 m/s).
 
 **Table: Sensitivity of the margin after TMI (6 April); ranges are bounding, not 1σ**
 
 | Input (range) | Adverse [m/s] | Favourable [m/s] |
 |---|---|---|
 | Stage-2 Isp ±2 % (±7.3 s) | −177 | +177 |
-| Stage-2 hardware dry mass ±10 % (±413 kg) | −145 | +151 |
+| Stage-2 hardware dry mass + pressurant gas ±10 % (±413 kg) | −145 | +151 |
 | Stage-1 Isp ±2 % (±6.8 s) | −92 | +91 |
 | Stage-1 thrust ±5 % | −64 | +53 |
-| Stage-1 dry mass ±10 % (±1,592 kg) | −37 | +37 |
+| Stage-1 dry mass + pressurant gas ±10 % (±1,592 kg) | −37 | +37 |
 | Stage-2 thrust ±5 % | −18 | +13 |
 | Drag coefficient ±20 % | −8 | +8 |
