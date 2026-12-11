@@ -10,7 +10,10 @@ Mass conventions (as in AE443_Stage2Sim):
   * m_extra_kg is extra stage-2 dry mass (payload growth, adapter outside the dry mass ...), carried by stage 1 too;
   * s1_extra_dry_kg is extra stage-1 dry mass (hardware growth);
   * the fairing is carried from liftoff and dropped fairing_jettison_s seconds after stage-2 ignition;
-  * no residuals: all propellant is burned (open item, docs/unbooked_mass_fairing_s1residuals_2026-11-12.md).
+  * no residuals by default: all propellant is burned (open item, docs/unbooked_mass_fairing_s1residuals_2026-11-12.md);
+    with_unusable() books loaded-but-unburned mass (residuals, pressurant gas: kairos.prop_effects) at fixed GLOW;
+  * s2_coast_dump_kg: stage-2 propellant lost in the parking-orbit coast (chilldown, vented boil-off), removed just
+    before TMI ignition (flight.fly). Default 0.
 """
 from dataclasses import dataclass, field, replace
 
@@ -27,6 +30,7 @@ class Engine:
     exhaust velocity c = g0 Isp [m/s] (constant, independent of throttle)."""
     thrust_N: float
     c_ms: float
+    min_throttle: float = 0.0     # throttle floor, fraction of thrust_N (0 = throttles to any level)
 
     @property
     def isp_s(self):
@@ -53,6 +57,7 @@ class Vehicle:
     fairing_jettison_s: float | None = None  # [s after stage-2 ignition]; None = never dropped
     payload_kg: float = PAYLOAD_KG           # inside s2.dry_kg (Charlie's sizing values by default)
     adapter_kg: float = ADAPTER_KG           # inside s2.dry_kg
+    s2_coast_dump_kg: float = 0.0            # stage-2 propellant lost in the coast, before TMI ignition [kg]
 
     # -- masses [kg] -----------------------------------------------------------------------------------------------
     @property
@@ -85,7 +90,8 @@ class Vehicle:
         """Copy with Isp (exhaust velocity), thrust and the C_D curve multiplied by the given factors. Mass flow
         changes as thr / isp."""
         def eng(e, ki, kt):
-            return Engine(e.thrust_N * kt if kt != 1.0 else e.thrust_N, e.c_ms * ki if ki != 1.0 else e.c_ms)
+            return replace(e, thrust_N=e.thrust_N * kt if kt != 1.0 else e.thrust_N,
+                           c_ms=e.c_ms * ki if ki != 1.0 else e.c_ms)
         return replace(self,
                        s1=replace(self.s1, engine=eng(self.s1.engine, isp1, thr1)),
                        s2=replace(self.s2, engine=eng(self.s2.engine, isp2, thr2)),
@@ -94,6 +100,12 @@ class Vehicle:
     def with_mass(self, s1_kg=0.0, s2_kg=0.0):
         """Copy with extra dry mass on stage 1 (hardware) and on stage 2 (carried by stage 1 too)."""
         return replace(self, s1_extra_dry_kg=self.s1_extra_dry_kg + s1_kg, m_extra_kg=self.m_extra_kg + s2_kg)
+
+    def with_unusable(self, s1_kg=0.0, s2_kg=0.0):
+        """Copy with loaded propellant that is never burned (residuals, pressurant gas) [kg] moved from propellant to
+        burnout mass on each stage. Liftoff mass unchanged; thrust and Isp unchanged."""
+        return replace(self, s1=replace(self.s1, prop_kg=self.s1.prop_kg - s1_kg, dry_kg=self.s1.dry_kg + s1_kg),
+                       s2=replace(self.s2, prop_kg=self.s2.prop_kg - s2_kg, dry_kg=self.s2.dry_kg + s2_kg))
 
     def with_fairing(self, mass_kg, jettison_s):
         return replace(self, fairing_kg=mass_kg, fairing_jettison_s=jettison_s)
@@ -129,7 +141,8 @@ class Vehicle:
         e = cls.from_sizing(ch)
         t_j = FAIRING_JETTISON_S2_S if fairing_jettison_s is None else fairing_jettison_s
         return cls(s1=Stage(prop_kg=b["S1_prop"], dry_kg=b["S1_dry"], engine=e.s1.engine),
-                   s2=Stage(prop_kg=b["S2_prop"], dry_kg=b["S2_dry"], engine=e.s2.engine),
+                   s2=Stage(prop_kg=b["S2_prop"], dry_kg=b["S2_dry"],
+                            engine=replace(e.s2.engine, min_throttle=S2_MIN_THROTTLE)),
                    aero=aero or Aero(), fairing_kg=B_FAIRING_KG, fairing_jettison_s=t_j,
                    payload_kg=B_PAYLOAD_KG, adapter_kg=B_ADAPTER_KG, **kw)
 
@@ -138,6 +151,10 @@ class Vehicle:
 # (1,135 W/m²) on the baseline flight (Apr 6, C3 8.43), found by iterating fly -> F["FAIR_T2_BASE"]; held fixed for
 # all days and variants (assumption; tests/test_sizing.py checks it against the baseline flight).
 FAIRING_JETTISON_S2_S = 23.86
+
+# Stage-2 (Archimedes) throttle floor on the budget vehicle: CDR sizing run config engines.archimedes_vac.minimum_throttle
+# (0.65; also scripts/requirements_sheet.py). Added 2026-12-10 (Adi): the 6 g cap cannot be held below m = 0.65·T2/a_cap.
+S2_MIN_THROTTLE = 0.65
 
 
 def charlie_vehicle():

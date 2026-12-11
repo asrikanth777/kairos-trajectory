@@ -7,7 +7,8 @@
 
 The returned dict carries the ascent dict (B) and the names Stage2Sim used for the timeline, so plotting and batch
 code read the same keys: t_ign_s2, t_jett, h_jett, t_seco, phi_ins, phi_imp, phi_ign, t_coast, t_tmi_ign, t_tmi_thr,
-t_teco, t_sep, t_tmi, y_tmi_ign, y_end, h_tmi, loss_fb, mrg, mrg_res, mrg_allow, reserve, a_end, FAIR_T2_BASE, KICK.
+t_teco, t_sep, t_tmi, y_tmi_ign, y_end, h_tmi, loss_fb, mrg, mrg_res, mrg_allow, reserve, a_end, FAIR_T2_BASE, KICK,
+s2_floor_bound (stage-2 throttle floor reached by TECO), throttle_end.
 """
 from functools import lru_cache
 
@@ -49,9 +50,11 @@ def fly(veh, mis, kick_deg, guess=(10.0, 1.0), B=None):
     n_orb = np.sqrt(mu / r_t**3)
     phi_ins = B["y"][1]
     phi_imp = np.radians(tmi_burn.pad_to_burn_arc(r_t, mis))
-    phi_ign, _ = tmi_burn.solve_ignition(r_t, m_ins, phi_imp, veh, mis)
+    m_dump = veh.s2_coast_dump_kg                  # chilldown / vented boil-off, lost before TMI ignition
+    phi_ign, _ = tmi_burn.solve_ignition(r_t, m_ins - m_dump, phi_imp, veh, mis)
     t_coast = (phi_ign - phi_ins) / n_orb
     y = tmi_burn.coast(B["y"], t_coast, veh, mis)
+    y[4] -= m_dump
     t_tmi, y_end, h_tmi = tmi_burn.fly(y, veh, mis, record=True)
     loss_fb = c2 * np.log(y[4] / y_end[4]) - B["dv_req"]
 
@@ -64,13 +67,16 @@ def fly(veh, mis, kick_deg, guess=(10.0, 1.0), B=None):
     mrg = c2 * np.log(y_end[4] / veh.mf_2)
     mrg_res = mrg - mis.reserve_ms
     reserve = veh.mf_2 * (np.exp(mis.reserve_ms / c2) - 1)
-    a_end = min(T2, a_cap * y_end[4]) / y_end[4] / G0
+    T2_min = veh.s2.engine.min_throttle * T2
+    a_end = max(min(T2, a_cap * y_end[4]), T2_min) / y_end[4] / G0   # peak stage-2 acceleration (end of TMI) [g]
+    s2_floor_bound = bool(T2_min > a_cap * y_end[4])             # throttle floor reached: a_end above the cap
     t_jett, h_jett, fair_t2 = fairing_jettison(B, mis)
     return dict(B=B, H=H, veh=veh, mis=mis, KICK=B["kick"], r_t=r_t, n_orb=n_orb, phi_ins=phi_ins, phi_imp=phi_imp,
                 phi_ign=phi_ign, t_coast=t_coast, y_tmi_ign=y, t_tmi=t_tmi, y_end=y_end, h_tmi=h_tmi,
                 loss_fb=loss_fb, t_ign_s2=t_ign_s2, t_seco=t_seco, t_tmi_ign=t_tmi_ign, t_tmi_thr=t_tmi_thr,
                 t_teco=t_teco, t_sep=t_teco + mis.t_sep_delay_s, mrg=mrg, mrg_res=mrg_res,
                 mrg_allow=mrg_res - mis.loss_allow_ms, reserve=reserve, left=y_end[4] - veh.mf_2, a_end=a_end,
+                s2_floor_bound=s2_floor_bound, throttle_end=max(min(T2, a_cap * y_end[4]), T2_min) / T2,
                 t_jett=t_jett, h_jett=h_jett, FAIR_T2_BASE=fair_t2)
 
 

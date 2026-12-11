@@ -2,8 +2,9 @@
 
 Inputs:
   * mass: stage 2 + spacecraft + unburned TMI propellant at SECO-1, flight.baseline() (32.5 t), held constant;
-  * geometry: d = 4.5 m (kairos.aero); length = stage 2 from the interstage to the top of the forward skirt, 14.8 m,
-    plus the payload envelope (fairing cylinder) 8.5 m, both read off docs/figures/vehicle_layout.png (±0.5 m). The
+  * geometry: d = 4.5 m (kairos.aero); length = stage 2 from the interstage to the top of the forward skirt, 16.43 m,
+    plus the payload envelope (fairing cylinder) 8.52 m (kairos.geometry, CDR sizing run 2026-12-09; until then
+    14.8 + 8.5 m read off the Charlie-era docs/figures/vehicle_layout.png). The
     real spacecraft is smaller than the envelope, so the broadside / tumbling areas are on the large side
     (lifetimes on the short side);
   * orbit: Mission() inclination (baseline day 2033-04-06), circular, decay to 120 km;
@@ -20,11 +21,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kairos import flight, lifetime as L  # noqa: E402
+from kairos import flight, geometry as G, lifetime as L  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
 
 DATE = np.datetime64("2033-04-06T12:00")     # baseline day (Mission() defaults: i 54.6 deg, C3 8.43)
-L_S2_M, L_PAYLOAD_ENV_M = 14.8, 8.5           # from docs/figures/vehicle_layout.png
+L_S2_M, L_PAYLOAD_ENV_M = G.S2_BODY_M, G.FAIRING_LEN_M - G.NOSE_LEN_M   # kairos.geometry (CDR run 2026-12-09)
 H0_KM = (185, 200, 220, 250, 300)             # start altitudes [km] (Stage2Sim §9 parking-altitude rows)
 H_GRID_M = np.arange(110e3, 400e3 + 1.0, 5e3)   # 110-400 km (Harris-Priester table ends at 400 km)
 

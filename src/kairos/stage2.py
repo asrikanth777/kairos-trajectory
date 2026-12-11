@@ -1,7 +1,7 @@
 """Stage 2: vacuum, inertial planar polar EOM, linear-tangent guidance to a circular orbit (AE443_Stage2Sim §2, §4).
 
-ṙ = v_r, φ̇ = v_θ/r, v̇_r = v_θ²/r − μ/r² + a sin θ, v̇_θ = −v_r v_θ/r + a cos θ, ṁ = −T/c, with T = min(T₂, a_cap m)
-and θ the thrust pitch above the local horizontal. Guidance: tan ψ = tan θ₀ − k t from the ignition horizontal, so
+ṙ = v_r, φ̇ = v_θ/r, v̇_r = v_θ²/r − μ/r² + a sin θ, v̇_θ = −v_r v_θ/r + a cos θ, ṁ = −T/c, with T = max(min(T₂, a_cap m), T_min)
+(T_min = engine throttle floor; above the cap when it binds) and θ the thrust pitch above the local horizontal. Guidance: tan ψ = tan θ₀ − k t from the ignition horizontal, so
 θ = ψ + Δφ; cutoff at the circular-orbit energy; θ₀ and k solved so r = r_target and v_r = 0 (Bryson & Ho, PEG form).
 """
 import numpy as np
@@ -10,19 +10,20 @@ from scipy.optimize import fsolve
 from kairos.integrate import rk4
 
 
-def derivs(y, t, pitch_fn, T_max, c, a_cap, mu, thrust_on=True):
-    """Inertial polar EOM. pitch_fn(t, y) -> pitch above the local horizontal [rad]."""
+def derivs(y, t, pitch_fn, T_max, c, a_cap, mu, thrust_on=True, T_min=0.0):
+    """Inertial polar EOM. pitch_fn(t, y) -> pitch above the local horizontal [rad]. T_min [N]: throttle floor; the
+    engine cannot throttle below it, so the acceleration exceeds a_cap once a_cap·m < T_min."""
     r, ph, vr, vt, m = y
-    T = min(T_max, a_cap * m) if thrust_on else 0.0
+    T = max(min(T_max, a_cap * m), T_min) if thrust_on else 0.0
     a = T / m
     th = pitch_fn(t, y) if thrust_on else 0.0
     return np.array([vr, vt / r, vt * vt / r - mu / r**2 + a * np.sin(th),
                      -vr * vt / r + a * np.cos(th), -T / c])
 
 
-def step(y, t, dt, pitch_fn, T_max, c, a_cap, mu, thrust_on=True):
+def step(y, t, dt, pitch_fn, T_max, c, a_cap, mu, thrust_on=True, T_min=0.0):
     """One RK4 step of derivs."""
-    return rk4(lambda tt, yy: derivs(yy, tt, pitch_fn, T_max, c, a_cap, mu, thrust_on), t, y, dt)
+    return rk4(lambda tt, yy: derivs(yy, tt, pitch_fn, T_max, c, a_cap, mu, thrust_on, T_min), t, y, dt)
 
 
 def energy(y, mu):
@@ -53,7 +54,8 @@ def fly(y0, th0, k, r_tgt, veh, mis, dt=0.5, record=False):
     y, t, hist = np.array(y0, float), 0.0, []
     FAIR_M, FAIR_T2 = veh.fairing_kg, veh.fairing_jettison_s
     dropped = not (FAIR_M > 0 and FAIR_T2 is not None)
-    adv = lambda y, t, h: step(y, t, h, pitch, T2, c2, a_cap, mu)
+    T_min = veh.s2.engine.min_throttle * T2
+    adv = lambda y, t, h: step(y, t, h, pitch, T2, c2, a_cap, mu, T_min=T_min)
     while True:
         if record:
             hist.append((t, *y, pitch(t, y)))

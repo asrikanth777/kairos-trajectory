@@ -36,7 +36,9 @@ def test_budget_vehicle_mass_closure_and_engines():
     v, c = baseline_vehicle(), charlie_vehicle()
     assert v.m0_1 == pytest.approx(sizing.BUDGET["GLOW"], abs=1e-6)      # bookkeeping moved, no mass added
     assert v.fairing_kg == pytest.approx(sizing.B_FAIRING_KG)
-    assert v.s1.engine == c.s1.engine and v.s2.engine == c.s2.engine     # engines are Charlie's
+    assert v.s1.engine == c.s1.engine                                    # engines are Charlie's (thrust, Isp)
+    assert (v.s2.engine.thrust_N, v.s2.engine.c_ms) == (c.s2.engine.thrust_N, c.s2.engine.c_ms)
+    assert v.s2.engine.min_throttle == 0.65                              # Archimedes floor (CDR config, 2026-12-10)
     assert v.s2_hardware_kg == pytest.approx(sizing.BUDGET["S2_dry"] - sizing.B_PAYLOAD_KG - sizing.B_ADAPTER_KG)
     assert c.s2_hardware_kg == pytest.approx(sizing.CH["S2_dry"] - sizing.PAYLOAD_KG - sizing.ADAPTER_KG)
 

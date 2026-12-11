@@ -1,11 +1,12 @@
 """Propellant-tank liquid head under axial acceleration, for tank pressure design.
 
-Geometry: Charlie's V-h tables (data/inputs/*_fluid_columns.csv), sized for his loads. For a vehicle that loads more
-propellant than a table holds (the mass budget's stage 2, 2026-12-05), fit_tables stretches the tank's constant-
-diameter barrel by the missing volume (Adi 2026-12-05: barrel stretch at the same 4.5 m diameter, assumed; no new
-geometry from structures). A tank that holds more than it is loaded with is kept as is (larger ullage): the liquid
-height above the tank bottom depends only on the volume below the liquid, so trimming the empty top would not change h.
-Stage propellant is split between the tanks by Charlie's per-stage mixture ratios (the budget gives stage totals only)."""
+Geometry (since 2026-12-09): the CDR sizing run's tanks, kairos.geometry.tables() (V-h built from the tank dimensions,
+matching the CDR fluid-column tables), which hold the budget loads in both stages. load_tables reads Charlie's V-h
+tables (data/inputs/*_fluid_columns.csv), kept for the regression tests; fit_tables/stretch_barrel lengthen a tank's
+barrel when a load exceeds a table (used on Charlie's tables for the budget vehicle 2026-12-05 to 12-09; assumed).
+A tank that holds more than it is loaded with is kept as is (larger ullage): the liquid height above the tank bottom
+depends only on the volume below the liquid. Stage propellant is split between the tanks by the per-stage mixture
+ratios (S1 3.6, S2 3.0: Charlie's and the CDR run's; the budget gives stage totals only)."""
 from pathlib import Path
 
 import numpy as np
@@ -192,7 +193,7 @@ def history(F, tables, dt=0.5, run=None, mr=None):
     for name, hist, t_start in (("S2 ascent", B["hist"], run["t_ign_s2"]), ("TMI", h_tmi, run["t_tmi_ign"])):
         mh = hist[:, 5]
         fair = veh.fairing_kg * (hist[:, 0] < veh.fairing_jettison_s) if (has_fairing and name == "S2 ascent") else 0.0
-        tg, (mp2, n) = _resample(hist[:, 0], mh - veh.mf_2 - fair, np.minimum(T2, a_cap * mh) / (mh * g0), dt=dt)
+        tg, (mp2, n) = _resample(hist[:, 0], mh - veh.mf_2 - fair, np.maximum(np.minimum(T2, a_cap * mh), veh.s2.engine.min_throttle * T2) / (mh * g0), dt=dt)
         phases.append((name, t_start + tg, tg, n, {"S1": None, "S2": np.maximum(mp2, 0.0)}))
     frames = []
     for name, t, tp, n, mp in phases:

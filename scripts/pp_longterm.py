@@ -24,6 +24,8 @@ from scipy.stats import beta as beta_dist
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from kairos import planetary_protection as pp, pp_longterm as lt  # noqa: E402
+from kairos import geometry as G  # noqa: E402
+from kairos.lifetime import areas_m2 as lifetime_areas  # noqa: E402
 from kairos.sizing import CH  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 
@@ -32,7 +34,9 @@ DAYS = ["2033-04-06", "2033-04-28", "2033-05-04", "2033-05-08", "2033-05-23"]
 SIGMA_MS = 1.0             # injection error per axis [m/s] (Adi 2026-12-02, TBR on TMI-003)
 YEARS = 50.0
 CR = 1.3                   # SRP reflectivity coefficient (assumption)
-AREA_M2 = 90.3             # tumbling projected area (kairos.lifetime, cylinder of the upper stage + payload stack)
+# tumbling projected area of the upper stage + payload envelope (kairos.lifetime, kairos.geometry CDR stack 2026-12-09:
+# 24.94 m -> 96.1 m^2; 90.3 m^2 with the Charlie-era 23.3 m until then)
+AREA_M2 = float(lifetime_areas(G.D_M, G.UPPER_STACK_LEN_M)["tumbling"])
 B_MAX_KM = (50_000.0, 100_000.0)   # flux-estimator radii (sensitivity)
 SEED = 20261203
 N_WORKERS = int(os.environ.get("KAIROS_WORKERS", 16))

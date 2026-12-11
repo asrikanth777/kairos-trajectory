@@ -8,6 +8,8 @@ Method (assumptions listed in the doc):
     nominal pitch-over.
   * The discrete gust (kairos.wind) is added after the flight as an α increment atan(G / V_air), G perpendicular to
     the vehicle axis, at the altitude where it is placed (§2.4.5.2: base at the reference altitude).
+  * With the stage-1 max-q throttle on (Mission.q_limit_Pa), the wind run flies the no-wind throttle schedule T(t)
+    (open loop, added 2026-12-10); it does not re-throttle on the wind-changed q.
 """
 import numpy as np
 
@@ -29,6 +31,14 @@ def fly_wind(veh, mis, H0, wind, sign=+1.0, dt=0.1):
     T1, c1 = veh.s1.engine.thrust_N, veh.s1.engine.c_ms
     t_nom, th_nom = H0["t"], H0["theta"]                       # theta [rad] above the local horizontal
     t_bo = H0["t_bo"]
+    # Max-q throttle (Mission.q_limit_Pa): the wind run flies the no-wind flight's throttle schedule T(t), open loop
+    # like the attitude (a pre-planned bucket; assumed). Thrust from the nominal mass history, T = -dm/dt · c.
+    if mis.q_limit_Pa is not None:
+        tm = 0.5 * (t_nom[1:] + t_nom[:-1])
+        T_sched = -np.diff(H0["m"]) / np.maximum(np.diff(t_nom), 1e-12) * c1
+        thrust = lambda t, m: min(float(np.interp(t, tm, T_sched)), T1, veh.a_cap * m)
+    else:
+        thrust = lambda t, m: min(T1, veh.a_cap * m)
 
     def air(y):
         r, _, vr, vt, _ = y
@@ -42,7 +52,7 @@ def fly_wind(veh, mis, H0, wind, sign=+1.0, dt=0.1):
         rho, a_snd = atm(r - Rp)
         vr_a, vt_a, Va, _ = air(y)
         th = float(np.interp(t, t_nom, th_nom))
-        T = min(T1, veh.a_cap * m)
+        T = thrust(t, m)
         D = 0.5 * aero.cd(Va / a_snd) * aero.s_ref * rho * Va**2
         ur, ut = (vr_a / Va, vt_a / Va) if Va > 1e-9 else (1.0, 0.0)
         a = T / m

@@ -7,29 +7,37 @@ Moment balance about the CG (pitch plane, worst case: engine-out offset and aero
 x measured aft from the nose [m]. L = x_pivot - x_cg (gimbal arm), e = thrust-centroid offset: 0 nominal, r/2 with one
 of three engines on a ring of radius r out (the two survivors' centroid sits r cos 60 deg off the axis).
 Normal-force model as kairos.engine_out_steer.cn_estimate: C_N = 2 alpha (nose, at the cone CP) + 13 alpha |alpha|
-(body crossflow, centroid ~35 m from the nose), alpha in rad, estimate +/-30 %.
+(body crossflow, centroid at mid-cylinder, X_BODY_M), alpha in rad, estimate +/-30 %.
 
-Inputs (docs/engine_out_status_2026-11-08.md, docs/figures/engine_layout.png, vehicle_layout.png): stack 65.13 m;
-CP 3.06 m (subsonic cone); CG 38.89 m at ignition -> 22.65 m at burnout, linear in stage-1 propellant used (assumed);
-gimbal pivot ~3 m above the base (read off the plot; to confirm); ring radius ~1.17 m. Gimbal limit 5.8 deg (team sim and
-layout limit), 15 deg engine capability.
+Inputs: kairos.geometry (CDR sizing run 2026-12-09, adopted for geometry by Adi 2026-12-09): stack 64.198 m; CP
+3.057 m (subsonic cone, 2/3 nose length); body-crossflow centroid at mid-cylinder (34.39 m); ring radius 1.166 m
+(engine_locations.json); gimbal pivot at the top of the 3.1 m stage-1 engine section, 61.10 m from the nose
+(assumed: pivot station not given by the CDR run). CG from kairos.geometry.cg_curve: the budget vehicle's masses at the
+CDR component stations, settled liquid in the CDR tanks, as a function of stage-1 propellant used (no longer linear;
+until 2026-12-09: 65.13 m stack, CG 38.89 -> 22.65 m linear, pivot 62.13 m, ring 1.17 m, Charlie-era layout figure).
+Gimbal limit 5.8 deg (team sim and layout limit), 15 deg engine capability.
 """
 import numpy as np
 
-STACK_M = 65.13
-X_CP_NOSE_M = 3.06
-X_BODY_M = 35.0
-X_CG_IGN_M, X_CG_BO_M = 38.89, 22.65
-X_PIVOT_M = STACK_M - 3.0
-RING_R_M = 1.17
+from kairos import geometry as _geo
+
+STACK_M = _geo.STACK_M
+X_CP_NOSE_M = _geo.X_CP_NOSE_M
+X_BODY_M = _geo.X_BODY_M
+X_PIVOT_M = STACK_M - _geo.ENGINE_SECTION_M[0]
+RING_R_M = _geo.RING_R_M
+_F_CG, _X_CG = _geo.cg_curve()                     # baseline vehicle
+X_CG_IGN_M, X_CG_BO_M = float(_X_CG[0]), float(_X_CG[-1])
 CN_NOSE_PER_RAD, CN_BODY_PER_RAD2 = 2.0, 13.0
 GIMBAL_LIMIT_DEG, GIMBAL_CAPABILITY_DEG = 5.8, 15.0
 
 
-def x_cg(m_kg, m0_kg, m_bo_kg, x_ign=X_CG_IGN_M, x_bo=X_CG_BO_M):
-    """CG station [m from nose], linear in propellant used between ignition mass m0 and burnout mass m_bo."""
+def x_cg(m_kg, m0_kg, m_bo_kg, curve=None):
+    """CG station [m from nose] at stage-1 mass m_kg between ignition mass m0 and burnout mass m_bo: the fraction of
+    stage-1 propellant used, looked up in curve (f, x_cg) (default: geometry.cg_curve() of the baseline vehicle)."""
+    f_c, x_c = curve if curve is not None else (_F_CG, _X_CG)
     f = np.clip((m0_kg - np.asarray(m_kg, float)) / (m0_kg - m_bo_kg), 0.0, 1.0)
-    return x_ign + f * (x_bo - x_ign)
+    return np.interp(f, f_c, x_c)
 
 
 def aero_moment(q_Pa, alpha_deg, xcg_m, s_ref_m2, x_cp=X_CP_NOSE_M, x_body=X_BODY_M,

@@ -1,0 +1,23 @@
+basis,event,t_s,phase,alt_km,v_inertial_ms,gamma_inertial_deg,v_air_ms,q_kPa,mach,mass_kg,axial_load_g
+noreserve,liftoff,0.0,stage 1,0.0,269.424,0.0,0.0,0.0,0.0,484454.77,1.549
+noreserve,pitch-over start,10.0,stage 1,0.282,275.481,12.049,57.505,1.971,0.17,462505.655,1.621
+noreserve,max q,58.3,stage 1,11.009,660.452,36.442,471.435,40.493,1.597,356491.428,2.033
+noreserve,MECO,157.639,stage 1,83.205,3347.76,19.33,3091.527,0.053,11.118,138450.996,5.419
+noreserve,stage-2 ignition,161.639,stage 2 to parking orbit,87.573,3335.283,18.823,,,,122775.023,0.74
+noreserve,fairing jettison,185.619,stage 2 to parking orbit,112.036,3440.215,16.466,,,,116223.161,0.781
+noreserve,SECO-1 / parking-orbit insertion,525.837,stage 2 to parking orbit,250.0,7754.845,-0.0,,,,31564.492,2.876
+noreserve,TMI ignition,1464.664,TMI burn,250.0,7754.845,-0.0,,,,31443.645,2.887
+noreserve,TMI cutoff (TECO),1546.773,TMI burn,259.087,11337.574,1.951,,,,11530.877,6.0
+noreserve,spacecraft separation,1606.773,,,,,,,,,
+noreserve,margin after TMI [m/s] = +500.7; beyond reserve (0) +500.7; beyond reserve + allowance (100) +400.7,,,,,,,,,,
+reserve,liftoff,0.0,stage 1,0.0,269.424,0.0,0.0,0.0,0.0,484454.77,1.549
+reserve,pitch-over start,10.0,stage 1,0.282,275.481,12.049,57.505,1.971,0.17,462505.655,1.621
+reserve,max q,58.3,stage 1,11.004,660.917,36.374,471.604,40.546,1.598,356491.428,2.033
+reserve,MECO,158.218,stage 1,83.547,3379.182,19.127,3122.577,0.051,11.249,137180.37,5.469
+reserve,stage-2 ignition,162.218,stage 2 to parking orbit,87.912,3366.832,18.627,,,,122775.023,0.74
+reserve,fairing jettison,186.074,stage 2 to parking orbit,112.357,3472.527,16.296,,,,116223.161,0.781
+reserve,SECO-1 / parking-orbit insertion,525.091,stage 2 to parking orbit,250.0,7754.845,-0.0,,,,31894.246,2.847
+reserve,TMI ignition,1462.786,TMI burn,250.0,7754.845,-0.0,,,,31798.264,2.855
+reserve,TMI cutoff (TECO),1545.638,TMI burn,259.226,11337.464,1.965,,,,11660.871,6.0
+reserve,spacecraft separation,1605.638,,,,,,,,,
+reserve,margin after TMI [m/s] = +681.9; beyond reserve (250) +431.9; beyond reserve + allowance (100) +331.9,,,,,,,,,,

@@ -40,7 +40,8 @@ def fly(y0, veh, mis, scale=1.0, dt=0.05, record=False):
     check). Returns (t_burn, y_end, history[t, r, phi, vr, vt, m, pitch] or None)."""
     mu, c3 = mis.earth.mu, mis.c3_km2s2
     a_cap, T_max, c2 = veh.a_cap * scale, veh.s2.engine.thrust_N * scale, veh.s2.engine.c_ms
-    adv = lambda y, t, h: stage2.step(y, t, h, along_velocity, T_max, c2, a_cap, mu)
+    T_min = veh.s2.engine.min_throttle * T_max
+    adv = lambda y, t, h: stage2.step(y, t, h, along_velocity, T_max, c2, a_cap, mu, T_min=T_min)
     y, t, hist = np.array(y0, float), 0.0, []
     over = lambda y: (y[2]**2 + y[3]**2) - 2 * mu / y[0] >= c3 * 1e6
     while True:

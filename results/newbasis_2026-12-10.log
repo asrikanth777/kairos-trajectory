@@ -1,0 +1,54 @@
+chilldown cost 1.16 m/s; 25 workers
+nominal Apr 6: kick 2.7061 deg, margin after TMI +485.0, MECO T+156.5 s, max q 35.0 kPa
+nominal Apr 28: kick 2.7187 deg, margin after TMI +451.5, MECO T+156.5 s, max q 35.0 kPa
+nominal C3 11: kick 2.7061 deg, margin after TMI +372.2, MECO T+156.5 s, max q 35.0 kPa
+0 runs already done, 924 to run
+25/924 runs, 197 s
+50/924 runs, 400 s
+75/924 runs, 584 s
+100/924 runs, 771 s
+125/924 runs, 981 s
+150/924 runs, 1204 s
+175/924 runs, 1412 s
+200/924 runs, 1565 s
+225/924 runs, 1769 s
+250/924 runs, 1924 s
+275/924 runs, 2051 s
+300/924 runs, 2145 s
+325/924 runs, 2267 s
+350/924 runs, 2460 s
+375/924 runs, 2696 s
+400/924 runs, 2905 s
+425/924 runs, 3087 s
+450/924 runs, 3311 s
+475/924 runs, 3467 s
+chilldown cost 1.16 m/s; 25 workers
+nominal Apr 6: kick 2.7061 deg, margin after TMI +485.0, MECO T+156.5 s, max q 35.0 kPa
+nominal Apr 28: kick 2.7187 deg, margin after TMI +451.5, MECO T+156.5 s, max q 35.0 kPa
+nominal C3 11: kick 2.7061 deg, margin after TMI +372.2, MECO T+156.5 s, max q 35.0 kPa
+488 runs already done, 240 to run
+25/240 runs, 412 s
+50/240 runs, 615 s
+chilldown cost 1.16 m/s; 25 workers
+nominal Apr 6: kick 2.7061 deg, margin after TMI +485.0, MECO T+156.5 s, max q 35.0 kPa
+nominal Apr 28: kick 2.7187 deg, margin after TMI +451.5, MECO T+156.5 s, max q 35.0 kPa
+541 runs already done, 21 to run
+21/21 runs, 241 s
+  case                    criterion                               policy  latest_fatal_estimate_s  bracket_lo_s  bracket_hi_s
+ Apr 6 beyond allowance (governing)    steered headline (qa<=200, a<=20)                30.490889          30.0     35.000000
+ Apr 6        after TMI (reference)    steered headline (qa<=200, a<=20)                20.568965          20.0     25.000000
+ Apr 6 beyond allowance (governing)    steered tightest (qa<=200, a<=10)                38.149219          35.0     40.000000
+ Apr 6        after TMI (reference)    steered tightest (qa<=200, a<=10)                27.463591          25.0     30.000000
+ Apr 6 beyond allowance (governing) steered loosest (no qa limit, a<=30)                28.720682          25.0     30.000000
+ Apr 6        after TMI (reference) steered loosest (no qa limit, a<=30)                17.771394          15.0     20.000000
+ Apr 6 beyond allowance (governing)             kick held (gravity turn)               100.723426          90.0    120.000000
+ Apr 6        after TMI (reference)             kick held (gravity turn)                93.810112          90.0    120.000000
+Apr 28 beyond allowance (governing)    steered headline (qa<=200, a<=20)                34.595462          30.0     35.000000
+Apr 28        after TMI (reference)    steered headline (qa<=200, a<=20)                23.476811          20.0     25.000000
+Apr 28 beyond allowance (governing)    steered tightest (qa<=200, a<=10)                42.706622          40.0     45.000000
+Apr 28        after TMI (reference)    steered tightest (qa<=200, a<=10)                30.584115          30.0     35.000000
+Apr 28 beyond allowance (governing) steered loosest (no qa limit, a<=30)                33.564646          30.0     35.000000
+Apr 28        after TMI (reference) steered loosest (no qa limit, a<=30)                20.729208          20.0     25.000000
+Apr 28 beyond allowance (governing)             kick held (gravity turn)                      NaN          50.0    156.526333
+Apr 28        after TMI (reference)             kick held (gravity turn)                      NaN          50.0    156.526333
+done in 241 s

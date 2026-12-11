@@ -1,4 +1,4 @@
-"""Tank head (src/kairos/tanks.py): Charlie's tank tables and the head history built from Stage2Sim."""
+"""Tank head (src/kairos/tanks.py): Charlie's tank tables (regression), the CDR geometry (baseline) and the head history."""
 from pathlib import Path
 
 import numpy as np
@@ -94,5 +94,21 @@ def test_budget_history(tables):
         g["veh"].s2.prop_kg, rel=1e-9)
     for k in tanks.TANKS:
         assert s1[f"{k}_h_m"].iloc[0] == pytest.approx(info.loc[k, "h_full_m"], rel=1e-9)
+    left = tmi.S2_CH4_V_m3.iloc[-1] * rho["S2_CH4"] + tmi.S2_LOX_V_m3.iloc[-1] * rho["S2_LOX"]
+    assert left == pytest.approx(g["y_end"][4] - g["veh"].mf_2, rel=1e-9)
+
+
+def test_cdr_geometry_budget_history():
+    """Baseline since 2026-12-09: the CDR tank geometry holds the budget loads (no stretch) and the history closes."""
+    from kairos import flight, geometry
+    g = flight.baseline()
+    T, info = tanks.fit_tables(geometry.tables(), tanks.tank_masses(g["veh"]))
+    assert (info.dL_m == 0).all() and (info.V_table_m3 > info.V_load_m3).all()
+    df = tanks.history(g, T, dt=0.5)
+    s1, tmi = df[df.phase == "S1 burn"], df[df.phase == "TMI"]
+    rho = tanks.RHO
+    for k in tanks.TANKS:
+        assert s1[f"{k}_h_m"].iloc[0] == pytest.approx(info.loc[k, "h_full_m"], rel=1e-9)
+        assert info.loc[k, "h_full_m"] < geometry.tank_height_m(k)
     left = tmi.S2_CH4_V_m3.iloc[-1] * rho["S2_CH4"] + tmi.S2_LOX_V_m3.iloc[-1] * rho["S2_LOX"]
     assert left == pytest.approx(g["y_end"][4] - g["veh"].mf_2, rel=1e-9)

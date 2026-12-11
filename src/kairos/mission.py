@@ -32,6 +32,9 @@ class Mission:
     frame: str = "inertial"              # "inertial" (baseline) or "earth" (old Earth-relative stage 1, comparison)
     atm: str = "us76"                    # key into kairos.atmosphere.MODELS
     q_fm_jettison_Wm2: float = 1135.0    # fairing jettison when ½ρV³ drops below this (assumed criterion)
+    q_limit_Pa: float | None = None      # stage-1 max-q throttle (kairos.stage1.throttle_q); None = off (baseline)
+    throttle_min: float = 0.4            # throttle floor, fraction of stage max thrust (Raptor 3 minimum, CDR config)
+    q_hold_tau_s: float = 1.0            # q-hold law: commanded dq/dt = (q_limit - q) / tau (assumed)
     t_sep_delay_s: float = 60.0          # spacecraft separation after TECO (placeholder)
     earth: Earth = EARTH                 # WGS-84 sphere (kairos.constants); HW7 for the golden regression only
 

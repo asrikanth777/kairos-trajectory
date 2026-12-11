@@ -11,6 +11,8 @@ State y = [r, φ, v_r, v_θ, m] (inertial). Vertical rise (thrust radial) to t_k
 rotation of the air-relative velocity by kick_deg (Mission.pitchover None, the original Stage2Sim model) or a finite
 pitch-over (Mission.pitchover = steering.PitchOver; kick_deg unused), then gravity turn (thrust along the air-relative
 velocity) unless a steering law adds α. Thrust T = min(T_max, a_cap·m) (throttle to hold the acceleration cap), constant exhaust velocity.
+Optional max-q throttle (Mission.q_limit_Pa, off by default; added 2026-12-10): throttle_q holds q at the limit, floor
+Mission.throttle_min; burnout is then found on mass (the full-thrust t_bo of event_times is only a lower bound).
 """
 from dataclasses import replace
 from functools import lru_cache
@@ -24,9 +26,35 @@ NOMINAL = float("inf")
 ENGINES_OUT_FRAC = 2.0 / 3.0
 
 
+def throttle_q(T, T_max, mis, y, w_in, gr, rho, Va, dr, dt_, cos_al):
+    """Thrust [N] after the max-q throttle (Mission.q_limit_Pa; T unchanged when it is None).
+
+    Commands the thrust that gives dq/dt = (q_lim - q) / tau, q = ½ρVa² (air-relative): with
+    dq/dt = ½ ρ'(h) v_r Va² + ρ Va dVa/dt and dVa/dt affine in T (thrust component along the air-relative velocity
+    T cos α / m), solved for T and clipped to [throttle_min·T_max, T] (T already holds the 6 g cap). Far below the
+    limit the commanded thrust exceeds T (full thrust); approaching it the law throttles back so q settles on q_lim
+    with time constant tau. dr, dt_: drag (and normal-force) acceleration components [m/s²] already in the EOM.
+    Assumptions: instantaneous throttle response; density gradient by central difference (±1 m); thrust and Isp
+    independent of throttle (constant c)."""
+    q_lim = mis.q_limit_Pa
+    if q_lim is None or T <= 0.0 or Va < 1.0 or rho <= 0.0 or cos_al < 1e-3:
+        return T
+    r, ph, vr, vt, m = y
+    h = r - mis.earth.r_m
+    drho = (mis.atmosphere(h + 1.0)[0] - mis.atmosphere(h - 1.0)[0]) / 2.0
+    vta = vt - w_in * r
+    dvr0 = vt * vt / r - gr - dr                     # accelerations without thrust
+    dvta0 = -vr * vt / r - dt_ - w_in * vr
+    dVa0 = (vr * dvr0 + vta * dvta0) / Va
+    q = 0.5 * rho * Va**2
+    T_q = m / cos_al * ((q_lim - q) / mis.q_hold_tau_s - 0.5 * drho * vr * Va**2) / (rho * Va) - m / cos_al * dVa0
+    return min(T, max(mis.throttle_min * T_max, T_q))
+
+
 def derivs(y, veh, mis, T_max, c, vertical, thrust_on=True, w_in=None, grav="mu"):
     """Gravity-turn EOM (thrust along the air-relative velocity, or radial when vertical). grav "mu": μ/r²;
-    "g0": g0 (R/r)² (regression against the Earth-relative model)."""
+    "g0": g0 (R/r)² (regression against the Earth-relative model). Thrust: min(T_max, a_cap·m), then the max-q
+    throttle when Mission.q_limit_Pa is set (not in the vertical rise)."""
     e = mis.earth
     w_in = mis.w_in if w_in is None else w_in
     r, ph, vr, vt, m = y
@@ -38,6 +66,8 @@ def derivs(y, veh, mis, T_max, c, vertical, thrust_on=True, w_in=None, grav="mu"
     T = min(T_max, veh.a_cap * m) if thrust_on else 0.0
     ur, ut = (1.0, 0.0) if (vertical or Va < 1e-9) else (vr / Va, vta / Va)
     dr, dt_ = (D / m * vr / Va, D / m * vta / Va) if Va > 1e-9 else (0.0, 0.0)
+    if not vertical:
+        T = throttle_q(T, T_max, mis, y, w_in, gr, rho, Va, dr, dt_, 1.0)
     a = T / m
     return np.array([vr, vt / r, vt * vt / r - gr + a * ur - dr, -vr * vt / r + a * ut - dt_, -T / c])
 
@@ -66,6 +96,7 @@ def derivs_steered(t, y, veh, mis, T_max, c, w_in, alpha_cmd, qa_max, alpha_max,
         Dn, Ln = qS * (CA * np.cos(al) + CN * np.sin(al)), qS * (CN * np.cos(al) - CA * np.sin(al))
         nr, nt = ut, -ur
         dr, dt_ = (Dn * ur - Ln * nr) / m, (Dn * ut - Ln * nt) / m
+    T = throttle_q(T, T_max, mis, y, w_in, gr, rho, Va, dr, dt_, float(np.cos(al)))
     a = T / m
     return np.array([vr, vt / r, vt * vt / r - gr + a * tr - dr, -vr * vt / r + a * tt - dt_, -T / c])
 
@@ -186,6 +217,25 @@ def fly(veh, mis, kick_deg, t_fail=NOMINAL, frac=ENGINES_OUT_FRAC, steering=None
             vta = y[3] - w_in * y[0]; Va = np.hypot(y[2], vta); ga = np.radians(90.0 - kick_deg)
             y[2], y[3] = Va * np.sin(ga), Va * np.cos(ga) + w_in * y[0]
             rec(t, y, False)
+    if mis.q_limit_Pa is not None:
+        # The max-q throttle saved propellant, so burnout comes after the full-thrust t_bo of event_times: keep
+        # flying the last segment's EOM until the stage-1 propellant is gone (last step cut on mass).
+        mf1 = veh.mf_1
+        while y[4] > mf1 + 1e-6:
+            y_prev, t_prev = y.copy(), t
+            y = rk4(f, t, y, dt); t += dt
+            if y[4] < mf1:
+                h_ = dt * (y_prev[4] - mf1) / (y_prev[4] - y[4])
+                y = rk4(f, t_prev, y_prev, h_); t = t_prev + h_
+            if steer:
+                rho, a, Va, ga = air(y)
+                lim = alpha_limit_deg(0.5 * rho * Va**2, st.qa_max, st.alpha_max)
+                al = float(np.clip(prog(t, np.degrees(ga)), -lim, lim))
+                a_prev[:] = [al, t]
+            else:
+                al = 0.0
+            rec(t, y, False, al)
+        t_bo = t
     A = np.array(rows)
     return dict(t=A[:, 0], r=A[:, 1], phi=A[:, 2], vr=A[:, 3], vt=A[:, 4], m=A[:, 5], q=A[:, 6], mach=A[:, 7],
                 theta=A[:, 8], v=A[:, 10], gam=np.degrees(A[:, 9]), h=A[:, 1] - Rp, x=A[:, 2] * Rp,

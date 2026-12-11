@@ -1,0 +1,17 @@
+case,criterion,policy,latest_fatal_estimate_s,bracket_lo_s,bracket_hi_s,non_monotonic,first_simulated_s,note
+Apr 6,beyond allowance (governing),"steered headline (qa<=200, a<=20)",30.490889220602572,30.0,35.0,False,10.0,
+Apr 6,after TMI (reference),"steered headline (qa<=200, a<=20)",20.568964820772432,20.0,25.0,False,10.0,
+Apr 6,beyond allowance (governing),"steered tightest (qa<=200, a<=10)",38.149218942972674,35.0,40.0,False,10.0,
+Apr 6,after TMI (reference),"steered tightest (qa<=200, a<=10)",27.46359077069873,25.0,30.0,False,10.0,
+Apr 6,beyond allowance (governing),"steered loosest (no qa limit, a<=30)",28.72068247281798,25.0,30.0,False,10.0,
+Apr 6,after TMI (reference),"steered loosest (no qa limit, a<=30)",17.771394346868643,15.0,20.0,False,10.0,
+Apr 6,beyond allowance (governing),kick held (gravity turn),100.72342603366924,90.0,120.0,False,10.0,
+Apr 6,after TMI (reference),kick held (gravity turn),93.81011203188383,90.0,120.0,False,10.0,
+Apr 28,beyond allowance (governing),"steered headline (qa<=200, a<=20)",34.59546225659876,30.0,35.0,False,10.0,
+Apr 28,after TMI (reference),"steered headline (qa<=200, a<=20)",23.476811006192037,20.0,25.0,False,10.0,
+Apr 28,beyond allowance (governing),"steered tightest (qa<=200, a<=10)",42.706622187272174,40.0,45.0,False,10.0,
+Apr 28,after TMI (reference),"steered tightest (qa<=200, a<=10)",30.584115349793578,30.0,35.0,False,10.0,
+Apr 28,beyond allowance (governing),"steered loosest (no qa limit, a<=30)",33.564645731920244,30.0,35.0,False,10.0,
+Apr 28,after TMI (reference),"steered loosest (no qa limit, a<=30)",20.72920844566789,20.0,25.0,False,10.0,
+Apr 28,beyond allowance (governing),kick held (gravity turn),,50.0,156.52633288682514,False,10.0,T+50 s to MECO assumed monotonic; no orbit at the lower bracket: no interpolation
+Apr 28,after TMI (reference),kick held (gravity turn),,50.0,156.52633288682514,False,10.0,T+50 s to MECO assumed monotonic; no orbit at the lower bracket: no interpolation
