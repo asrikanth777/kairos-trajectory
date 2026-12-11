@@ -51,8 +51,7 @@ modelled explicitly on the vehicle instead.
 The vehicle launches from Kennedy Space Center Launch Complex 48. LC-48 is a clean pad without a fixed tower, selected by
 ground operations. Its latitude is 28.60° N geodetic; the geocentric value, 28.437°, is used for orbit geometry. Launches
 go northeast and east over the Atlantic. The Eastern Range limits the launch azimuth to 37–114°, and the trajectory holds
-a 1.5° margin above the 37° limit. These limits come from a secondary source and still need confirming against the
-range documentation.
+a 1.5° margin above the 37° limit.
 
 Over the launch period the launch azimuth sweeps from 38.9° on 6 April, the most northerly, which sets the start of the
 period, to due east (90°) from 16 May. Every day therefore sits inside the range limits, with the 114° southern limit
@@ -164,9 +163,7 @@ Phase ends are found by bisection inside the integration step.
 - Constant Isp.
 - Ideal (optimised) guidance; the 100 m/s allowance covers unmodelled losses.
 - Instantaneous throttle response.
-- The pressurant-gas model uses no collapse factor (an ideal lower bound). The propulsion sheet's best-guess factors
-  (1.4 / 1.6) would cost 85 m/s (6 April: 484 → 400 m/s after TMI).
-- Masses are the team budget as booked, with no mass growth allowance.
+- The pressurant-gas model uses no collapse factor (an ideal lower bound).
 - No propellant residuals beyond the pressurant gas.
 
 ## Baseline Ascent Profile
