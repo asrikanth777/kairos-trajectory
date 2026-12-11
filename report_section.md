@@ -41,7 +41,7 @@ modelled explicitly on the vehicle instead.
 | Axial acceleration (LV-022, ICD A3) | ≤ 6.0 g | S1 5.52 g at MECO; S2 held at 6.00 g by throttle | Analysis |
 | Launch azimuth (LV-007, TRAJ-ASC-001) | Eastern Range 37–114°, 1.5° hold | Flight azimuth 38.9–90° | Analysis |
 | Stage-1 engine-out (TRAJ-PERF-004) | TMI with 100 m/s margin after one engine fails | Analysed by propulsion; trajectory supplies the steering limits and states | Analysis (propulsion) |
-| Stage-1 disposal (LV-024, TRAJ-DSP-001) | Impact in ocean | Nominal 1,100 km downrange, ≥ 187 km from land; no dispersed sample on land (closest 37 km) | Analysis |
+| Stage-1 disposal (LV-024, TRAJ-DSP-001) | Impact in ocean | Analysed by range; trajectory supplies MECO states, IIP and impact points | Analysis (range) |
 
 ## Launch Site, Azimuth, and Launch Window
 
@@ -350,17 +350,8 @@ and stage-2 hardware mass dominate.
 
 **Figure: Sensitivity of the margin after TMI**, one input at a time (bounding ranges, pitch-over re-optimised).
 
-**Stage-1 disposal.** The spent first stage impacts the Atlantic about 1,100 km downrange, at least 187 km from land on
-every day of the period. The footprint was flown with 1,000 open-loop dispersion samples per day (the same inputs as the
-Monte Carlo).
-- The 99.73 % downrange spread is −844 to +147 km on 6 April, with at most 54 km crossrange. The long short tail comes
-  from low stage-1 thrust.
-- No sample lands on land. The closest comes within 37 km of the US coast.
-- With the re-optimised policy the spread shrinks to ±44 km (standard deviation 18 km).
-
-![Stage-1 impact points over the launch period and the 6 April dispersed footprint](notebooks/figs/fig_report_disposal_map.png)
-
-**Figure: Stage-1 impact.** Nominal impact for each of the 48 launch days, shaded light to dark by date, about 1,100 km downrange. Grey: the 6 April dispersed impacts (open-loop policy). The closest dispersed impact is 37 km from the US coast; none lands on land.
+**Stage-1 disposal.** Analysed by the range lead. Trajectory provides the MECO states, the instantaneous impact
+point traces and the nominal and dispersed impact points (nominal impact about 1,100 km downrange).
 
 **Off-nominal cases**
 - **Stage-1 engine out:** analysed by the propulsion team. Trajectory provides the steering limits (qα and α),
