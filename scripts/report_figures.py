@@ -383,11 +383,49 @@ def disposal_map():
     return out
 
 
+def dispersion_hist(sigma3):
+    """Margin after TMI across the dispersion Monte Carlo (6 Apr): re-optimised and open-loop policies, two panels on
+    one x axis, with the allowance and allowance + 3 sigma levels; no-orbit samples counted in the open-loop label."""
+    import textwrap
+    allow = Mission().loss_allow_ms
+    d = pd.read_csv(RES / "AE443_DispersionsPO_samples.csv")
+    d = d[(d.case == "Apr 6") & (d.k_sigma == 3)]
+    fig, axs = plt.subplots(2, 1, figsize=(7.5, 5.8), sharex=True)
+    bins = np.arange(-600, 820, 20)
+    for ax, mode, lab, col in ((axs[0], "reopt", "Re-optimised stage-1 steering", BLUE),
+                               (axs[1], "fixed", "Open-loop stage-1 steering", ORANGE)):
+        g = d[d["mode"] == mode]
+        m = g.margin_after_TMI_ms.dropna()
+        n, n_no = len(g), int(g.margin_after_TMI_ms.isna().sum())
+        ax.hist(m, bins=bins, color=col, edgecolor="white", linewidth=0.5)
+        below = (m < allow).sum() + n_no
+        ax.set_title(f"{lab}: {n:,} samples, mean {m.mean():.0f} m/s, SD {m.std():.0f} m/s\n"
+                     + (f"{n_no} reach no orbit ({100 * n_no / n:.0f} %); " if n_no else "")
+                     + f"{100 * below / n:.0f} % below the allowance", loc="left", fontsize=9, color=INK)
+        for x, t, off, ha in ((allow, "100 m/s\nallowance", (-4, -3), "right"),
+                              (allow + sigma3, f"allowance + 3σ\n({allow + sigma3:.0f} m/s)", (-4, -3), "right")):
+            ax.axvline(x, color=INK2, lw=0.8, ls=(0, (3, 3)))
+            ax.annotate(t, (x, ax.get_ylim()[1]), xytext=off, textcoords="offset points", fontsize=7.5,
+                        color=INK2, va="top", ha=ha)
+        ax.set_ylabel("samples")
+    axs[1].set_xlabel("Margin after TMI [m/s]")
+    fig.suptitle("Dispersion Monte Carlo, 6 April 2033: margin after TMI", x=0.01, ha="left", fontsize=10.5,
+                 color=INK)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.96))
+    fig.text(0.01, 0.0, textwrap.fill("Inputs: stage-1 and stage-2 Isp (σ 0.67 %), thrust (σ 1.67 %), dry mass (σ 3.3 %), "
+             "drag coefficient (σ 6.7 %), independent normals. The 3σ allowance (232 m/s) is 3 × the re-optimised SD.",
+             120), fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_dispersion_hist.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sigma3 = Mission().disp_3sigma_ms
     print("wrote", azimuth_map().relative_to(ROOT))
     print("wrote", disposal_map().relative_to(ROOT))
+    print("wrote", dispersion_hist(sigma3).relative_to(ROOT))
     print("wrote", ascent_profile_wide().relative_to(ROOT))
     cb = case_budgets()
     print("wrote", dv_figure(cb, sigma3).relative_to(ROOT)); case_table_md(cb, sigma3)

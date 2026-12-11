@@ -311,18 +311,53 @@ or about 420 kg and 330 kg after the 3σ dispersion (linear extrapolation of the
 | 26 April (worst day, C3 9.68) | 452 | 352 | 120 |
 | 16 May (best day) | 591 | 491 | 259 |
 
-**Dispersions.** A Monte Carlo analysis varies stage-1 and stage-2 thrust and Isp, both stages' dry mass and the drag
-coefficient. Each input is drawn as an independent normal, with the bounding ranges below treated as 3σ (an
-assumption). Two stage-1 policies bracket reality:
-- **Re-optimised (optimistic, perfect knowledge):** the pitch-over is re-optimised for each sample. Over 200 samples per
-  case, the margin after TMI has a standard deviation of 77.5 m/s. The 3σ-low value is 260 m/s on 6 April and 227 m/s on
-  28 April, and no sample falls below the 100 m/s allowance.
-- **Fixed (pessimistic, open loop):** the stage-1 pitch program is held at its nominal value. Over 2,000 samples per
-  case, 9 % of samples reach no orbit, all at low stage-1 thrust. On earlier vehicles this cliff started below about −3 %
-  thrust; it has not been re-derived on this vehicle.
+**Dispersions.** The real vehicle will not fly with exactly the nominal thrust, Isp, dry mass and drag. The margin must
+cover that spread as well as the nominal case. We estimate the spread with a Monte Carlo analysis:
+1. Draw each input from an independent normal distribution (table below).
+2. Fly the full mission (ascent, coast and TMI to the required C3) for each sample.
+3. Record the margin after TMI.
 
-Which bracket applies depends on the Raptor 3 thrust dispersion and on whether stage-1 guidance adapts to measured
-thrust. Both are open items with propulsion and GNC.
+The ranges are the bounding ranges of the sensitivity study, read as 3σ. That reading is an assumption: no measured
+dispersions are available yet.
+
+**Table: Dispersed inputs (independent normals)**
+
+| Input | Bounding range (= 3σ) | σ used |
+|---|---|---|
+| Isp, stage 1 and stage 2 (each) | ±2 % | 0.67 % |
+| Thrust, stage 1 and stage 2 (each) | ±5 % | 1.67 % |
+| Dry mass (stage 1; stage-2 hardware) | ±10 % | 3.3 % |
+| Drag coefficient C_D(Mach) | ±20 % | 6.7 % |
+
+Not dispersed: winds, atmospheric density, navigation and TMI cutoff errors, and propellant loading. These are carried in
+the 100 m/s allowance, or are open items.
+
+How stage 1 responds to a dispersed vehicle matters as much as the dispersions themselves, so each sample is flown
+under two policies that bracket reality:
+- **Re-optimised (optimistic):** the stage-1 pitch-over rate is re-optimised for each sample, as if guidance knew the
+  actual thrust and mass. 200 samples per day.
+  - The margin after TMI has a standard deviation of 77.5 m/s. Mean − 3σ is 248 m/s on 6 April and 214 m/s on
+    28 April.
+  - No sample falls below the 100 m/s allowance; the lowest are 260 and 227 m/s.
+- **Open loop (pessimistic):** stage 1 flies the nominal pre-planned pitch program whatever the actual vehicle does.
+  2,000 samples per day.
+  - 9 % of samples reach no orbit, and 17 % (6 April) to 20 % (28 April) fall below the allowance.
+  - The failures are all low stage-1 thrust. Below about −2 % thrust the vehicle loses too much velocity to gravity
+    for stage 2 to recover, and below −2.4 % no sample reaches orbit.
+
+The **3σ dispersion allowance** used in the margin tables is 3 × the re-optimised standard deviation: 232 m/s. With
+200 samples it is uncertain by about ±12 m/s. Every day of the period keeps a positive margin beyond the allowance plus
+3σ (+120 m/s on the worst day).
+
+![Margin after TMI across the dispersion Monte Carlo, 6 April](notebooks/figs/fig_report_dispersion_hist.png)
+
+**Figure: Dispersion Monte Carlo, 6 April.** Margin after TMI for the re-optimised (top) and open-loop (bottom) stage-1
+policies. Dashed lines: the 100 m/s allowance and the allowance plus 3σ (332 m/s). Open-loop samples that reach no orbit
+are counted in the title, not plotted.
+
+Which bracket applies depends on the Raptor 3 thrust dispersion and on whether stage-1 guidance adapts to the measured
+thrust. A closed-loop or thrust-adaptive stage-1 guidance would remove the open-loop cliff; this is an open item with
+propulsion and GNC.
 
 **Sensitivities.** The table gives one-at-a-time sensitivities, with the pitch-over re-optimised for each case. The
 root-sum-square of the adverse rows (258 m/s) is below the worst-day margin beyond the allowance (352 m/s). Stage-2 Isp
@@ -372,7 +407,7 @@ The margins above rest on the following assumptions. Each is listed with the siz
   3σ allowance (232 m/s) comes from 200 re-optimised Monte Carlo samples, so it is uncertain by about ±12 m/s.
 - **Stage-1 guidance policy.** The Monte Carlo brackets reality between two policies:
   - re-optimised: no failures;
-  - open loop: 9 % of samples reach no orbit, all at low stage-1 thrust.
+  - open loop: 9 % of samples reach no orbit, all below about −2 % stage-1 thrust.
   Which applies depends on the Raptor 3 thrust dispersion and on whether stage-1 guidance adapts to measured thrust.
   Both are open with propulsion and GNC.
 - **Engine performance.** Thrust and Isp come from the team sizing, not vendor data. Stage-2 Isp is the largest single
