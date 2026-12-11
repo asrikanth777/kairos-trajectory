@@ -51,7 +51,8 @@ modelled explicitly on the vehicle instead.
 The vehicle launches from Kennedy Space Center Launch Complex 48. LC-48 is a clean pad without a fixed tower, selected by
 ground operations. Its latitude is 28.60° N geodetic; the geocentric value, 28.437°, is used for orbit geometry. Launches
 go northeast and east over the Atlantic. The Eastern Range limits the launch azimuth to 37–114°, and the trajectory holds
-a 1.5° margin above the 37° limit.
+a 1.5° margin above the 37° limit. These limits come from a secondary source and still need confirming against the
+range documentation.
 
 Over the launch period the launch azimuth sweeps from 38.9° on 6 April, the most northerly, which sets the start of the
 period, to due east (90°) from 16 May. Every day therefore sits inside the range limits, with the 114° southern limit
@@ -163,7 +164,9 @@ Phase ends are found by bisection inside the integration step.
 - Constant Isp.
 - Ideal (optimised) guidance; the 100 m/s allowance covers unmodelled losses.
 - Instantaneous throttle response.
-- The pressurant-gas model uses no collapse factor (an ideal lower bound).
+- The pressurant-gas model uses no collapse factor (an ideal lower bound). The propulsion sheet's best-guess factors
+  (1.4 / 1.6) would cost 85 m/s (6 April: 484 → 400 m/s after TMI).
+- Masses are the team budget as booked, with no mass growth allowance.
 - No propellant residuals beyond the pressurant gas.
 
 ## Baseline Ascent Profile
@@ -403,33 +406,3 @@ point traces and the nominal and dispersed impact points (nominal impact about 1
 | 95 % tailwind + gust | 301 | T+50.5 s | 30.9 | −9.7 | 1.16 |
 | 99 % headwind + gust | 416 | | 43.3 | 9.6 | |
 | Structures provisional limit | 550 (440 with gust factor 1.25) | | | | |
-
-## Uncertainties and Open Items
-
-The margins above rest on the following assumptions. Each is listed with the size of its effect where we have one.
-- **Dispersion basis.** The bounding input ranges are treated as 3σ; this is an assumption, not a measured value. The
-  3σ allowance (232 m/s) comes from 200 re-optimised Monte Carlo samples, so it is uncertain by about ±12 m/s.
-- **Stage-1 guidance policy.** The Monte Carlo brackets reality between two policies:
-  - re-optimised: no failures;
-  - open loop: 9 % of samples reach no orbit, all below about −2 % stage-1 thrust.
-  Which applies depends on the Raptor 3 thrust dispersion and on whether stage-1 guidance adapts to measured thrust.
-  Both are open with propulsion and GNC.
-- **Engine performance.** Thrust and Isp come from the team sizing, not vendor data. Stage-2 Isp is the largest single
-  sensitivity (±2 % → ∓177 m/s).
-- **Masses.** No mass growth allowance is applied to the budget. ±10 % on stage-2 hardware mass moves the margin by
-  about ∓145 m/s.
-- **Propellant effects.** The pressurant-gas model assumes no gas collapse (collapse factor 1.0, an ideal lower
-  bound). The propulsion sheet's best-guess factors (1.4 / 1.6) would cost 85 m/s (6 April: 484 → 400 m/s after TMI).
-- **Aerodynamics.**
-  - C_D(Mach) is a generic table; ±20 % changes the margin by only ±8 m/s.
-  - The normal force (±30 %) matters more for control: the engine-out steering needs up to 5.1° of the 5.8° gimbal
-    limit, so a higher normal force would erode that 0.7° margin.
-- **Structural limits.** The 550 kPa·deg qα limit is a provisional, pre-FEA screening value from structures.
-- **Range.** The 37°–114° azimuth limits are from a secondary source. Launch on 1–5 April would need a range ruling on
-  the 37° limit.
-- **Model fidelity.**
-  - Three-degree-of-freedom planar point mass; no attitude dynamics.
-  - No winds in the baseline (winds appear only in the qα study).
-  - Constant Isp; ideal (optimised) guidance.
-  - No comparison with an external trajectory tool.
-  - The mandatory 100 m/s allowance is carried for these unmodelled effects.
