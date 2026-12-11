@@ -2,3 +2,21 @@ __pycache__/
 .ipynb_checkpoints/
 *.bsp
 .venv/
+
+# run logs, scratch and build output
+results/*.log
+results/*_smoke.csv
+texput.log
+build/
+
+# teammates' loose files at the repo root (copies we use live in data/inputs/)
+/20261204_144414_182832_configured/
+/CDR LV Sizing Final/
+/CDR LV Sizing Preliminary/
+/*.zip
+/*.xlsx
+/*.pptx
+/*.png
+/MaxQ_Alpha_Limit_Assumptions.md
+/structures_pics/
+docs/*.pptx
