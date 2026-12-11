@@ -88,7 +88,7 @@ def main():
     FIG.mkdir(parents=True, exist_ok=True)
     for f in figs:
         shutil.copy2(ROOT / f, FIG / Path(f).name)
-    body = subprocess.run(["pandoc", "-f", "markdown", "-t", "latex", "--columns=72"], input=preprocess(md),
+    body = subprocess.run(["pandoc", "-f", "markdown-auto_identifiers", "-t", "latex", "--columns=72"], input=preprocess(md),
                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
     for k, v in UNICODE.items():
         body = body.replace(k, v)
