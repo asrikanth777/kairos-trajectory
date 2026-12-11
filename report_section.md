@@ -53,6 +53,10 @@ ground operations. Its latitude is 28.60° N geodetic; the geocentric value, 28.
 go northeast and east over the Atlantic. The Eastern Range limits the launch azimuth to 37–114°, and the trajectory holds
 a 1.5° margin above the 37° limit.
 
+Over the launch period the launch azimuth sweeps from 38.9° on 6 April, the most northerly, which sets the start of the
+period, to due east (90°) from 16 May. Every day therefore sits inside the range limits, with the 114° southern limit
+never approached. The worst-margin day, 26 April, flies at 42°.
+
 ![Launch azimuth from KSC LC-48 over the 2033 launch period](notebooks/figs/fig_report_azimuth_map.png)
 
 **Figure: Launch azimuth from KSC LC-48.** The shaded sector is the range of azimuths flown over the period (39°–90°), inside the Eastern Range limits (37°–114°, dashed). The three lines are the launch azimuth on the baseline day (6 April, 39°), the worst-margin day (26 April, 42°) and the last day of the window (23 May, 90°).
