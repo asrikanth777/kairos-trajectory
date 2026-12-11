@@ -28,13 +28,14 @@ propellant reserve is carried; pressurant gas and chilldown are modelled on the 
 | Departure energy (LV-004, TRAJ-T0-003) | C3 8–11 km²/s² evaluated | Period C3 8.43–10.83; sized to 11 | Analysis (DE440s Lambert, finite TMI) |
 | Payload (LV-001) | 4,312.65 kg (two spacecraft) to TMI | Delivered on every period day | Analysis |
 | Launch period (LV-005, LV-009) | One opportunity per day | 2033-04-06 to 05-23, 48 days, 138–181 min windows | Analysis |
-| Performance margin (LV-006, TRAJ-PERF-001) | ≥ 0 after TMI and ≥ 100 m/s allowance in every case | +452 to +591 m/s after TMI | Analysis |
+| Performance margin (LV-006, TRAJ-PERF-001, -005) | > 0 after TMI, after the 100 m/s allowance and after the 3σ dispersion (232 m/s), every day | +452 / +352 / +120 m/s on the worst day | Analysis |
 | Max dynamic pressure (LV-021, TRAJ-ASC-005) | Stage-1 throttle holds 35 kPa | 35.0 kPa (no wind); 41.9 kPa in 95 % headwind | Analysis |
 | Max qα (TRAJ-ASC-006) | 550 kPa·deg provisional (structures) | 347 kPa·deg, 95 % KSC wind + gust | Analysis |
 | Axial acceleration (LV-022, ICD A3) | ≤ 6.0 g | S1 5.52 g at MECO; S2 held at 6.00 g by throttle | Analysis |
 | Launch azimuth (LV-007, TRAJ-ASC-001) | Eastern Range 37–114°, 1.5° hold | Flight azimuth 38.9–90° | Analysis |
-| Stage-1 engine-out (TRAJ-PERF-004) | TMI with 100 m/s margin after one engine fails | Analysed by propulsion; trajectory supplies the steering limits and states | Analysis (propulsion) |
-| Stage-1 disposal (LV-024, TRAJ-DSP-001) | Impact in ocean | Analysed by range; trajectory supplies MECO states, IIP and impact points | Analysis (range) |
+| TMI accuracy (TRAJ-TMI-003) | C3 ±0.07 km²/s², asymptote ±0.11° (3σ) | Met for the 1 m/s (1σ) planning injection error | Analysis |
+| Stage-1 engine-out (TRAJ-PERF-004) | Failure at or after T+33.7 s: TMI with ≥ 100 m/s margin, steering within qα ≤ 300 kPa·deg and α ≤ 20° | Analysed by propulsion; trajectory supplies the steering limits and states | Analysis (propulsion) |
+| Stage-1 disposal (LV-024, TRAJ-DSP-001) | Ocean impact, dispersed footprint ≥ 36 km from land | Analysed by range; trajectory supplies MECO states, IIP and impact points | Analysis (range) |
 
 ## Launch Site, Azimuth, and Launch Window
 
