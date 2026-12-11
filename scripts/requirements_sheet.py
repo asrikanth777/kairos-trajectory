@@ -95,6 +95,7 @@ def gather():
              loss_model=bud["gravity"] + bud["drag"] + bud["steering"] + bud["yaw"], fb=bud["loss_fb"])
     v["tmi_11"], v["tmi_843"] = tmi_dv(B["r_t"], 11.0, mis.earth.mu), tmi_dv(B["r_t"], mis.c3_km2s2, mis.earth.mu)
     v["th2_0"], v["th2_1"] = np.degrees(B["hist"][0, 6]), np.degrees(B["hist"][-1, 6])
+    v.update(tmi_accuracy(F, sigma_ms=1.0))
 
     d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv")
     p = d[d.in_period]
@@ -170,6 +171,29 @@ def gather():
     v["qa_trim_nom"] = float(re.search(r"nominal \(3 engines\) : allowable q·α (\d+)", txt).group(1))
     v["qa_trim_eo"] = float(re.search(r"one engine out\s*: allowable q·α (\d+)", txt).group(1))
     return v
+
+
+def tmi_accuracy(F, sigma_ms):
+    """3-sigma C3 [km²/s²] and outgoing-asymptote direction [deg] errors for an injection velocity error of sigma_ms
+    (1 sigma per axis: radial, along-track, cross-track) at the TECO state, two-body hyperbola, RSS of the axes."""
+    y, mu = F["y_end"], F["mis"].earth.mu
+    r, v0 = np.array([y[0], 0.0, 0.0]), np.array([y[2], y[3], 0.0])
+
+    def asym(v):
+        h = np.cross(r, v)
+        e = np.cross(v, h) / mu - r / np.linalg.norm(r)
+        P = e / np.linalg.norm(e)
+        nu = np.arccos(-1 / np.linalg.norm(e))
+        S = np.cos(nu) * P + np.sin(nu) * np.cross(h / np.linalg.norm(h), P)
+        return S, (v @ v - 2 * mu / np.linalg.norm(r)) / 1e6
+    S0, c0 = asym(v0)
+    dc, da = [], []
+    for k in range(3):
+        S, c = asym(v0 + sigma_ms * np.eye(3)[k])
+        dc.append(c - c0)
+        da.append(np.degrees(np.arccos(np.clip(S @ S0, -1, 1))))
+    return dict(tmi_sig=sigma_ms, tmi_c3_3s=3 * float(np.hypot.reduce(dc)), tmi_dir_3s=3 * float(np.hypot.reduce(da)),
+                tmi_c3_along=dc[1], tmi_dir_along=da[1])
 
 
 def sweep_text(sw):
@@ -336,6 +360,23 @@ def edits(v):
             f"included in the margin.")
     R["TRAJ-TMI-002"] = f"Burn values on the {BASIS}."
 
+    E["TRAJ-TMI-003"] = dict(
+        req=f"TMI shall achieve the target C3 within ±{np.ceil(v['tmi_c3_3s'] * 100) / 100:.2f} km²/s² and the target "
+            f"asymptote direction within ±{np.ceil(v['tmi_dir_3s'] * 100) / 100:.2f}° (3σ).",
+        ver=f"Injection velocity error {v['tmi_sig']:.0f} m/s (1σ per axis) mapped through the TECO state "
+            f"(flight.baseline, {BASIS}; two-body hyperbola): 3σ C3 ±{v['tmi_c3_3s']:.3f} km²/s², asymptote direction "
+            f"±{v['tmi_dir_3s']:.3f}°; along-track dominates ({v['tmi_c3_along']:.4f} km²/s² and "
+            f"{v['tmi_dir_along']:.3f}° per m/s).",
+        notes=f"σ = {v['tmi_sig']:.0f} m/s is the TMI planning value (Adi 2026-12-02), the same value the "
+              f"planetary-protection bias uses (TRAJ-DSP-003).")
+    R["TRAJ-TMI-003"] = "[TBD] closed from the 1 m/s planning injection error (Adi 2026-12-02) on the 12-10 TECO state."
+
+    E["GNC-007"] = dict(
+        req="The navigation system shall estimate vehicle position, velocity and attitude to the accuracy required by "
+            "TRAJ-TMI-003.",
+        notes="Was Traj-GNC-001. Values follow from TRAJ-TMI-003.")
+    R["GNC-007"] = "Reference to the removed GNC-004 dropped."
+
     E["TRAJ-PERF-001"] = dict(
         req=f"The launch vehicle shall demonstrate positive performance margin after TMI, after the {A} m/s "
             f"unmodelled-loss allowance, and after the 3σ performance dispersion, using trajectory-simulated gravity, "
@@ -433,6 +474,12 @@ def disposal_rows(v):
             f"by the flux estimator ≤ {sci(w50.p_flux_50k, 2)} per day (B_max 50,000 km, worst {w50.date}); per-day 95 % "
             f"bounds {sci(Ld.p_flux_50k_up95.min(), 2)}–{sci(Ld.p_flux_50k_up95.max(), 2)}.")
     E["TRAJ-DSP-003"] = dict(
+        req=f"The launch vehicle shall target TMI to an aim point biased away from Mars such that the upper stage's "
+            f"first-encounter impact probability, with no stage manoeuvre credited, is at most 5×10⁻⁵ for an injection "
+            f"error of 1 m/s (1σ per axis, TRAJ-TMI-003).",
+        notes=f"Interface with the customer: they must accept the bias-removal TCM ({a.dv_bias_ms.max():.1f} m/s max; "
+              f"MSL precedent ≈ 40,000 km). At 3 m/s the cost roughly doubles (8.9–11 m/s at the 1×10⁻⁴ passive "
+              f"target, results/AE443_PP_bias.csv).",
         ver=f"Bias solved per day (results/AE443_PP_allocation.csv): {a.bias_km.min():,.0f}–{a.bias_km.max():,.0f} km "
             f"in the B-plane; spacecraft removal {a.dv_bias_ms.min():.1f}–{a.dv_bias_ms.max():.1f} m/s. n-body check: "
             f"{sci(wf.first_P_nbody, 2)} on {wf.date} (the narrow axis is wider in n-body than in the linear design).")
@@ -500,6 +547,13 @@ def new_rows(v):
     ]
 
 
+REMOVE = {
+    "GNC-004": "Removed (Adi 2026-12-11): no insertion-accuracy value from our analysis (ideal guidance, no navigation "
+               "or cutoff error model).",
+    "GNC-013": "Removed (Adi 2026-12-11): loop rate needs bending-mode frequencies, not available.",
+    "TRAJ-DSP-005": "Removed (Adi 2026-12-11): CCAM / blowdown Δv needs propulsion RCS data, not available.",
+}
+
 DECISIONS = [
     ("TRAJ-PERF-004", "Time set to the worst-day boundary (T+33.7 s, 26 April, q·α ≤ 300)."),
     ("TRAJ-PERF-002", "Allocation set to the 12-10 losses + allowance (was 1,658 m/s from the PDR sizing)."),
@@ -509,8 +563,9 @@ DECISIONS = [
     ("TRAJ-ASC-006", "550 kPa·deg is provisional (structures, pre-FEA)."),
     ("TRAJ-ASC-002", "6.0 g cap equals the App. A3 limit: zero transient margin (LV-021 open)."),
     ("TRAJ-DSP-002", "Planetary-protection budget split (5 / 2 / 3 × 10⁻⁵) is a trajectory proposal, not agreed."),
-    ("Still [TBD]", "No value from our analysis: TRAJ-TMI-003 (TMI accuracy), GNC-004 (insertion accuracy), GNC-013 "
-                    "(loop rate), TRAJ-DSP-005 (CCAM Δv)."),
+    ("TRAJ-TMI-003", "Closed from the 1 m/s planning injection error; customer acceptance of the accuracy still to "
+                     "confirm."),
+    ("Removed", "GNC-004, GNC-013 and TRAJ-DSP-005 (no value available); see the Changes rows."),
 ]
 
 
@@ -556,6 +611,10 @@ def main():
             cell.value = new
             cell.fill = FILL
             log.append((rid, ws[f"{COL[key]}2"].value, old, new, R[rid]))
+    for rid in sorted(REMOVE, key=lambda k: -rows[k]):
+        r = rows[rid]
+        log.append((rid, "(row removed)", ws[f"C{r}"].value, None, REMOVE[rid]))
+        ws.delete_rows(r)
     for dv in ws.data_validations.dataValidation:
         col = str(dv.sqref).split(":")[0][0]
         dv.sqref = type(dv.sqref)(f"{col}3:{col}{ws.max_row}")
