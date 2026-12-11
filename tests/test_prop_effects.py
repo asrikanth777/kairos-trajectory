@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from kairos import flight, prop_effects as pe
-from kairos.vehicle import baseline_vehicle
+from kairos.vehicle import bare_vehicle, baseline_vehicle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,7 +44,9 @@ def test_reproduces_the_sheet_on_its_own_loads(wb):
         else:
             ref = fl["C17"].value + fl["D17"].value, fl["C18"].value + fl["D18"].value
         assert (gox, gch4) == pytest.approx(ref, rel=1e-9)
-    assert pe.chilldown_kg() == pytest.approx(wb["Coast_Restart"]["B31"].value, rel=1e-12)
+    sheet_chill = pe.HandCalc(chill_lox_kg=None, chill_ch4_kg=None)        # baseline uses 5 + 5 kg since 2026-12-10
+    assert pe.chilldown_kg(sheet_chill) == pytest.approx(wb["Coast_Restart"]["B31"].value, rel=1e-12)
+    assert pe.chilldown_kg() == 10.0
     assert pe.coast_boiloff_kg(vented=True) == pytest.approx(wb["Boiloff"]["D52"].value + wb["Boiloff"]["E52"].value,
                                                              rel=1e-12)
     assert pe.coast_boiloff_kg() == 0.0
@@ -60,7 +62,8 @@ def test_stage_split_closes(load_mr):
 
 
 def test_booking_keeps_glow_and_defaults_change_nothing():
-    v = baseline_vehicle()
+    v = bare_vehicle()
+    assert baseline_vehicle() == pe.apply(v)          # the baseline is the bare vehicle with the effects booked
     assert v.s2_coast_dump_kg == 0.0
     w = pe.apply(v)
     e = pe.effects(v)
@@ -72,8 +75,9 @@ def test_booking_keeps_glow_and_defaults_change_nothing():
 
 
 def test_nominal_margin_with_effects():
-    """Apr 6 (Mission() defaults): booking the effects costs ≈ 181 m/s after TMI with collapse factors 1.0 (team 2026-12-10; 266 with the sheet's 1.4 / 1.6) (results/AE443_PropEffects.csv)."""
-    F0 = flight.baseline()
-    F1 = flight.baseline(pe.apply(baseline_vehicle()))
-    assert F1["mrg"] - F0["mrg"] == pytest.approx(-181.2, abs=1.0)
-    assert F1["mrg"] - F1["mrg_res"] == pytest.approx(250.0)
+    """Apr 6 (Mission() defaults, 12-10 basis with the 35 kPa throttle): booking the effects (collapse factors 1.0,
+    chilldown 5 + 5 kg) costs 178.1 m/s after TMI (181.2 on the 12-04 basis with the sheet's 26.5 kg chilldown)."""
+    F0 = flight.baseline(bare_vehicle())
+    F1 = flight.baseline()
+    assert F1["mrg"] - F0["mrg"] == pytest.approx(-178.1, abs=1.0)
+    assert F1["mrg"] == pytest.approx(F1["mrg_res"])        # reserve 0 since 2026-12-10

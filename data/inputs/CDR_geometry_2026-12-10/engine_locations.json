@@ -1,0 +1,54 @@
+{
+  "coordinate_system": {
+    "view": "bottom view, matching the engine layout plots",
+    "origin": "stage centerline",
+    "length_unit": "m",
+    "angle_unit": "deg",
+    "angle_convention": "counterclockwise from +X, in [0, 360)",
+    "center_engine_angle": "0 degrees by convention at radius 0"
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "engine_count": 3,
+      "status": "available",
+      "engines": [
+        {
+          "engine": 1,
+          "x_m": 7.14083174360233e-17,
+          "y_m": 1.1661863238566508,
+          "radius_m": 1.1661863238566508,
+          "angle_deg": 90.0
+        },
+        {
+          "engine": 2,
+          "x_m": -1.0099469820058464,
+          "y_m": -0.583093161928325,
+          "radius_m": 1.1661863238566508,
+          "angle_deg": 209.99999999999997
+        },
+        {
+          "engine": 3,
+          "x_m": 1.0099469820058458,
+          "y_m": -0.5830931619283259,
+          "radius_m": 1.1661863238566508,
+          "angle_deg": 329.99999999999994
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "engine_count": 1,
+      "status": "available",
+      "engines": [
+        {
+          "engine": 1,
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "radius_m": 0.0,
+          "angle_deg": 0.0
+        }
+      ]
+    }
+  ]
+}

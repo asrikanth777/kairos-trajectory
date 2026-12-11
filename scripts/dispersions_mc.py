@@ -91,11 +91,14 @@ def main(argv):
     ap.add_argument("--modes", default="fixed3,fixed2,reopt3", help="subset of fixed3,fixed2,reopt3,reopt2")
     ap.add_argument("--turn", default="pitchover", choices=["pitchover", "kick"])
     ap.add_argument("--out-tag", default="", help="suffix on the output names (smoke tests)")
+    ap.add_argument("--cases", default="Apr 6,Apr 28", help="subset of 'Apr 6,Apr 28,C3 11' (C3 11 dropped from "
+                    "reporting 2026-12-10: launch-period days only)")
     a = ap.parse_args(argv)
     OUT_S, OUT_SUM = (p.with_name(p.stem + a.out_tag + p.suffix) for p in outputs(a.turn))
     daily = pd.read_csv(ROOT / "results" / "AE443_LaunchPeriod_daily.csv").set_index("date")
     geo = {"Apr 6": ("2033-04-06", None), "Apr 28": ("2033-04-28", None), "C3 11": ("2033-04-06", 11.0)}
     cases = {}
+    geo = {k: v for k, v in geo.items() if k in a.cases.split(",")}
     for case, (date, c3) in geo.items():
         inc = float(daily.loc[date, "inc_deg"])
         c3 = float(daily.loc[date, "C3_km2s2"]) if c3 is None else c3

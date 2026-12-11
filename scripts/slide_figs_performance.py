@@ -15,7 +15,9 @@ OUT = ROOT / "results" / "figs" / "slides"
 sys.path.insert(0, str(ROOT / "src"))
 
 FIGSIZE_IN = (12, 6.3)
-RESERVE_MS, ALLOWANCE_MS = 250.0, 100.0
+from kairos.mission import Mission as _M
+RESERVE_MS, ALLOWANCE_MS = 0.0, _M().loss_allow_ms        # reserve removed 2026-12-10
+SIGMA3_MS = _M().disp_3sigma_ms                           # 3 x SD of the dispersion MC (232 m/s, 2026-12-10)
 REQ_EO_S = 25.0
 REQ_STEP_S = 5.0
 
@@ -73,7 +75,7 @@ def fig_ascent():
 def fig_waterfall():
     from kairos import flight, losses
     b = losses.budget(flight.baseline())
-    # Start from the rocket-equation Δv (Charlie's sizing). ∫T/m in the planar sim (dv_ideal_integrated) already excludes
+    # Start from the rocket-equation Δv (team mass budget 12-10). ∫T/m in the planar sim (dv_ideal_integrated) already excludes
     # the out-of-plane thrust component, so starting there and subtracting the yaw penalty would count it twice.
     ideal, v_ins, v_rot = b["dv_vehicle"], b["v_ins"], b["v_rot"]
     grav, drag, steer, yaw = b["gravity"], b["drag"], b["steering"], b["yaw"]
@@ -81,7 +83,7 @@ def fig_waterfall():
     kg_left, left, kg_res = b["left_kg"], b["left_ms"], b["reserve_kg"]
     beyond_res, final = b["beyond_res"], b["beyond_allow"]
     # (label, value, colour); labels carry the detail so the bars stay readable
-    steps = [("Vehicle Δv\n(Charlie's sizing)", ideal, INK),
+    steps = [("Vehicle Δv\n(team mass budget)", ideal, INK),
              (f"Orbital speed\n{v_ins:,.0f} − {v_rot:.0f} Earth rotation", -(v_ins - v_rot), BLUE),
              ("Gravity loss", -grav, GREY),
              ("Steering loss\n(inertial frame)", -steer, GREY),
@@ -109,12 +111,13 @@ def fig_waterfall():
     a1.set_xlim(0, ideal * 1.14); a1.grid(axis="y", visible=False)
     a1.set_xlabel("Δv [m/s]")
     lp = pd.read_csv(ROOT / "results" / "AE443_LaunchPeriod_daily.csv")
-    worst = lp.loc[lp["in_period"], "margin_beyond_reserve_allowance_ms"].min()
-    a1.set_title(f"Apr 6 baseline: {final:.0f} m/s beyond reserve + allowance · worst day {worst:.0f}")
+    final = final - SIGMA3_MS                          # beyond allowance + 3 sigma
+    worst = lp.loc[lp["in_period"], "margin_beyond_reserve_allowance_ms"].min() - SIGMA3_MS
+    a1.set_title(f"Apr 6 baseline: {final:.0f} m/s beyond allowance + 3σ · worst day {worst:.0f}")
 
     zoom = [(f"Left after TMI\n{kg_left:,.0f} kg", left, 0, GREEN),
-            (f"Reserve\n≈{kg_res:,.0f} kg · dispersions", -RESERVE_MS, left, ORANGE),
-            ("Allowance\nunmodelled losses", -ALLOWANCE_MS, left - RESERVE_MS, ORANGE),
+            ("Allowance\nunmodelled losses", -ALLOWANCE_MS, left, ORANGE),
+            (f"Dispersions (3σ)\nMonte Carlo", -SIGMA3_MS, left - ALLOWANCE_MS, ORANGE),
             ("Margin\ntrue spare", final, 0, GREEN)]
     for i, (lab, v, x0, col) in enumerate(zoom):
         a2.barh(i, v, left=x0, color=col)

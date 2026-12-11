@@ -1,6 +1,6 @@
 """Stage-1 max-q throttle (Mission.q_limit_Pa, kairos.stage1.throttle_q; added 2026-12-10).
 
-Off by default (the baseline and golden tests are unchanged). With a limit: q never exceeds it (beyond the RK4 step
+On by default since 2026-12-10 (35 kPa); legacy_mission() turns it off for the regression tests. With a limit: q never exceeds it (beyond the RK4 step
 error), the throttle stays within [throttle_min, 1], and stage 1 still burns exactly its propellant (burnout on mass,
 later than the full-thrust event time).
 """
@@ -17,13 +17,13 @@ RATE = 1.0391     # baseline pitch-over rate [deg/s] (CLAUDE.md); any rate in th
 @pytest.fixture(scope="module")
 def flights():
     veh = baseline_vehicle()
-    H0 = stage1.fly(veh, Mission(), RATE)
+    H0 = stage1.fly(veh, Mission(q_limit_Pa=None), RATE)
     H = stage1.fly(veh, Mission(q_limit_Pa=35e3), RATE)
     return veh, H0, H
 
 
-def test_default_is_off():
-    assert Mission().q_limit_Pa is None
+def test_default_is_on():
+    assert Mission().q_limit_Pa == 35e3          # baseline since 2026-12-10 (was None)
 
 
 def test_unthrottled_exceeds_limit(flights):

@@ -1,14 +1,15 @@
 """Vehicle geometry: stack stations, tank shapes, mass properties (CG) of the flown vehicle.
 
-Source: the team CDR sizing run 2026-12-09 16:48 ("CDR LV Sizing Preliminary", copied read-only to
-data/inputs/CDR_geometry_2026-12-09/; tests/test_geometry.py re-reads the files). Adi 2026-12-09: the trajectory model
-and the mass budget stay ours; geometry and tank details come from this run. Lengths [m], masses [kg], volumes [m^3].
+Source: the team CDR sizing run 2026-12-10 16:35 ("CDR LV Sizing Final", copied read-only to
+data/inputs/CDR_geometry_2026-12-10/; tests/test_geometry.py re-reads the files; replaces the 2026-12-09 preliminary run,
+which differed only in the tank barrels). Adi 2026-12-09/10: the trajectory model and the mass budget stay ours;
+geometry and tank details come from this run. Lengths [m], masses [kg], volumes [m^3].
 
 Stack (y measured up from the vehicle base, x aft from the nose tip, x = STACK_M - y):
-  stage 1: engine section 3.1 | tank stack 28.571 | forward skirt 2.0       (body 33.671)
+  stage 1: engine section 3.1 | tank stack 27.063 | forward skirt 2.0       (body 32.163)
   interstage 1.0
-  stage 2: engine section 4.5 | tank stack  9.928 | forward skirt 2.0       (body 16.428)
-  fairing 13.1 (cylinder 8.515 + cone nose 4.585)                            total 64.198
+  stage 2: engine section 4.5 | tank stack  9.804 | forward skirt 2.0       (body 16.304)
+  fairing 13.1 (cylinder 8.515 + cone nose 4.585)                            total 62.566
 Tanks (both stages): 4.5 m diameter, 2:1 ellipsoidal domes (depth 1.125), common bulkhead bulging aft into the fuel
 tank, LOX forward, fuel aft. Fuel tank volume = barrel (aft dome in, bulkhead dome out); LOX tank = bulkhead dome +
 barrel + forward dome. Liquid settles aft: heights are from the lowest point of each tank (the CDR fluid-column
@@ -35,8 +36,8 @@ FWD_SKIRT_M = (2.0, 2.0)
 INTERSTAGE_M = 1.0
 FAIRING_LEN_M = 13.1
 NOSE_LEN_M = 4.585                        # stability_results nose_length_m (0.35 x fairing length)
-BARREL_M = {"S1_CH4": 11.428898868587858, "S1_LOX": 14.891666672931747,   # tank_selected.json fuel_/oxidizer_
-            "S2_CH4": 4.181340273069227, "S2_LOX": 3.4961601503285484}    # barrel_length (re-read by the test)
+BARREL_M = {"S1_CH4": 10.80948087382894, "S1_LOX": 14.003278962265222,    # tank_selected.json fuel_/oxidizer_
+            "S2_CH4": 4.12439967514442, "S2_LOX": 3.429290542413076}      # barrel_length (re-read by the test)
 RING_R_M = 1.1661863238566508             # engine_locations.json, stage-1 engines 1-3
 X_CP_NOSE_M = 3.0566666666666666          # stability_results cp_x_from_nose_m (cone, 2/3 nose length)
 PAYLOAD_FAIRING_FRAC = 0.45               # effective_config mass_properties.payload_fairing_cg_fraction
@@ -51,7 +52,7 @@ S1_BODY_M = ENGINE_SECTION_M[0] + tank_stack_m("S1") + FWD_SKIRT_M[0]
 S2_BASE_Y_M = S1_BODY_M + INTERSTAGE_M
 S2_BODY_M = ENGINE_SECTION_M[1] + tank_stack_m("S2") + FWD_SKIRT_M[1]
 FAIRING_BASE_Y_M = S2_BASE_Y_M + S2_BODY_M
-STACK_M = FAIRING_BASE_Y_M + FAIRING_LEN_M                 # 64.198
+STACK_M = FAIRING_BASE_Y_M + FAIRING_LEN_M                 # 62.566
 STAGE_BASE_Y_M = {"S1": 0.0, "S2": S2_BASE_Y_M}
 X_BODY_M = 0.5 * (NOSE_LEN_M + STACK_M)                    # planform centroid of the cylinder (body crossflow)
 UPPER_STACK_LEN_M = S2_BODY_M + FAIRING_LEN_M - NOSE_LEN_M  # stage 2 + payload envelope (fairing cylinder) [m]

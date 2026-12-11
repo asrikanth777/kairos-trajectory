@@ -4,9 +4,10 @@ import pandas as pd
 
 PROGRAMS = ("knots", "lintan", "rate")
 T_FAILS = [10.0, 20.0, 40.0, 60.0, 90.0, 120.0]
-QA_SET, AM_SET = ("200", "400", "none"), (10.0, 20.0, 30.0)
-HEADLINE, LOW, HIGH = ("200", 20.0), ("200", 10.0), ("none", 30.0)
-QA_RANK = {"200": 0, "400": 1, "none": 2}
+QA_SET, AM_SET = ("200", "300", "400", "none"), (10.0, 20.0, 30.0)
+HEADLINE, LOW, HIGH = ("300", 20.0), ("200", 10.0), ("none", 30.0)   # headline q·α 200 -> 300 on 2026-12-10 (Adi):
+# inside structures' provisional 550 (440 with their gust factor) and the 5.8 deg gimbal limit (q·α 400 needed 6.0-6.3 deg)
+QA_RANK = {"200": 0, "300": 1, "400": 2, "none": 3}
 KEY = ["case", "t_fail", "kind", "qa", "am"]
 
 

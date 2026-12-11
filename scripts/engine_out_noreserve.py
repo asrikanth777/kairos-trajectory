@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from kairos import engine_out as eo, engine_out_steer as es, engine_out_tables as eot, prop_effects as pe  # noqa: E402
 from kairos.mission import Mission                       # noqa: E402
 from kairos.tmi import fb_loss                           # noqa: E402
-from kairos.vehicle import baseline_vehicle              # noqa: E402
+from kairos.vehicle import baseline_vehicle, bare_vehicle   # noqa: E402
 
 RES = ROOT / "results"
 FIGS = ROOT / "notebooks" / "figs"
@@ -55,12 +55,12 @@ _VEH = None
 
 
 def eff_vehicle():
-    return pe.apply(baseline_vehicle())
+    return baseline_vehicle()                      # effects booked in it since 2026-12-10
 
 
 def init(flag):
     global _VEH
-    _VEH = eff_vehicle() if flag else baseline_vehicle()
+    _VEH = eff_vehicle() if flag else bare_vehicle()
 
 
 def _margin(R, kick, c3, mis, chill):

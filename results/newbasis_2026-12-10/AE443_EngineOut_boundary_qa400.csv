@@ -1,0 +1,7 @@
+day,worst_nominal_day,inc_deg,c3,criterion,setting,nominal_margin_after_TMI_ms,latest_fatal_estimate_s,bracket_lo_s,bracket_hi_s,margins_after_TMI,note
+2033-04-26,True,51.81,9.679,beyond allowance (governing),"qa<=400, a<=20",451.59093071864265,33.507413021968596,32.5,35.0,T+30:+77.2 T+32.5:+94.0 T+35:+108.9,
+2033-04-26,True,51.81,9.679,after TMI (reference),"qa<=400, a<=20",451.59093071864265,,0.0,30.0,T+30:+77.2 T+32.5:+94.0 T+35:+108.9,survives at every simulated time; before T+30 s not simulated
+2033-04-06,False,54.6,8.43,beyond allowance (governing),"qa<=400, a<=20",485.0105308190551,28.828255858875423,25.0,30.0,T+25:+69.6 T+30:+109.3 T+32.5:+126.2 T+35:+141.1,
+2033-04-06,False,54.6,8.43,after TMI (reference),"qa<=400, a<=20",485.0105308190551,,0.0,25.0,T+25:+69.6 T+30:+109.3 T+32.5:+126.2 T+35:+141.1,survives at every simulated time; before T+25 s not simulated
+2033-05-23,False,28.44,10.825,beyond allowance (governing),"qa<=400, a<=20",547.864541408047,20.50868659348362,20.0,25.0,T+20:+95.2 T+25:+142.8 T+30:+182.1 T+32.5:+198.8 T+35:+213.5,
+2033-05-23,False,28.44,10.825,after TMI (reference),"qa<=400, a<=20",547.864541408047,,0.0,20.0,T+20:+95.2 T+25:+142.8 T+30:+182.1 T+32.5:+198.8 T+35:+213.5,survives at every simulated time; before T+20 s not simulated

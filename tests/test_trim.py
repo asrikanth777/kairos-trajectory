@@ -19,17 +19,17 @@ def test_cg_from_geometry_curve():
 
 
 def test_geometry_constants():
-    assert trim.STACK_M == pytest.approx(64.198, abs=1e-3)
-    assert trim.X_PIVOT_M == pytest.approx(64.198 - 3.1, abs=1e-3)
+    assert trim.STACK_M == pytest.approx(62.566, abs=1e-3)       # CDR final run 2026-12-10 (64.198 on the 12-09 run)
+    assert trim.X_PIVOT_M == pytest.approx(62.566 - 3.1, abs=1e-3)
     assert trim.RING_R_M == pytest.approx(1.1662, abs=1e-4)
-    assert trim.X_BODY_M == pytest.approx(34.39, abs=0.01)
+    assert trim.X_BODY_M == pytest.approx(33.58, abs=0.01)
 
 
 def test_engine_out_offset_only():
-    """No aero: sin(delta) = (r/2) / (x_pivot - x_cg). At ignition r/2 = 0.583 m over 22.91 m -> 1.46 deg."""
+    """No aero: sin(delta) = (r/2) / (x_pivot - x_cg). At ignition r/2 = 0.583 m over 21.97 m -> 1.52 deg."""
     d = trim.gimbal_required_deg(T2, 0.0, 0.0, trim.X_CG_IGN_M, S, offset_m=trim.RING_R_M / 2)
     assert d == pytest.approx(np.degrees(np.arcsin(trim.RING_R_M / 2 / (trim.X_PIVOT_M - trim.X_CG_IGN_M))), abs=1e-9)
-    assert d == pytest.approx(1.46, abs=0.01)
+    assert d == pytest.approx(1.52, abs=0.01)
     assert trim.gimbal_required_deg(T2, 0.0, 0.0, 30.0, S) == 0.0
 
 

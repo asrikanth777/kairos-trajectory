@@ -3,6 +3,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+# The stored engine-out artifacts (results/AE443_EngineOut*) predate the 2026-12-10 headline change (q·α 200 -> 400).
+OLD_HEADLINE = ("200", 20.0)
 import pytest
 
 from kairos import engine_out_steer as es
@@ -66,11 +69,11 @@ def test_inclination_interpolation_predicts_apr28():
     old = pd.read_csv(ROOT / "results" / "AE443_EngineOut_sweep.csv")
     nominal = old[old.policy == "nominal"].set_index("case").margin_after_TMI_ms.to_dict()
     _, _, RAW = eot.load_runs(SWEEP, REFINED)
-    L = eot.engine_out_loss(RAW, nominal, cases=["Apr 6", "Apr 28"])
+    L = eot.engine_out_loss(RAW, nominal, setting=OLD_HEADLINE, cases=["Apr 6", "Apr 28"])
     G = eot.load_gapruns(GAP)
     Z = G[(G.t_detect == 0) & (G.alpha_rate == 0)]
     nom16 = float(Z[Z.job == "nominal"].margin.iloc[0])
-    L16 = [nom16 - eot.best(Z, "May 16", tf, *eot.HEADLINE).margin for tf in eot.T_FAILS]
+    L16 = [nom16 - eot.best(Z, "May 16", tf, *OLD_HEADLINE).margin for tf in eot.T_FAILS]
     inc = {d: float(Z[Z.case == d].inc_deg.iloc[0]) for d in ("Apr 6", "May 16")}
     daily = pd.read_csv(ROOT / "results" / "AE443_LaunchPeriod_daily.csv").set_index("date")
     pred = eot.loss_by_inclination([daily.loc["2033-04-28", "inc_deg"]], inc["Apr 6"], L.loc["Apr 6"], inc["May 16"], L16)
@@ -116,7 +119,7 @@ def test_survivability_csv_reproduced():
                 for r in old[(old.case == c) & (old.policy == "kick held")].set_index("t_fail_s").loc[eot.T_FAILS].itertuples()]
             for c in cases}
     series = {p: (eot.set_lab(s), {c: [eot.best(RAW, c, tf, *s).margin for tf in eot.T_FAILS] for c in cases})
-              for p, s in (("steered headline", eot.HEADLINE), ("steered tightest", eot.LOW), ("steered loosest", eot.HIGH))}
+              for p, s in (("steered headline", OLD_HEADLINE), ("steered tightest", eot.LOW), ("steered loosest", eot.HIGH))}
     series["kick held (AE443_EngineOut)"] = ("gravity turn, nominal kick", held)
     crit = dict(zip(dict.fromkeys(surv.criterion), dict.fromkeys(surv.threshold_ms)))
     new = eot.survivability(series, {c: nominal[c] for c in cases}, crit, t_bo).round(4)

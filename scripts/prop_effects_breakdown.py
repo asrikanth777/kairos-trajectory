@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from kairos import flight, prop_effects as pe            # noqa: E402
 from kairos.mission import Mission                       # noqa: E402
-from kairos.vehicle import baseline_vehicle              # noqa: E402
+from kairos.vehicle import bare_vehicle as baseline_vehicle   # noqa: E402  (effects booked here, not in it)
 from engine_out_workbook import f_bold, f_data, f_form, f_norm, f_note, header, put, title, wrap  # noqa: E402
 
 OUT = ROOT / "results" / "AE443_PropEffects_breakdown.xlsx"

@@ -9,7 +9,7 @@ of three engines on a ring of radius r out (the two survivors' centroid sits r c
 Normal-force model as kairos.engine_out_steer.cn_estimate: C_N = 2 alpha (nose, at the cone CP) + 13 alpha |alpha|
 (body crossflow, centroid at mid-cylinder, X_BODY_M), alpha in rad, estimate +/-30 %.
 
-Inputs: kairos.geometry (CDR sizing run 2026-12-09, adopted for geometry by Adi 2026-12-09): stack 64.198 m; CP
+Inputs: kairos.geometry (CDR sizing run 2026-12-10, final; 2026-12-09 preliminary until then): stack 62.566 m; CP
 3.057 m (subsonic cone, 2/3 nose length); body-crossflow centroid at mid-cylinder (34.39 m); ring radius 1.166 m
 (engine_locations.json); gimbal pivot at the top of the 3.1 m stage-1 engine section, 61.10 m from the nose
 (assumed: pivot station not given by the CDR run). CG from kairos.geometry.cg_curve: the budget vehicle's masses at the

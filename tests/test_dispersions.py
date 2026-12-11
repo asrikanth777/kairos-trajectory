@@ -24,9 +24,9 @@ def test_summarize_counts_no_orbit_as_failure():
 def test_reproduces_stage2sim_tornado():
     """One-at-a-time rows of Stage2Sim §9b (kick re-optimised there; fixed here where the kick barely moves)."""
     from kairos import engine_out as eo
-    from kairos.mission import Mission
+    from kairos.mission import Mission, legacy_mission
     from kairos.vehicle import charlie_vehicle
-    veh, mis, K = charlie_vehicle(), Mission(pitchover=None), 1.362
+    veh, mis, K = charlie_vehicle(), legacy_mission(pitchover=None), 1.362
     base = eo.run(veh, mis, K)["margin"]
     for key, val, expect in (("isp2", -0.02, -167.7), ("dry2", +0.10, -182.9), ("cd", +0.20, -8.0)):
         R = eo.run(dp.perturb(veh, {key: val}), mis, K)

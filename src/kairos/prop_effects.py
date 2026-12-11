@@ -49,6 +49,8 @@ class HandCalc:
     m_hw_ch4_kg: float = 50.0        # S2 LCH4 feed hardware to chill (Inputs!B97)
     hfg_lox_Jkg: float = 209.2e3     # LOX heat of vaporisation at 94 K (Properties!B10)
     hfg_ch4_Jkg: float = 539.5e3     # LCH4 (Properties!B11)
+    chill_lox_kg: float | None = 5.0  # pre-TMI chilldown dump, LOX / LCH4 [kg]: 5 + 5 (Adi 2026-12-10, the CDR final
+    chill_ch4_kg: float | None = 5.0  # sizing run's values); None = the sheet formula E27 (26.5 kg)
     q_orbit_lox_W: float = 2797.371149590756   # S2 LOX tank orbit heat leak through foam (Boiloff!E51)
     q_orbit_ch4_W: float = 3332.285819033618   # S2 LCH4 (Boiloff!D51)
     t_coast_s: float = 16 * 60.0     # coast for the vented bound (Inputs!B44; the model's coast is ≈ 15.6 min)
@@ -90,7 +92,10 @@ def stage_split(m_load_kg, mr, f_ox, f_f, load_mr=None):
 
 
 def chilldown_kg(hc=HandCalc()):
-    """Propellant dumped to chill the S2 feed hardware before TMI [kg] (sheet E27)."""
+    """Propellant dumped to chill the S2 feed hardware before TMI [kg]: hc.chill_lox_kg + hc.chill_ch4_kg (baseline
+    5 + 5 kg since 2026-12-10), or the sheet formula E27 when they are None."""
+    if hc.chill_lox_kg is not None and hc.chill_ch4_kg is not None:
+        return hc.chill_lox_kg + hc.chill_ch4_kg
     return hc.cdT_steel_Jkg * (hc.m_hw_lox_kg / hc.hfg_lox_Jkg + hc.m_hw_ch4_kg / hc.hfg_ch4_Jkg)
 
 

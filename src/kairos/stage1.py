@@ -309,6 +309,26 @@ def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw, t_f
     return y, t, dict(out, t_po_end=t, gam_po_end_deg=float(np.degrees(air(y)[3])))
 
 
+def thrust_history(H, veh, mis, frac=ENGINES_OUT_FRAC):
+    """Stage-1 thrust [N] at each sample of a stage-1 history H (stage1.fly). Without the max-q throttle
+    (mis.q_limit_Pa None): min(T_max, a_cap·m) with T_max = frac·T1 after H["t_fail"] (the integrator's law, as before).
+    With it: from the flown mass history, T = -dm/dt · c per step (exact step average of the RK4 integration), mapped to
+    the samples by averaging the two adjacent steps (zero-length steps at an instantaneous kick are skipped)."""
+    T1, c1, t, m = veh.s1.engine.thrust_N, veh.s1.engine.c_ms, H["t"], H["m"]
+    if mis.q_limit_Pa is None:
+        T_max = np.where(t < H.get("t_fail", NOMINAL) - 1e-9, T1, frac * T1)
+        return np.minimum(T_max, veh.a_cap * m)
+    dt = np.diff(t)
+    seg = dt > 1e-12
+    Ts = np.where(seg, -np.diff(m) / np.where(seg, dt, 1.0) * c1, np.nan)
+    k = np.flatnonzero(seg)
+    Ts = np.interp(np.arange(len(Ts)), k, Ts[k])                 # fill zero-length steps from their neighbours
+    T = np.empty(len(t))
+    T[0], T[-1] = Ts[0], Ts[-1]
+    T[1:-1] = 0.5 * (Ts[:-1] + Ts[1:])
+    return T
+
+
 def staging_state(H, veh, mis, dt=0.1):
     """Unpowered coast of stage 2 alone for mis.t_stage_s after MECO (drag on); returns the stage-2 ignition state."""
     y = H["y"].copy(); y[4] = veh.m0_2; t = 0.0

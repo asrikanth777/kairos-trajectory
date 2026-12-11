@@ -56,11 +56,10 @@ COLS = ["case", "inc_deg", "c3", "kick_deg", "t_fail", "kind", "qa_max", "alpha_
 
 
 def new_vehicle():
+    """Since the 2026-12-10 baseline switch this is baseline_vehicle() (same masses, effects, chilldown, fairing)."""
     v = baseline_vehicle()
-    v = v.replace(s1=Stage(S1P, S1D, v.s1.engine), s2=Stage(S2P, S2D, v.s2.engine),
-                  fairing_kg=FAIR_KG, fairing_jettison_s=FAIR_T2_S)
-    v = pe.apply(v, chilldown=False)
-    return v.replace(s2_coast_dump_kg=v.s2_coast_dump_kg + CHILL_KG)
+    assert abs(v.s1.prop_kg + v.s1.dry_kg - S1P - S1D) < 1e-6 and v.fairing_kg == FAIR_KG
+    return v
 
 
 def init_worker(*_):

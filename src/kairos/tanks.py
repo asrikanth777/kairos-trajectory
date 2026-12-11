@@ -185,7 +185,8 @@ def history(F, tables, dt=0.5, run=None, mr=None):
     a_cap, T1, T2 = veh.a_cap, veh.s1.engine.thrust_N, veh.s2.engine.thrust_N
     phases = []
     D = H["q"] * veh.aero.s_ref * veh.aero.cd(H["mach"])
-    T = np.minimum(T1, a_cap * H["m"])
+    from kairos.stage1 import thrust_history
+    T = thrust_history(H, veh, F["mis"])        # flown thrust (max-q throttle included)
     tg, (m, n) = _resample(H["t"], H["m"], (T - D) / (H["m"] * g0), dt=dt)
     mp1 = np.maximum(m - veh.mf_1, 0.0)
     phases.append(("S1 burn", tg, tg - tg[0], n,

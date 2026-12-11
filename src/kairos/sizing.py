@@ -17,27 +17,31 @@ PAYLOAD_KG = 4313.0
 ADAPTER_KG = 389.0
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Team bottom-up mass budget: the sizing basis since 2026-12-04 (Adi's decision; docs/mass_budget_2026-12-04.md).
-# Source: data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx (read-only; tests/test_sizing.py re-reads it). Masses [kg].
-# Mapping to the model (inferred, agreed with Adi 2026-12-04):
-#   * the fairing (PAY-ITEM-004/005, booked on stage-1 dry in the sheet) is moved out of stage-1 dry and flown as the
-#     jettisoned fairing (Vehicle.fairing_kg), dropped at the ½ρV³ point during the stage-2 burn;
-#   * stage-2 helium (PRP-ITEM-011, "Propellant / Consumable" in the sheet) is not burned, so it is stage-2 dry mass;
-#   * S2_dry includes payload (PAY-ITEM-006) and PAF (PAY-ITEM-001..003), as Charlie's S2_dry did;
-#   * GLOW is the sheet's total (Mass Summary I13): only the bookkeeping moves, no mass is added or removed;
-#   * the sheet's system mass margin (Mass Summary B15) is blank, i.e. 0 %; none is added here.
-# Engines are not in the sheet's scope: thrust and Isp stay Charlie's (Vehicle.from_budget). The sheet names the stage-2
-# engine "Archimedes Vacuum"; Adi 2026-12-05: stage 2 is the Archimedes, and the S2 thrust/Isp used here are meant to be
-# its values. The stage split is final for now (Adi 2026-12-05), and the PAF rows are final as booked.
-BUDGET_XLSX = "data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx"
-_B_S1_DRY_BOOKED = 15022.06994        # Mass Summary B13 (incl. fairing)
-_B_S2_DRY_NO_PL = 5283.5498959        # Mass Summary C13 (incl. PAF, excl. payload and helium)
-B_FAIRING_KG = 2 * 308.3616           # PAY-ITEM-004 + 005
+# Team bottom-up mass budget: the sizing basis since 2026-12-04 (Adi's decision). 12-10 sheet adopted 2026-12-10 (Adi:
+# "12-10 vehicle set"); the 12-04 values are kept below as BUDGET_1204 for comparison.
+# Source: data/inputs/LV_Mass_Costs_Budget_2026-12-10.xlsx (read-only; tests/test_sizing.py re-reads it). Masses [kg].
+# Mapping to the model (as 2026-12-04, with the 12-10 sheet's changes):
+#   * the fairing (PAY-ITEM-004, 2 x 87.5 kg, booked on stage-2 dry in the 12-10 sheet, "remove from dry mass when
+#     jettison") is moved out of stage-2 dry and flown as the jettisoned fairing (Vehicle.fairing_kg);
+#   * stage-2 helium (PRP-ITEM-011, "Propellant / Consumable") is not burned, so it is stage-2 dry mass;
+#   * S2_dry includes payload (PAY-ITEM-006) and PAF (PAY-ITEM-001..003);
+#   * stage-1 load = PRP-ITEM-035 (the 12-10 sheet leaves PRP-ITEM-012 blank and books the load on a new row);
+#     the loads equal the CDR final sizing run's (449,997 kg), sized there with 4 % / 6 % ullage;
+#   * GLOW is the sheet's total (Mass Summary I13); MGA computed in the sheet but not applied (B24), none added.
+# Engines are not in the sheet's scope: thrust and Isp stay Charlie's (Vehicle.from_budget).
+BUDGET_XLSX = "data/inputs/LV_Mass_Costs_Budget_2026-12-10.xlsx"
+_B_S1_DRY = 14675.621739999999        # Mass Summary B13 (no fairing on stage 1 in the 12-10 sheet)
+_B_S2_DRY_NO_PL = 5307.0877959        # Mass Summary C13 (incl. PAF and fairing, excl. payload and helium)
+B_FAIRING_KG = 2 * 87.5               # PAY-ITEM-004 (qty 2 on stage 2)
 B_PAYLOAD_KG = 4312.65                # PAY-ITEM-006
 B_ADAPTER_KG = 801.2869000499999 + 461.84157064499993 + 169.91202520500002   # PAY-ITEM-001..003 (lower + upper PAFs)
-B_HELIUM_KG = 42.0                    # PRP-ITEM-011
-BUDGET = dict(S1_prop=347274.4,                                         # PRP-ITEM-012
-              S1_dry=_B_S1_DRY_BOOKED - B_FAIRING_KG,
-              S2_prop=112520.1,                                         # PRP-ITEM-013
-              S2_dry=_B_S2_DRY_NO_PL + B_PAYLOAD_KG + B_HELIUM_KG,
-              GLOW=484454.7698359)                                      # Mass Summary I13
+B_HELIUM_KG = 55.5                    # PRP-ITEM-011
+BUDGET = dict(S1_prop=339660.301543344,                                 # PRP-ITEM-035
+              S1_dry=_B_S1_DRY,
+              S2_prop=110336.732469267,                                 # PRP-ITEM-013
+              S2_dry=_B_S2_DRY_NO_PL - B_FAIRING_KG + B_PAYLOAD_KG + B_HELIUM_KG,
+              GLOW=474347.89354851097)                                  # Mass Summary I13
+
+# 12-04 sheet (data/inputs/LV_Mass_Costs_Budget_2026-12-04.xlsx), the baseline 2026-12-04 .. 2026-12-10.
+BUDGET_1204 = dict(S1_prop=347274.4, S1_dry=15022.06994 - 2 * 308.3616, S2_prop=112520.1,
+                   S2_dry=5283.5498959 + 4312.65 + 42.0, GLOW=484454.7698359, fairing=2 * 308.3616)

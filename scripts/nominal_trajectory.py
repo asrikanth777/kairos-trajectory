@@ -40,8 +40,8 @@ OUT_E = RES / "AE443_Nominal_events.csv"
 
 
 def bases():
-    return {"noreserve": (pe.apply(baseline_vehicle()), Mission(reserve_ms=0.0)),
-            "reserve": (baseline_vehicle(), Mission())}
+    return {"noreserve": (baseline_vehicle(), Mission())}    # baseline since 2026-12-10: effects booked, reserve 0,
+                                                              # 35 kPa throttle (the old "reserve" basis is retired)
 
 
 def history(F):

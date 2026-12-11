@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from kairos import ascent, flight, stage1
-from kairos.mission import Mission
+from kairos.mission import Mission, legacy_mission
 from kairos.steering import FREEZE_BLEND_S, PSF_PA, PitchOver, Steering, make_program
 from kairos.vehicle import charlie_vehicle
 
@@ -14,17 +14,17 @@ RATE = 0.5948          # [deg/s] optimum of the Ares I sequence on the baseline 
 
 @pytest.fixture(scope="module")
 def H():
-    return stage1.fly(VEH, Mission(pitchover=PitchOver(rate_deg_s=RATE)), None)
+    return stage1.fly(VEH, legacy_mission(pitchover=PitchOver(rate_deg_s=RATE)), None)
 
 
 def test_default_is_finite_pitchover():
     """Baseline since 2026-11-24: Ares I sequence (150 psf, 6 s blend)."""
-    assert Mission().pitchover == PitchOver()
+    assert legacy_mission().pitchover == PitchOver()
 
 
 def test_turn_parameter_is_the_rate():
     """stage1.fly's kick_deg argument overrides the rate in pitch-over mode."""
-    H = stage1.fly(VEH, Mission(), 0.7)
+    H = stage1.fly(VEH, legacy_mission(), 0.7)
     assert H["pitchover"].rate_deg_s == 0.7
 
 
@@ -58,7 +58,7 @@ def test_blend_to_gravity_turn(H):
 
 
 def test_fixed_duration_mode():
-    H = stage1.fly(VEH, Mission(pitchover=PitchOver(end_q_Pa=None, duration_s=6.6, blend_s=0.0)), 0.93)
+    H = stage1.fly(VEH, legacy_mission(pitchover=PitchOver(end_q_Pa=None, duration_s=6.6, blend_s=0.0)), 0.93)
     assert H["t_po_trig"] == pytest.approx(H["t_kick"] + 6.6, abs=1e-9)
     assert H["t_po_end"] == pytest.approx(H["t_po_trig"])
 
@@ -71,12 +71,12 @@ FRAC = 0.97   # mild thrust loss for the sequencing tests: an unsteered gravity 
 def test_failure_below_thrust_equals_weight_is_refused():
     """Two Raptors are below the liftoff weight: a failure at T+3 s is not flown (vehicle loss near the pad)."""
     with pytest.raises(RuntimeError, match="below weight"):
-        stage1.fly(VEH, Mission(), RATE, t_fail=3.0, steering=LINTAN)
+        stage1.fly(VEH, legacy_mission(), RATE, t_fail=3.0, steering=LINTAN)
 
 
 def test_failure_in_pitchover_without_steering_keeps_the_sequence(H):
     """No steering law: the pitch-over keeps its attitude rate after the failure, and mass flow drops to frac at t_fail."""
-    Hf = stage1.fly(VEH, Mission(), RATE, t_fail=15.0, frac=FRAC)
+    Hf = stage1.fly(VEH, legacy_mission(), RATE, t_fail=15.0, frac=FRAC)
     k = (Hf["t"] > Hf["t_kick"] + 1e-9) & (Hf["t"] <= Hf["t_po_trig"] + 1e-9)
     np.testing.assert_allclose(np.degrees(Hf["theta"][k]), 90.0 - RATE * (Hf["t"][k] - Hf["t_kick"]), atol=1e-9)
     assert Hf["t_po_trig"] > H["t_po_trig"]            # slower vehicle reaches 150 psf later
@@ -90,7 +90,7 @@ def test_failure_in_pitchover_without_steering_keeps_the_sequence(H):
 def test_handover_to_steering_after_detection():
     """D2: nominal pitch-over law until t_fail + t_detect, then the steering law (α may jump: decision (a))."""
     st = Steering("lintan", LINTAN.params, 200.0, 20.0, t_detect=2.0)
-    Hf = stage1.fly(VEH, Mission(), RATE, t_fail=15.0, steering=st, frac=FRAC)
+    Hf = stage1.fly(VEH, legacy_mission(), RATE, t_fail=15.0, steering=st, frac=FRAC)
     assert Hf["t_po_stop"] == pytest.approx(17.0, abs=1e-9) and "t_po_end" not in Hf
     k = (Hf["t"] > Hf["t_kick"] + 1e-9) & (Hf["t"] <= 17.0 + 1e-9)
     np.testing.assert_allclose(np.degrees(Hf["theta"][k]), 90.0 - RATE * (Hf["t"][k] - Hf["t_kick"]), atol=1e-9)
@@ -102,7 +102,7 @@ def test_handover_to_steering_after_detection():
 
 def test_failure_in_rise_steers_from_end_of_rise():
     """D1 + zero detection delay: vertical to T+10 s after the failure, no pitch-over, steering from T+10 s."""
-    Hf = stage1.fly(VEH, Mission(), RATE, t_fail=8.0, steering=LINTAN, frac=FRAC)
+    Hf = stage1.fly(VEH, legacy_mission(), RATE, t_fail=8.0, steering=LINTAN, frac=FRAC)
     assert not any(k.startswith("t_po") for k in Hf)
     assert np.all(Hf["theta"][Hf["t"] <= 10.0 + 1e-9] == np.pi / 2)
     assert np.all(np.abs(Hf["alpha_deg"][Hf["t"] > 10.0 + 1e-9]) > 0)
@@ -134,9 +134,9 @@ def test_chi_freeze_after_rise_failure_pitches_over_late():
     """Rise failure at T+8 s + 5 s freeze: the hold is counted from detection (T+8), so vertical to T+13 s (the rise
     itself lasts to T+10 s), then the nominal rate down to the nominal end attitude."""
     st = Steering("freeze", (5.0,), 200.0, 20.0)
-    Hf = stage1.fly(VEH, Mission(), RATE, t_fail=8.0, steering=st, frac=FRAC)
-    _, th_end = stage1._freeze_resume(VEH, Mission(pitchover=PitchOver(rate_deg_s=RATE)),
-                                      PitchOver(rate_deg_s=RATE), 0.1, Mission().w_in, "mu")
+    Hf = stage1.fly(VEH, legacy_mission(), RATE, t_fail=8.0, steering=st, frac=FRAC)
+    _, th_end = stage1._freeze_resume(VEH, legacy_mission(pitchover=PitchOver(rate_deg_s=RATE)),
+                                      PitchOver(rate_deg_s=RATE), 0.1, legacy_mission().w_in, "mu")
     th = np.degrees(Hf["theta"]); t = Hf["t"]
     # held value = air-relative γ at T+10 s, 90.02 deg (the rise is vertical in the rotating frame, not in the air)
     hold = th[(t > 10.0 + 1e-9) & (t <= 13.0 + 1e-9)]
@@ -148,7 +148,7 @@ def test_chi_freeze_after_rise_failure_pitches_over_late():
 @pytest.mark.slow
 def test_optimum_in_ares_range_and_close_to_instant_kick():
     """Optimum rate inside Dukeman & Hill's 0.5-1.5 deg/s; finite-burn margin within 1 m/s of the instantaneous kick."""
-    F, F0 = flight.baseline(VEH, Mission()), flight.baseline(VEH, Mission(pitchover=None))
+    F, F0 = flight.baseline(VEH, legacy_mission()), flight.baseline(VEH, legacy_mission(pitchover=None))
     lo, hi = ascent.ARES_I_RATE_RANGE
     assert lo < F["KICK"] < hi
     assert F["KICK"] == pytest.approx(RATE, abs=2e-4)
@@ -158,5 +158,5 @@ def test_optimum_in_ares_range_and_close_to_instant_kick():
 @pytest.mark.slow
 def test_wide_search_finds_the_baseline_rate():
     """The wide 0.1-1.5 deg/s search lands on the baseline recipe's rate (no second optimum)."""
-    R = ascent.kick_bounded(VEH, Mission(), bounds=ascent.PITCH_RATE_BOUNDS)
+    R = ascent.kick_bounded(VEH, legacy_mission(), bounds=ascent.PITCH_RATE_BOUNDS)
     assert R["kick"] == pytest.approx(RATE, abs=2e-3)

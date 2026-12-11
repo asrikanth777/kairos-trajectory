@@ -75,7 +75,7 @@ def fly(veh, mis, kick_deg, guess=(10.0, 1.0), B=None):
                 phi_ign=phi_ign, t_coast=t_coast, y_tmi_ign=y, t_tmi=t_tmi, y_end=y_end, h_tmi=h_tmi,
                 loss_fb=loss_fb, t_ign_s2=t_ign_s2, t_seco=t_seco, t_tmi_ign=t_tmi_ign, t_tmi_thr=t_tmi_thr,
                 t_teco=t_teco, t_sep=t_teco + mis.t_sep_delay_s, mrg=mrg, mrg_res=mrg_res,
-                mrg_allow=mrg_res - mis.loss_allow_ms, reserve=reserve, left=y_end[4] - veh.mf_2, a_end=a_end,
+                mrg_allow=mrg_res - mis.loss_allow_ms, mrg_3s=mrg_res - mis.loss_allow_ms - mis.disp_3sigma_ms, reserve=reserve, left=y_end[4] - veh.mf_2, a_end=a_end,
                 s2_floor_bound=s2_floor_bound, throttle_end=max(min(T2, a_cap * y_end[4]), T2_min) / T2,
                 t_jett=t_jett, h_jett=h_jett, FAIR_T2_BASE=fair_t2)
 

@@ -1,0 +1,397 @@
+"""Figures and the payload-vs-C3 table for the report section (report_section.md), from the baseline results.
+
+  notebooks/figs/fig_report_ascent_profile.png   altitude, inertial velocity, dynamic pressure, axial acceleration and
+                                                 inertial flight-path angle vs time, liftoff -> SECO-1 (Apr 6 2033),
+                                                 from results/AE443_Nominal_trajectory.csv and _events.csv
+  notebooks/figs/fig_report_margin_vs_date.png   margin after TMI vs launch date over the launch period
+                                                 (results/AE443_LaunchPeriod_daily.csv), with the 100 m/s allowance and
+                                                 allowance + 3 sigma levels
+  results/AE443_Payload_vs_C3.csv / .md          margin after TMI at C3 8.43-11 (Apr 6 geometry, flown) and the payload
+                                                 the margin allows, linear in the PAF-sweep slope
+                                                 (results/AE443_PAF_summary.csv)
+Usage (repo root): python scripts/report_figures.py
+"""
+import sys
+import textwrap
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt                                   # noqa: E402
+import matplotlib.dates as mdates                                 # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from kairos import flight                                         # noqa: E402
+from kairos.mission import Mission                                # noqa: E402
+
+RES, FIGS = ROOT / "results", ROOT / "notebooks" / "figs"
+BLUE, INK, INK2, GRID = "#257de0", "#191919", "#666666", "#e6e6e6"   # dataviz reference palette: series 1, text, grid
+plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
+                     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+                     "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True, "lines.linewidth": 2,
+                     "savefig.dpi": 200, "savefig.bbox": "tight", "figure.facecolor": "white"})
+
+
+def ascent_profile():
+    T = pd.read_csv(RES / "AE443_Nominal_trajectory.csv")
+    T = T[T.phase != "TMI burn"]
+    ev = pd.read_csv(RES / "AE443_Nominal_events.csv").dropna(subset=["t_s"]).set_index("event")
+    marks = [("Max q", ev.loc["max q", "t_s"]), ("MECO", ev.loc["MECO", "t_s"]),
+             ("Fairing", ev.loc["fairing jettison", "t_s"]), ("SECO-1", ev.loc["SECO-1 / parking-orbit insertion", "t_s"])]
+    panels = [("alt_km", "Altitude [km]"), ("v_inertial_ms", "Inertial velocity [m/s]"), ("q_kPa", "Dynamic pressure [kPa]"),
+              ("axial_load_g", "Axial acceleration [g]"), ("gamma_inertial_deg", "Flight-path angle [deg]")]
+    fig, axs = plt.subplots(5, 1, figsize=(6.5, 9.0), sharex=True)
+    for ax, (col, lab) in zip(axs, panels):
+        d = T[T[col].notna()]
+        if col == "axial_load_g":           # stage-2 ignition jump: plot each phase separately (no line across staging)
+            for _, g in d.groupby("phase", sort=False):
+                ax.plot(g.t_s, g[col], color=BLUE)
+        else:
+            ax.plot(d.t_s, d[col], color=BLUE)
+        ax.set_ylabel(lab)
+        for name, t in marks:
+            ax.axvline(t, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=0)
+    for name, t in marks:
+        axs[0].annotate(name, (t, axs[0].get_ylim()[1]), xytext=(2, -2), textcoords="offset points",
+                        fontsize=8, color=INK2, va="top", rotation=90)
+    axs[2].annotate("Throttle holds 35 kPa", (50.0, 35.0), xytext=(80, 27), fontsize=8, color=INK2,
+                    arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
+    axs[3].axhline(6.0, color=INK2, lw=0.8, ls=(0, (1, 2)))
+    axs[3].annotate("6 g limit", (10, 6.0), xytext=(0, 3), textcoords="offset points", fontsize=8, color=INK2)
+    axs[-1].set_xlabel("Time from liftoff [s]")
+    axs[-1].set_xlim(0, T.t_s.max() + 10)
+    fig.suptitle("Baseline ascent, 6 April 2033 (C3 8.43 km²/s², i = 54.6°):\nliftoff to parking-orbit insertion",
+                 x=0.02, y=0.995, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.97))
+    fig.text(0.02, 0.005, textwrap.fill("Stage 1 to T+156.5 s, 4 s coast, stage 2 to SECO-1 at T+517.9 s. Dynamic pressure "
+             "shown for stage 1 (stage-2 drag neglected). TMI burn (T+24:22 to T+25:43) not shown.", 110),
+             fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_ascent_profile.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
+def margin_vs_date(sigma3):
+    d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv")
+    p = d[d.in_period].copy()
+    p["day"] = pd.to_datetime(p.date)
+    fig, ax = plt.subplots(figsize=(6.5, 3.2))
+    ax.plot(p.day, p.margin_beyond_TMI_ms, color=BLUE, marker="o", ms=3)
+    allow = Mission().loss_allow_ms
+    for y, lab in ((allow, f"{allow:.0f} m/s allowance"), (allow + sigma3, f"allowance + 3σ ({allow + sigma3:.0f} m/s)")):
+        ax.axhline(y, color=INK2, lw=0.8, ls=(0, (3, 3)))
+        ax.annotate(lab, (p.day.iloc[0], y), xytext=(2, 3), textcoords="offset points", fontsize=8, color=INK2)
+    w, b = p.loc[p.margin_beyond_TMI_ms.idxmin()], p.loc[p.margin_beyond_TMI_ms.idxmax()]
+    for r, va, dy in ((w, "top", -6), (b, "bottom", 6)):
+        ax.annotate(f"{r.day:%d %b}: {r.margin_beyond_TMI_ms:.0f}", (r.day, r.margin_beyond_TMI_ms), xytext=(0, dy),
+                    textcoords="offset points", ha="center", va=va, fontsize=8, color=INK)
+    ax.set_ylim(0, p.margin_beyond_TMI_ms.max() * 1.15)
+    ax.set_ylabel("Margin after TMI [m/s]")
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    ax.set_title("Margin after TMI by launch date, 2033 launch period (48 days)", loc="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.text(0.01, 0.0, textwrap.fill("Baseline vehicle; each day at its own C3 and parking inclination. The low point near "
+             "26 April follows the rising C3 at high inclination; mid-May days launch due east (i = 28.4°).", 110),
+             fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_margin_vs_date.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
+def payload_vs_c3(sigma3):
+    paf = pd.read_csv(RES / "AE443_PAF_summary.csv").set_index("case")
+    slope = -float(paf.loc["Apr 6", "slope_ms_per_100kg"]) / 100.0          # [m/s per kg] of stage-2 mass
+    allow = Mission().loss_allow_ms
+    rows = []
+    for c3 in (8.43, 9.0, 9.5, 10.0, 10.5, 11.0):
+        F = flight.baseline(mis=Mission(c3_km2s2=c3))
+        m = float(F["mrg"])
+        rows.append(dict(C3_km2s2=c3, margin_after_TMI_ms=m, beyond_allowance_ms=m - allow,
+                         beyond_allowance_3sigma_ms=m - allow - sigma3,
+                         payload_max_kg_allowance=4312.65 + (m - allow) / slope,
+                         payload_max_kg_allowance_3sigma=4312.65 + (m - allow - sigma3) / slope))
+    df = pd.DataFrame(rows)
+    df.to_csv(RES / "AE443_Payload_vs_C3.csv", index=False)
+    md = ["<!-- generated by scripts/report_figures.py; Apr 6 geometry (i = 54.6 deg); payload linear in the PAF-sweep "
+          f"slope {slope * 100:.1f} m/s per 100 kg -->", "",
+          "| C3 [km²/s²] | Margin after TMI [m/s] | Beyond allowance [m/s] | Beyond allowance + 3σ [m/s] | "
+          "Max payload, keeping allowance [kg] | Max payload, keeping allowance + 3σ [kg] |",
+          "|---|---|---|---|---|---|"]
+    for r in df.itertuples():
+        md.append(f"| {r.C3_km2s2:.2f} | {r.margin_after_TMI_ms:,.0f} | {r.beyond_allowance_ms:,.0f} | "
+                  f"{r.beyond_allowance_3sigma_ms:,.0f} | {r.payload_max_kg_allowance:,.0f} | "
+                  f"{r.payload_max_kg_allowance_3sigma:,.0f} |")
+    (RES / "AE443_Payload_vs_C3.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    return df, slope
+
+
+ORANGE, AQUA, GREY = "#f47230", "#00b894", "#9a9a9a"      # dataviz reference palette slots 2, 3; neutral grey
+CASES = [("6 Apr (baseline)", "2033-04-06"), ("26 Apr (worst)", "2033-04-26"),
+         ("16 May (best)", "2033-05-16"), ("23 May (last day)", "2033-05-23")]
+
+
+def case_budgets():
+    """Delta-V budget (kairos.losses.budget) for the period days in CASES, each at its own C3 and inclination."""
+    from kairos import losses
+    d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv").set_index("date")
+    rows = []
+    for name, date in CASES:
+        r = d.loc[date]
+        F = flight.baseline(mis=Mission(inc_deg=float(r.inc_deg), c3_km2s2=float(r.C3_km2s2)))
+        b = losses.budget(F)
+        rows.append(dict(case=name, date=date, C3=float(r.C3_km2s2), inc_deg=float(r.inc_deg),
+                         capability=b["dv_vehicle"], speed=b["v_ins"] - b["v_rot"], gravity=b["gravity"],
+                         steering=b["steering"], drag=b["drag"], yaw=b["yaw"], tmi=b["tmi_dv"], chill=b["closing"],
+                         margin=b["left_ms"]))
+    df = pd.DataFrame(rows)
+    df["to_orbit"] = df.speed + df.gravity + df.steering + df.drag + df.yaw
+    df.to_csv(RES / "AE443_DV_budget_cases.csv", index=False)
+    return df
+
+
+def ascent_profile_wide():
+    """2 x 3 landscape version: altitude, velocity, q, axial acceleration, flight-path angle, stage-1 throttle."""
+    T = pd.read_csv(RES / "AE443_Nominal_trajectory.csv")
+    T = T[T.phase != "TMI burn"]
+    ev = pd.read_csv(RES / "AE443_Nominal_events.csv").dropna(subset=["t_s"]).set_index("event")
+    t_meco, t_seco = ev.loc["MECO", "t_s"], ev.loc["SECO-1 / parking-orbit insertion", "t_s"]
+    marks = [("Max q", ev.loc["max q", "t_s"]), ("MECO", t_meco), ("Fairing", ev.loc["fairing jettison", "t_s"]),
+             ("SECO-1", t_seco)]
+    from kairos.vehicle import baseline_vehicle
+    veh = baseline_vehicle()
+    s1 = T[T.phase == "stage 1"]
+    thr = -np.gradient(s1.mass_kg.values, s1.t_s.values) * veh.s1.engine.c_ms / veh.s1.engine.thrust_N
+    panels = [("alt_km", "Altitude [km]", T), ("v_inertial_ms", "Inertial velocity [km/s]", T),
+              ("q_kPa", "Dynamic pressure [kPa]", s1), ("axial_load_g", "Axial acceleration [g]", T),
+              ("gamma_inertial_deg", "Flight-path angle [deg]", T), ("throttle", "Stage-1 throttle [%]", s1)]
+    fig, axs = plt.subplots(2, 3, figsize=(12, 6.2), sharex="col")
+    for ax, (col, lab, d) in zip(axs.flat, panels):
+        if col == "throttle":
+            ax.plot(s1.t_s, 100 * np.clip(thr, 0, 1.0), color=BLUE); ax.set_ylim(0, 110); ax.set_xlim(0, t_meco + 10)
+            ax.annotate("35 kPa bucket\nT+42 to 58 s, min 80 %", (50, 80), xytext=(75, 40), fontsize=8, color=INK2,
+                        arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
+        elif col == "axial_load_g":
+            for _, g in d.groupby("phase", sort=False):
+                ax.plot(g.t_s, g[col], color=BLUE)
+            ax.axhline(6.0, color=INK2, lw=0.8, ls=(0, (1, 2)))
+            ax.annotate("6 g limit", (t_seco, 6.0), xytext=(-2, 3), textcoords="offset points", ha="right",
+                        fontsize=8, color=INK2)
+        elif col == "v_inertial_ms":
+            ax.plot(d.t_s, d[col] / 1e3, color=BLUE)
+        else:
+            ax.plot(d.t_s, d[col], color=BLUE)
+        if col in ("q_kPa", "throttle"):
+            ax.set_xlim(0, t_meco + 10)
+        else:
+            ax.set_xlim(0, t_seco + 10)
+        ax.set_title(lab, loc="left", fontsize=9.5, color=INK)
+        for name, t in marks:
+            if t <= ax.get_xlim()[1]:
+                ax.axvline(t, color=INK2, lw=0.7, ls=(0, (3, 3)), zorder=0)
+    for name, t in marks:                                        # event names once, on the altitude panel
+        axs[0, 0].annotate(name, (t, 255), xytext=(2, 0), textcoords="offset points", fontsize=7.5, color=INK2,
+                           rotation=90, va="top")
+    axs[0, 0].set_ylim(0, 270)
+    axs[1, 2].set_xlabel("Time from liftoff [s]"); axs[1, 0].set_xlabel("Time from liftoff [s]")
+    axs[1, 1].set_xlabel("Time from liftoff [s]")
+    axs[0, 2].tick_params(labelbottom=True)
+    fig.suptitle("Baseline ascent, 6 April 2033: liftoff to parking-orbit insertion (stage-1 panels end at MECO)",
+                 x=0.01, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+    fig.text(0.01, 0.0, "Stage 1 to MECO T+156.5 s, 4 s coast, stage 2 to SECO-1 T+517.9 s (250 km circular). "
+             "Dynamic pressure and throttle: stage 1 only (stage-2 drag neglected).", fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_ascent_profile.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
+def dv_figure(df, sigma3):
+    """Left: baseline waterfall capability -> margin, allowance and 3 sigma inside it. Right: margin split by case."""
+    allow = Mission().loss_allow_ms
+    b = df.iloc[0]
+    steps = [("Vehicle capability\n(rocket equation)", b.capability, "total"),
+             ("Orbital speed gain", -b.speed, BLUE), ("Gravity loss", -b.gravity, GREY),
+             ("Steering loss", -b.steering, GREY), ("Drag + yaw", -(b.drag + b.yaw), GREY),
+             ("TMI burn", -(b.tmi + b.chill), BLUE), ("Allowance", -allow, ORANGE),
+             ("Dispersion (3σ)", -sigma3, ORANGE), ("Margin", None, AQUA)]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.8), gridspec_kw={"width_ratios": [1.35, 1], "wspace": 0.55})
+    level, ys = 0.0, []
+    for i, (lab, v, col) in enumerate(steps):
+        if col == "total":
+            a1.barh(i, v, color=INK, height=0.62); level = v; txt, x = f"{v:,.0f}", v
+        elif v is None:
+            a1.barh(i, level, color=col, height=0.62); txt, x = f"{level:,.0f}", level
+        else:
+            a1.barh(i, v, left=level, color=col, height=0.62, edgecolor="white", linewidth=0.5)
+            txt, x = f"{v:,.0f}", level; level += v
+        a1.text(x + 120, i, txt, va="center", fontsize=8.5, color=INK)
+    a1.set_yticks(range(len(steps)), [s[0] for s in steps]); a1.invert_yaxis()
+    a1.set_xlim(0, b.capability * 1.12); a1.set_xlabel("ΔV [m/s]"); a1.grid(axis="y", visible=False)
+    a1.set_title(f"ΔV budget, baseline day (6 Apr, C3 {b.C3:.2f})", loc="left", fontsize=10, color=INK)
+
+    y = np.arange(len(df))
+    spare = df.margin - allow - sigma3
+    a2.barh(y, [allow] * len(df), color=ORANGE, height=0.55, label="Allowance (100)")
+    a2.barh(y, [sigma3] * len(df), left=allow, color="#f9a77c", height=0.55, label=f"Dispersion 3σ ({sigma3:.0f})")
+    a2.barh(y, spare, left=allow + sigma3, color=AQUA, height=0.55, label="Spare")
+    for yi, (m, sp) in enumerate(zip(df.margin, spare)):
+        a2.text(m + 8, yi, f"{sp:+.0f} spare\n({m:.0f} after TMI)", va="center", fontsize=8, color=INK)
+    a2.set_yticks(y, [f"{r.case}\nC3 {r.C3:.2f}, i {r.inc_deg:.1f}°" for r in df.itertuples()], fontsize=8.5)
+    a2.invert_yaxis(); a2.set_xlim(0, df.margin.max() * 1.45); a2.set_xlabel("Margin after TMI [m/s]")
+    a2.grid(axis="y", visible=False)
+    a2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.16), ncol=3, fontsize=7.5, frameon=False)
+    a2.set_title("Margin after TMI, by launch day", loc="left", fontsize=10, color=INK)
+    fig.text(0.01, -0.08, "Capability is the same vehicle every day; days differ through C3 (TMI) and parking inclination "
+             "(Earth-rotation gain and losses). Margin = propellant left at TMI cutoff, expressed as ΔV.",
+             fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_dv_budget.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
+def case_table_md(df, sigma3):
+    allow = Mission().loss_allow_ms
+    md = ["<!-- generated by scripts/report_figures.py (results/AE443_DV_budget_cases.csv) -->", "",
+          "| Case | C3 [km²/s²] | i [deg] | To parking orbit [m/s] | of which losses [m/s] | TMI [m/s] | "
+          "Margin after TMI [m/s] | Beyond allowance + 3σ [m/s] |", "|---|---|---|---|---|---|---|---|"]
+    for r in df.itertuples():
+        md.append(f"| {r.case} | {r.C3:.2f} | {r.inc_deg:.1f} | {r.to_orbit:,.0f} | "
+                  f"{r.gravity + r.steering + r.drag + r.yaw:,.0f} | {r.tmi:,.0f} | {r.margin:,.0f} | "
+                  f"{r.margin - allow - sigma3:+,.0f} |")
+    (RES / "AE443_DV_budget_cases.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+
+RAMP = ["#84b9f3", "#2370cd", "#0e3d7e"]                # dataviz blue ramp 250 / 500 / 700 (light -> dark by date)
+MAP_DAYS = [("6 Apr", "2033-04-06"), ("6 May", "2033-05-06"), ("16–23 May", "2033-05-16")]
+
+
+def azimuth_map():
+    """Launch azimuth over the period from LC-48: range sector, stage-1 IIP traces to MECO and nominal impacts for three
+    days (open, mid, due east)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import slide_figs_launchperiod as L
+    import textwrap
+    plt.rcParams.update({"axes.grid": False})
+    d = pd.read_csv(RES / "AE443_LaunchPeriod_daily.csv").set_index("date")
+    tr = pd.read_csv(RES / "AE443_IIP_traces.csv")
+    iipd = pd.read_csv(RES / "AE443_IIP_daily.csv").set_index("date")
+    fig, ax = plt.subplots(figsize=(8.5, 6.4))
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_xticks([]); ax.set_yticks([])
+    sec = [L.ray(a, 1900, 2) for a in np.linspace(L.AZ_LIMIT_DEG, L.AZ_MAX_DEG, 60)]
+    ax.fill([L.PAD_LON_DEG] + [s_[1][-1] for s_ in sec], [L.PAD_LAT_DEG] + [s_[0][-1] for s_ in sec],
+            color="#eef4fc", zorder=0, lw=0)
+    for seg in L.coastline():
+        seg = np.array(seg)
+        ax.plot(seg[:, 0], seg[:, 1], color="#c4c9d0", lw=0.7, zorder=1)
+    for az, lab, dl in ((L.AZ_LIMIT_DEG, "37° limit", 1900), (L.AZ_MAX_DEG, "114° limit", 950)):
+        la, lo = L.ray(az, 1900)
+        ax.plot(lo, la, color="#cf222e", lw=1.0, ls=(0, (4, 3)), zorder=2)
+        la_l, lo_l = L.ray(az, dl)
+        ax.annotate(lab, (lo_l[-1], la_l[-1]), xytext=(6, 2), textcoords="offset points", fontsize=8.5,
+                    color="#cf222e", va="bottom")
+    for (lab, date), col in zip(MAP_DAYS, RAMP):
+        az = float(d.loc[date, "flight_azimuth_deg"])
+        t = tr[(tr.date == date) & (tr.t_s <= iipd.loc[date, "meco_t_s"] + 1e-6)]
+        ax.plot(t.iip_lon_deg, t.iip_lat_gd_deg, color=col, lw=2.4, zorder=4)
+        x, y = iipd.loc[date, "meco_iip_lon_deg"], iipd.loc[date, "meco_iip_lat_deg"]
+        ax.plot(x, y, "o", ms=7, color=col, mec="white", mew=1.2, zorder=5)
+        ax.annotate(f"{lab}\nazimuth {az:.0f}°", (x, y), xytext=(8, 0), textcoords="offset points", fontsize=9,
+                    color=INK, va="center")
+    for name, (lat, lon) in L.LANDMARKS.items():
+        ax.plot(lon, lat, "o", color=INK2, ms=3.5, zorder=3)
+        ax.annotate(name, (lon, lat), xytext=(-5, 0) if name == "Cape Hatteras" else (5, 0), textcoords="offset points",
+                    ha="right" if name == "Cape Hatteras" else "left", va="center", fontsize=8.5, color=INK2)
+    ax.plot(L.PAD_LON_DEG, L.PAD_LAT_DEG, marker="*", ms=15, color="#f2b705", mec=INK, zorder=6)
+    ax.annotate("KSC LC-48", (L.PAD_LON_DEG, L.PAD_LAT_DEG), xytext=(-8, 0), textcoords="offset points", ha="right",
+                va="center", fontsize=9, color=INK)
+    ax.set_xlim(-83, -55); ax.set_ylim(23, 43)
+    ax.set_aspect(1 / np.cos(np.radians(33)))
+    ax.set_title("Launch azimuth and stage-1 impact over the 2033 launch period", loc="left", fontsize=10.5, color=INK)
+    fig.text(0.02, 0.02, textwrap.fill(
+             "Shaded: Eastern Range sector 37°–114°. Lines: stage-1 instantaneous impact point to MECO; dots: nominal "
+             "stage-1 impact (≈ 1,100 km downrange). The impact point lies west of the launch azimuth because the Earth "
+             "rotates under the vehicle; the range limit applies to the launch azimuth.", 125), fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_azimuth_map.png"
+    fig.savefig(out); plt.close(fig)
+    plt.rcParams.update({"axes.grid": True})
+    return out
+
+def disposal_map():
+    """Stage-1 disposal: nominal impact point for every day of the period (light -> dark by date) and the 6 Apr
+    dispersed footprint (open-loop policy), with the closest sample to land marked."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import slide_figs_launchperiod as L
+    import textwrap
+    from matplotlib.colors import LinearSegmentedColormap
+    plt.rcParams.update({"axes.grid": False})
+    S = pd.read_csv(RES / "AE443_S1Footprint_summary.csv")
+    S = S[S["mode"] == "fixed"].sort_values("date").reset_index(drop=True)
+    fp = pd.read_csv(RES / "AE443_S1Footprint_samples.csv")
+    fp = fp[(fp["mode"] == "fixed") & (fp.date == "2033-04-06") & (~fp.s1_failed.astype(bool))]
+    near = fp.loc[fp.dist_to_land_km.idxmin()]
+    cmap = LinearSegmentedColormap.from_list("ramp", ["#84b9f3", "#2370cd", "#0e3d7e"])
+    fig, ax = plt.subplots(figsize=(7.6, 6.4))
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_xticks([]); ax.set_yticks([])
+    for seg in L.coastline():
+        seg = np.array(seg)
+        ax.plot(seg[:, 0], seg[:, 1], color="#c4c9d0", lw=0.7, zorder=1)
+    ax.scatter(fp.lon_deg, fp.lat_gd_deg, s=4, color="#9a9a9a", alpha=0.45, lw=0, zorder=2)
+    c = cmap(np.linspace(0, 1, len(S)))
+    ax.scatter(S.nom_lon_deg, S.nom_lat_gd_deg, s=34, c=c, edgecolor="white", linewidth=0.8, zorder=4)
+    first, last = S.iloc[0], S.iloc[-1]
+    ax.annotate("6 Apr", (first.nom_lon_deg, first.nom_lat_gd_deg), xytext=(16, 10), textcoords="offset points",
+                fontsize=9, color=INK)
+    ax.annotate("16–23 May\n(due east)", (last.nom_lon_deg, last.nom_lat_gd_deg), xytext=(8, -4),
+                textcoords="offset points", fontsize=9, color=INK, va="top")
+    ax.plot(near.lon_deg, near.lat_gd_deg, "o", ms=9, mfc="none", mec="#cf222e", mew=1.4, zorder=5)
+    ax.annotate(f"closest dispersed impact:\n{near.dist_to_land_km:.0f} km from the US coast", (near.lon_deg, near.lat_gd_deg),
+                xytext=(-20, -50), textcoords="offset points", ha="right", fontsize=8.5, color="#cf222e",
+                arrowprops=dict(arrowstyle="-", color="#cf222e", lw=0.6))
+    ax.annotate("6 Apr dispersed impacts\n(1,000 samples, open loop)", (fp.loc[fp.lat_gd_deg.idxmax(), "lon_deg"],
+                fp.lat_gd_deg.max()), xytext=(40, 25), textcoords="offset points", fontsize=8.5, color=INK2,
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
+    for name, (lat, lon) in L.LANDMARKS.items():
+        ax.plot(lon, lat, "o", color=INK2, ms=3.5, zorder=3)
+        ax.annotate(name, (lon, lat), xytext=(-5, 0) if name == "Cape Hatteras" else (5, 0), textcoords="offset points",
+                    ha="right" if name == "Cape Hatteras" else "left", va="center", fontsize=8.5, color=INK2)
+    ax.plot(L.PAD_LON_DEG, L.PAD_LAT_DEG, marker="*", ms=15, color="#f2b705", mec=INK, zorder=6)
+    ax.annotate("KSC LC-48", (L.PAD_LON_DEG, L.PAD_LAT_DEG), xytext=(-8, 0), textcoords="offset points", ha="right",
+                va="center", fontsize=9, color=INK)
+    ax.set_xlim(-82, -61); ax.set_ylim(25.5, 41)
+    ax.set_aspect(1 / np.cos(np.radians(33)))
+    ax.set_title("Stage-1 impact: at sea on every day of the period", loc="left", fontsize=10.5, color=INK)
+    fig.text(0.02, 0.02, textwrap.fill(
+             f"Coloured dots: nominal stage-1 impact for each of the {len(S)} launch days (light to dark by date), "
+             f"{S.nom_downrange_km.min():,.0f}–{S.nom_downrange_km.max():,.0f} km downrange and at least "
+             f"{S.nom_dist_to_land_km.min():.0f} km from land. Grey: 6 April dispersed impacts (open-loop policy); none "
+             f"on land across all {int(S.n.sum()):,} samples of the period.", 115), fontsize=7.5, color=INK2)
+    out = FIGS / "fig_report_disposal_map.png"
+    fig.savefig(out); plt.close(fig)
+    plt.rcParams.update({"axes.grid": True})
+    return out
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sigma3 = Mission().disp_3sigma_ms
+    print("wrote", azimuth_map().relative_to(ROOT))
+    print("wrote", disposal_map().relative_to(ROOT))
+    print("wrote", ascent_profile_wide().relative_to(ROOT))
+    cb = case_budgets()
+    print("wrote", dv_figure(cb, sigma3).relative_to(ROOT)); case_table_md(cb, sigma3)
+    print(cb.round(1).to_string(index=False))
+    print("wrote", margin_vs_date(sigma3).relative_to(ROOT))
+    df, slope = payload_vs_c3(sigma3)
+    print(df.round(1).to_string(index=False))
+    print(f"slope {slope * 100:.2f} m/s per 100 kg; wrote results/AE443_Payload_vs_C3.csv/.md")
+
+
+if __name__ == "__main__":
+    main()

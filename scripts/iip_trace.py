@@ -139,7 +139,7 @@ def main(argv):
         daily = daily[daily.date.isin(argv)]
     specs = [(r.date, float(r.inc_deg)) for r in daily.itertuples()]
     t0 = time.time()
-    n = min(len(specs), mp.cpu_count())
+    n = min(len(specs), int(__import__('os').environ.get('KAIROS_WORKERS', max(1, int(0.75 * mp.cpu_count())))))   # CPU cap 75 % (Adi 2026-12-10: stay under 80 %)
     with mp.get_context("spawn").Pool(n, initializer=init) as pool:
         out = pool.map(job, specs, chunksize=1)
     summ = pd.DataFrame([s for s, _ in out]).sort_values("date")

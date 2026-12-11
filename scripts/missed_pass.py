@@ -43,7 +43,7 @@ N_MAX = 3
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 _V = baseline_vehicle()
 M_DRY_KG, ISP2_S = _V.mf_2, _V.s2.engine.isp_s   # S2 burnout mass incl. payload + PAF, S2 Isp (baseline vehicle)
-RESERVE_MS, ALLOW_MS = 250.0, 100.0
+RESERVE_MS, ALLOW_MS = 0.0, 100.0      # reserve removed 2026-12-10 (Mission.reserve_ms); was 250
 
 
 def _icrf_to_tod_matrix(t_utc):

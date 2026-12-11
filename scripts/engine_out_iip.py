@@ -90,7 +90,7 @@ def main():
                               qa=None if (kind is None or b.qa == "none") else float(b.qa),
                               am=b.am if kind else es.ALPHA_MAX_DEG))
     t0 = time.time()
-    with mp.get_context("spawn").Pool(min(len(specs), mp.cpu_count()), initializer=init) as pool:
+    with mp.get_context("spawn").Pool(min(len(specs), int(__import__('os').environ.get('KAIROS_WORKERS', max(1, int(0.75 * mp.cpu_count()))))), initializer=init) as pool:
         out = pool.map(job, specs, chunksize=1)
     S = pd.DataFrame([s for s, _ in out])
     S.to_csv(OUT, index=False, float_format="%.4f")

@@ -25,7 +25,7 @@ from kairos import flight, geometry as G, lifetime as L  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
 
 DATE = np.datetime64("2033-04-06T12:00")     # baseline day (Mission() defaults: i 54.6 deg, C3 8.43)
-L_S2_M, L_PAYLOAD_ENV_M = G.S2_BODY_M, G.FAIRING_LEN_M - G.NOSE_LEN_M   # kairos.geometry (CDR run 2026-12-09)
+L_S2_M, L_PAYLOAD_ENV_M = G.S2_BODY_M, G.FAIRING_LEN_M - G.NOSE_LEN_M   # kairos.geometry (CDR run 2026-12-10)
 H0_KM = (185, 200, 220, 250, 300)             # start altitudes [km] (Stage2Sim §9 parking-altitude rows)
 H_GRID_M = np.arange(110e3, 400e3 + 1.0, 5e3)   # 110-400 km (Harris-Priester table ends at 400 km)
 

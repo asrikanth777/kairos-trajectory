@@ -9,7 +9,7 @@ import pytest
 from kairos import geometry as G
 from kairos import tanks
 
-CDR = Path(__file__).resolve().parents[1] / "data" / "inputs" / "CDR_geometry_2026-12-09"
+CDR = Path(__file__).resolve().parents[1] / "data" / "inputs" / "CDR_geometry_2026-12-10"
 RHO = tanks.RHO
 
 
@@ -84,11 +84,12 @@ def test_liquid_centroids_match_cdr(cdr):
 
 
 def test_cg_reproduces_cdr_stack(cdr):
-    """CDR masses through our component model: ignition CG as the CDR run (38.282 m); at burnout the CDR run also
-    carries 1,447 kg of ullage/autogenous gas, which we do not model: adding it back gives its 22.501 m."""
+    """CDR masses through our component model: ignition CG as the CDR run (37.497 m, final run 2026-12-10); at burnout
+    the CDR run also carries 1,447 kg of ullage/autogenous gas, which our geometry model does not place: adding it
+    back gives its 22.163 m."""
     from kairos.vehicle import Stage, Vehicle, baseline_vehicle
     b = baseline_vehicle()
-    v = Vehicle(s1=Stage(359123.9284590989, 16000.0, b.s1.engine), s2=Stage(111840.1563420106, 9813.0, b.s2.engine),
+    v = Vehicle(s1=Stage(339660.3015433447, 14758.0, b.s1.engine), s2=Stage(110336.73246926749, 9620.0, b.s2.engine),
                 payload_kg=4313.0, adapter_kg=0.0)
     snaps = {s["state"]: s for s in cdr["stab"]["snapshots"] if s["configuration"] == "stage1_stack"}
     x, m = G.cg_stage1_burn(v, [0.0, 1.0])
@@ -105,10 +106,10 @@ def test_baseline_cg_curve():
     """Budget vehicle: the CG moves forward non-linearly (little until ~30 % used, then fast as the aft fuel and the
     low LOX column empty)."""
     f, x = G.cg_curve()
-    assert x[0] == pytest.approx(38.19, abs=0.01) and x[-1] == pytest.approx(21.77, abs=0.01)
+    assert x[0] == pytest.approx(37.49, abs=0.01) and x[-1] == pytest.approx(22.02, abs=0.01)   # 12-10 basis
     assert np.all(np.diff(x[f > 0.1]) < 0)
     assert np.interp(0.4, f, x) > x[0] + 0.4 * (x[-1] - x[0]) + 4.0   # well forward of linear at max q
 
 
 def test_upper_stack_length():
-    assert G.UPPER_STACK_LEN_M == pytest.approx(16.4275 + 8.515, abs=1e-3)
+    assert G.UPPER_STACK_LEN_M == pytest.approx(16.3037 + 8.515, abs=1e-3)

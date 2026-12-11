@@ -46,7 +46,7 @@ def fig_margin(d):
     fig, ax = plt.subplots(figsize=FIGSIZE_IN)
     ax.bar(d["date"], d[m], width=0.8, color=col)
     ax.set_title(f"Positive margin every day: {start:%b} {start.day} – {end:%b} {end.day} ({len(p)} days)")
-    ax.set_ylabel("margin beyond reserve\n+ allowance [m/s]")
+    ax.set_ylabel("margin beyond the 100 m/s\nallowance [m/s]")   # reserve 0 since 2026-12-10
     ymax = 1.3 * d[m].max()             # data-relative (was a fixed 380, which clipped the budget margins)
     ax.set_ylim(0, ymax)
 

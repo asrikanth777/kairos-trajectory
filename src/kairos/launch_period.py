@@ -29,18 +29,18 @@ from kairos.transfer import best_tof, jd_tdb, jd_utc, traj
 
 MU_E_KM, R_E_KM = EARTH.mu / 1e9, EARTH.r_m / 1e3   # [km^3/s^2], [km]
 H_PARK_KM = 250.0
-ASCENT_ARC_DEG = 17.14         # = flight.baseline()["phi_ins"] (17.14 deg on the mass budget, 2026-12-04; was 15.50)
-T_INS_S = 525.1                # SECO-1 = flight.baseline()["t_seco"] [s after liftoff] (mass budget; was 470.6)
+ASCENT_ARC_DEG = 16.77         # = flight.baseline()["phi_ins"] (16.77 deg on the 12-10 basis; 17.14 on 12-04, 15.50 Charlie)
+T_INS_S = 517.9                # SECO-1 = flight.baseline()["t_seco"] [s after liftoff] (12-10 basis; 525.1 on 12-04, 470.6 Charlie)
 MIN_COAST_MIN = 5.0            # minimum insertion -> impulsive-TMI coast used for the 2026-11-03 period [min]
 AZ_MIN, AZ_MAX = 37.0, 114.0   # range limits on the flight azimuth [deg]
 AZ_HOLD = 1.5                  # hold above AZ_MIN [deg]
 INC_MAX = 57.0                 # [deg]
 C3_MAX, DTH_MAX = 11.0, 170.0  # [km²/s²], transfer angle [deg]
-RESERVE_MS, ALLOW_MS = 250.0, 100.0
+RESERVE_MS, ALLOW_MS = 0.0, 100.0      # reserve removed 2026-12-10 (Mission.reserve_ms); was 250
 WINDOW_BUDGET_MS = 10.0
 SID_DEG_PER_S = 360.98564736629 / 86400.0
-TMI_LEAD_MIN = 0.744           # impulsive point - ignition, 0.736 / 0.744 / 0.752 min at C3 8.43 / 9.7 / 10.955
-                               # (mass budget, 2026-12-04; was 0.76 on Charlie's sizing)
+TMI_LEAD_MIN = 0.723           # impulsive point - ignition, 0.715 / 0.723 / 0.730 min at C3 8.43 / 9.7 / 10.955
+                               # (12-10 basis; 0.744 on 12-04, 0.76 on Charlie's sizing)
 
 R_P_KM = R_E_KM + H_PARK_KM
 P_MIN = 2 * np.pi * np.sqrt(R_P_KM**3 / MU_E_KM) / 60          # parking-orbit period [min]

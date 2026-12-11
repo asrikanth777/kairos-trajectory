@@ -1,0 +1,1025 @@
+{
+  "mission": {
+    "launch_epoch": "2033-04-06 00:00:00",
+    "transfer_time_days": 178.0,
+    "alternative_opportunity_year": 2035,
+    "reference": "Interplanetary Mission Design Handbook.pdf (user supplied; launch-window agreement reported by team)",
+    "customer_payload_kg": 4313.0,
+    "rfp_preliminary_c3_km2_s2": [
+      8.0,
+      11.0
+    ],
+    "cape_latitude_deg": 28.5,
+    "parking_altitude_km": 250.0,
+    "porkchop_launch_start": "2033-03-20 00:00:00",
+    "porkchop_launch_stop": "2033-05-10 00:00:00",
+    "porkchop_min_tof": 125.0,
+    "porkchop_max_tof": 225.0,
+    "porkchop_grid_step": "2d",
+    "gravity_loss_kms": 1.2776376501123918,
+    "drag_loss_kms": 0.04202896614460143,
+    "steering_loss_kms": 0.33164381243446006,
+    "n_mission_points": 10,
+    "show_point_indices": false,
+    "n_transfer_steps": 800,
+    "porkchop_display_span": 15.0,
+    "tmi_dv_display_span": 0.8,
+    "parking_i_display_max": 60.0,
+    "ascent_dv_display_span": 0.4,
+    "total_dv_display_span": 1.2,
+    "plot_c3_limit_km2_s2": 11.0
+  },
+  "engines": {
+    "raptor3": {
+      "name": "Raptor 3 (legacy assumptions)",
+      "mass_kg": 1525.0,
+      "thrust_N": 2452000.0,
+      "thrust_reference": "sea_level",
+      "effective_isp_s": 341.8,
+      "sl_isp_s": 327.0,
+      "vac_isp_s": 350.0,
+      "of_ratio": 3.6,
+      "minimum_throttle": 0.4,
+      "envelope_diameter_m": 1.3,
+      "gimbal_angle_deg": 5.8,
+      "engine_section_length_m": 3.1,
+      "source": "EngineConfigTester.py / TankSizing.py; preliminary"
+    },
+    "archimedes_vac": {
+      "name": "Archimedes Vacuum (legacy assumptions)",
+      "mass_kg": 1200.0,
+      "thrust_N": 890000.0,
+      "effective_isp_s": 365.0,
+      "sl_isp_s": 365.0,
+      "vac_isp_s": 365.0,
+      "of_ratio": 3.0,
+      "minimum_throttle": 0.65,
+      "envelope_diameter_m": 2.2,
+      "gimbal_angle_deg": 8.0,
+      "engine_section_length_m": 4.5,
+      "source": "EngineConfigTester.py / TankSizing.py; preliminary"
+    },
+    "merlin_vac": {
+      "name": "Merlin Vacuum",
+      "mass_kg": 470.0,
+      "thrust_N": 981000.0,
+      "effective_isp_s": 348.0,
+      "sl_isp_s": 348.0,
+      "vac_isp_s": 348.0,
+      "of_ratio": 2.37,
+      "minimum_throttle": 0.638,
+      "envelope_diameter_m": 2.2,
+      "gimbal_angle_deg": 8.0,
+      "engine_section_length_m": 4.5,
+      "source": "EngineConfigTester.py / TankSizing.py; preliminary"
+    }
+  },
+  "vehicle": {
+    "name": "Kairos legacy mass baseline",
+    "max_acceleration_g": 6.0,
+    "fairing_mass_kg": 0.0,
+    "fairing_jettison_altitude_m": 120000.0,
+    "stages": [
+      {
+        "engine": "raptor3",
+        "min_engine_count": 3,
+        "max_engine_count": 3,
+        "dry_mass_kg": 14758,
+        "residual_propellant_fraction": 0.0,
+        "burnout_autogenous_lox_kg": 792.8612959,
+        "burnout_autogenous_lch4_kg": 638.3036434,
+        "initial_ullage_mass_kg": 16.419,
+        "fuel_density_kg_m3": 447.4,
+        "oxidizer_density_kg_m3": 1123.0,
+        "min_initial_twr": 1.2,
+        "max_burn_time_s": 360.0
+      },
+      {
+        "engine": "archimedes_vac",
+        "min_engine_count": 1,
+        "max_engine_count": 1,
+        "dry_mass_kg": 5307,
+        "residual_propellant_fraction": 0.0,
+        "burnout_autogenous_lox_kg": 183.7491654,
+        "burnout_autogenous_lch4_kg": 161.8518598,
+        "initial_ullage_mass_kg": 5.64,
+        "fuel_density_kg_m3": 447.4,
+        "oxidizer_density_kg_m3": 1122.9,
+        "min_initial_twr": 0.0,
+        "max_burn_time_s": 960.0
+      }
+    ],
+    "tanks": {
+      "min_vehicle_diameter": 4.5,
+      "max_vehicle_diameter": 4.5,
+      "diameter_step": 0.1,
+      "schematic_vehicle_diameter": 4.5,
+      "ullage_fraction": [
+        [
+          0.04,
+          0.04
+        ],
+        [
+          0.06,
+          0.06
+        ]
+      ],
+      "tank_head_type": "2:1_ellipsoidal",
+      "use_common_bulkhead": [
+        true,
+        true
+      ],
+      "tank_order": [
+        [
+          "oxidizer",
+          "fuel"
+        ],
+        [
+          "oxidizer",
+          "fuel"
+        ]
+      ],
+      "common_bulkhead_bulge": [
+        "aft",
+        "aft"
+      ],
+      "intertank_length": [
+        0.5,
+        0.5
+      ],
+      "radial_allowance": [
+        0.0,
+        0.0
+      ],
+      "forward_skirt_length": [
+        2.0,
+        2.0
+      ],
+      "interstage_length": 1.0,
+      "payload_fairing_length": 13.1,
+      "engine_to_engine_clearance": 0.1,
+      "engine_to_wall_clearance": 0.1,
+      "tank_ullage_pressure_diff_bar": [
+        [
+          3.0,
+          3.0
+        ],
+        [
+          3.0,
+          3.0
+        ]
+      ]
+    },
+    "mass_properties": {
+      "dry_cg_fraction": [
+        0.5,
+        0.5
+      ],
+      "payload_fairing_cg_fraction": 0.45,
+      "nose_fraction": 0.35,
+      "integration_cells": 4096,
+      "history_samples": 101
+    },
+    "propellant_losses": {
+      "coast_lox_boiloff_kg": 0.0,
+      "coast_lch4_boiloff_kg": 0.0,
+      "chilldown_lox_kg": 5.0,
+      "chilldown_lch4_kg": 5.0
+    }
+  },
+  "analysis": {
+    "dv_source": "bounded-window",
+    "fixed_total_dv_m_s": 13250.0,
+    "reserve_dv_m_s": 250.0,
+    "optimizer_starts": 32,
+    "load_analysis_time_steps": 1200,
+    "print_every_nth_row": 1,
+    "make_plots": true,
+    "ascent_iteration": {
+      "enabled": true,
+      "max_iterations": 100,
+      "loss_tolerance_m_s": 2.0,
+      "mass_relative_tolerance": 0.001,
+      "relaxation": 0.5,
+      "model": {
+        "variable_s1_isp": true,
+        "drag_coefficient": 0.5,
+        "max_q_enabled": true,
+        "max_dynamic_pressure_kpa": 35.0,
+        "max_q_response_time_s": 2.0,
+        "atmosphere_model": "us_standard_1976",
+        "sea_level_density_kg_m3": 1.225,
+        "density_scale_height_m": 8500.0,
+        "vertical_hold_s": 8.0,
+        "pitch_lower_bounds_deg": [
+          0.0,
+          -30.0
+        ],
+        "pitch_upper_bounds_deg": [
+          70.0,
+          30.0
+        ],
+        "target_max_evaluations": 60,
+        "altitude_tolerance_m": 100.0,
+        "radial_velocity_tolerance_m_s": 1.0,
+        "integration_max_step_s": 3.0,
+        "integration_rtol": 2e-07,
+        "history_step_s": 1.0
+      },
+      "finite_tmi": {
+        "enabled": true,
+        "max_sizing_iterations": 10,
+        "sizing_tolerance_m_s": 0.001,
+        "vinf_tolerance_m_s": 0.1,
+        "target_max_evaluations": 80,
+        "max_burn_time_s": 600.0,
+        "steering_limit_deg": 15.0,
+        "minimum_altitude_m": 200000.0,
+        "integration_max_step_s": 2.0,
+        "history_step_s": 1.0
+      }
+    },
+    "bounded_window": {
+      "window_start": "2033-03-20",
+      "window_stop": "2033-05-10",
+      "c3_max_km2_s2": 11.0
+    },
+    "mass_porkchop": {
+      "dv_bin_m_s": 5.0,
+      "contour_step_tonnes": 25.0,
+      "window_start": "2033-03-20",
+      "window_stop": "2033-05-10"
+    }
+  },
+  "sdr_basis": {
+    "launch_window": {
+      "selection": "2033 opportunity surrounding April minimum C3",
+      "c3_max_km2_s2": 11.0,
+      "date_eligibility": "at least one permitted arrival has C3 <= limit",
+      "pair_eligibility": "the actual selected departure-arrival pair has C3 <= limit",
+      "force_symmetric_dates": false,
+      "boundary_policy": "expand search until passing region is bounded; refine crossings",
+      "tof_policy": "existing 125-225 days is provisional and must be checked for truncation",
+      "search_start": "2033-02-01 00:00:00",
+      "search_stop": "2033-07-01 00:00:00",
+      "search_min_tof_days": 90.0,
+      "search_max_tof_days": 400.0,
+      "search_step": "2d"
+    },
+    "orbital_hold": {
+      "nominal_max_revolutions": 1.0,
+      "contingency_total_max_revolutions": 2.0,
+      "clock_start": "parking orbit insertion cutoff",
+      "clock_stop": "TMI ignition",
+      "extra_revolution_retargeting_required": true
+    },
+    "ground_hold": {
+      "classification": "proposed SDR engineering allocation, not an established operations requirement",
+      "disconnected_design_hold_s": 3600.0,
+      "sensitivity_hold_s": [
+        1800.0,
+        3600.0,
+        7200.0
+      ],
+      "clock_start": "loss of effective propellant replenishment/thermal conditioning",
+      "replenishment_credit_after_clock_start": false,
+      "overrun_action": "scrub/reconnect/recondition; procedure TBD"
+    },
+    "engine_inlet_screening": {
+      "classification": "engineering screening assumptions; not SpaceX/Rocket Lab specifications",
+      "applies_to": [
+        "Raptor 3 LOX",
+        "Raptor 3 methane",
+        "Archimedes Vacuum LOX",
+        "Archimedes Vacuum methane"
+      ],
+      "pressure_location": "engine supply flange; static absolute pressure for preliminary screening",
+      "baseline_inlet_floor_bar_abs": 5.0,
+      "inlet_floor_sensitivity_bar_abs": [
+        3.0,
+        5.0,
+        8.0
+      ],
+      "baseline_margin_above_vapor_pressure_bar": 2.0,
+      "vapor_margin_sensitivity_bar": [
+        1.0,
+        2.0,
+        4.0
+      ],
+      "upstream_feed_loss_allocation_bar": 0.5,
+      "regulation_transient_allocation_bar": 0.5,
+      "restart_hydrostatic_credit_bar": 0.0,
+      "rule": "inlet target = max(floor, vapor pressure at local liquid temperature + vapor margin); tank minimum = inlet target + upstream losses + regulation allowance - justified head"
+    },
+    "liquid_temperature_screening": {
+      "fuel_baseline_K": 111.7,
+      "oxidizer_baseline_K": 90.2,
+      "fuel_K": [
+        100.0,
+        111.7,
+        130.0,
+        150.0
+      ],
+      "oxidizer_K": [
+        80.0,
+        90.2,
+        110.0,
+        130.0
+      ]
+    }
+  },
+  "materials": {
+    "schema_version": 1,
+    "sources": {
+      "outokumpu_core": {
+        "title": "Outokumpu Core range datasheet",
+        "url": "https://www.outokumpu.com/en/products/product-ranges/-/media/files/products/core/outokumpu-core-range-datasheet.pdf",
+        "accessed": "2026-09-16"
+      },
+      "nist_304l": {
+        "title": "NIST cryogenic properties: 304L Stainless (UNS S30403)",
+        "url": "https://trc.nist.gov/cryogenics/materials/304LStainless/304LStainless_rev.htm",
+        "accessed": "2026-09-16"
+      }
+    },
+    "materials": {
+      "al2195_t8": {
+        "name": "2195-T8 Al-Li",
+        "alloy": "2195",
+        "condition": "T8; final fabrication condition unresolved",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "Specify stock, orientation and final weld condition; no numerical allowables verified yet.",
+        "research_leads": [
+          "https://ntrs.nasa.gov/citations/20160008018"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "al2219_t8x": {
+        "name": "2219-T8x Al-Cu",
+        "alloy": "2219",
+        "condition": "Unresolved: select exact T8x temper",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "T8x is a trade label. Do not mix T81 and T87 data.",
+        "research_leads": [
+          "https://www.nist.gov/publications/aluminum-alloys-als-cryogenic-tanks-comparative-measurements-cryogenic-mechanical"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "al2050_series": {
+        "name": "2050-series Al-Li",
+        "alloy": "2050",
+        "condition": "Unresolved: select exact temper; T84 is a research candidate",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "Research lead is thick 2050-T84 plate; applicability to thin tank stock needs checking.",
+        "research_leads": [
+          "https://ntrs.nasa.gov/citations/20160010564"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "ss304l": {
+        "name": "304L Stainless",
+        "alloy": "304L / UNS S30403",
+        "condition": "Final delivered and fabricated condition unresolved",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "Ambient nominal data and grade-level conductivity fit; no mechanical allowables.",
+        "research_leads": [
+          "https://trc.nist.gov/cryogenics/materials/304LStainless/304LStainless_rev.htm"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              7900.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              200000000000.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "sourced",
+            "model": "log10_polynomial",
+            "temperature_range_K": [
+              4.0,
+              300.0
+            ],
+            "coefficients": [
+              -1.4087,
+              1.3982,
+              0.2543,
+              -0.626,
+              0.2334,
+              0.4256,
+              -0.4658,
+              0.165,
+              -0.0199
+            ],
+            "source": "nist_304l",
+            "locator": "Thermal Conductivity coefficient table, a through i",
+            "basis": "Empirical curve fit",
+            "applicability": "Grade-level thermal data; stock and weld dependence unresolved. Limited to data range 4-300 K although equation range is 1-300 K.",
+            "uncertainty": "2% curve-fit error relative to data; not total uncertainty or a confidence interval."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              500.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "ss301": {
+        "name": "301 Stainless",
+        "alloy": "301 / UNS S30100",
+        "condition": "Unresolved: annealed or specified cold-work state",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "Separate from 301LN; parent cold-work strength cannot be assigned to welds.",
+        "research_leads": [
+          "https://www.outokumpu.com/en/products/product-ranges/-/media/files/products/core/outokumpu-core-range-datasheet.pdf"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              7900.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              200000000000.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              15.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              500.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "ss301ln": {
+        "name": "301LN Stainless",
+        "alloy": "301LN / UNS S30153",
+        "condition": "Unresolved: annealed or specified cold-work state",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "Separate from 301; parent cold-work strength cannot be assigned to welds.",
+        "research_leads": [
+          "https://www.outokumpu.com/en/products/product-ranges/-/media/files/products/core/outokumpu-core-range-datasheet.pdf"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              7900.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              200000000000.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              15.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "sourced",
+            "model": "table",
+            "temperature_K": [
+              293.15
+            ],
+            "values": [
+              500.0
+            ],
+            "interpolation": "none",
+            "source": "outokumpu_core",
+            "locator": "PDF page 10, Physical properties metric table, exact grade row",
+            "basis": "Manufacturer nominal physical property, not design allowable",
+            "applicability": "Ambient screening only. Density treated as ambient reference; its column does not separately specify temperature. Other properties explicitly at 20 C. No cryogenic extrapolation.",
+            "uncertainty": "Not quantified by source; do not assume zero."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      },
+      "ss316l": {
+        "name": "316L Stainless",
+        "alloy": "316L / UNS S31603",
+        "condition": "Final delivered and fabricated condition unresolved",
+        "product_form": "Unresolved: select sheet, strip or plate",
+        "orientation": "Unresolved: specify mechanical test direction",
+        "thickness_scope": "Unresolved: select stock and qualified thickness range",
+        "weld_process": "Unresolved: process, filler, joint and post-weld treatment",
+        "notes": "NIST index includes 316; do not silently substitute 316 data for 316L.",
+        "research_leads": [
+          "https://trc.nist.gov/cryogenics/materials/materialproperties.htm"
+        ],
+        "properties": {
+          "density": {
+            "unit": "kg/m3",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "youngs_modulus": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "poisson_ratio": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "parent_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_yield_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "weld_ultimate_strength": {
+            "unit": "Pa",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "parent_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "weld_fracture_toughness": {
+            "unit": "Pa*sqrt(m)",
+            "status": "missing",
+            "reason": "Need weld/HAZ governing data for process, filler, thickness, orientation and post-weld condition; no generic efficiency assumed."
+          },
+          "thermal_conductivity": {
+            "unit": "W/(m*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "specific_heat": {
+            "unit": "J/(kg*K)",
+            "status": "missing",
+            "reason": "Need exact-condition sourced values, temperature coverage and applicability limits."
+          },
+          "thermal_strain": {
+            "unit": "1",
+            "status": "missing",
+            "reason": "Need integrated (L(T)-L(T_ref))/L(T_ref) and reference temperature; ambient CTE is not cryogenic contraction."
+          }
+        }
+      }
+    }
+  }
+}

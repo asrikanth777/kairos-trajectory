@@ -26,13 +26,16 @@ class Mission:
     pitchover: PitchOver | None = PitchOver()  # finite pitch-over (baseline since 2026-11-24, docs/pitchover_2026-11-24.md);
                                          # None = the original instantaneous kick (golden regression, engine-out studies)
     t_stage_s: float = 4.0               # MECO -> stage-2 ignition coast (placeholder)
-    reserve_ms: float = 250.0            # Charlie's reserve, held in the propellant left at TECO
-    loss_allow_ms: float = 100.0         # unmodelled-loss allowance
+    reserve_ms: float = 0.0              # reserve held at TECO: removed 2026-12-10 (Adi); was Charlie's 250 m/s
+    loss_allow_ms: float = 100.0         # unmodelled-loss allowance (mandatory in every case, Adi 2026-12-10)
+    disp_3sigma_ms: float = 232.0        # 3 x SD of the reopt dispersion MC, Apr 6, k = 3 (2026-12-10, 200 samples, SD 77.5;
+                                         # 263 on the old basis); results/AE443_DispersionsPO_summary.csv
     yaw_basis: str = "stage2"            # yaw-penalty denominator: "stage2" (stage-2 speed gain) or "full"
     frame: str = "inertial"              # "inertial" (baseline) or "earth" (old Earth-relative stage 1, comparison)
     atm: str = "us76"                    # key into kairos.atmosphere.MODELS
     q_fm_jettison_Wm2: float = 1135.0    # fairing jettison when ½ρV³ drops below this (assumed criterion)
-    q_limit_Pa: float | None = None      # stage-1 max-q throttle (kairos.stage1.throttle_q); None = off (baseline)
+    q_limit_Pa: float | None = 35e3      # stage-1 max-q throttle (kairos.stage1.throttle_q), baseline since 2026-12-10;
+                                         # None = off (legacy / regression tests)
     throttle_min: float = 0.4            # throttle floor, fraction of stage max thrust (Raptor 3 minimum, CDR config)
     q_hold_tau_s: float = 1.0            # q-hold law: commanded dq/dt = (q_limit - q) / tau (assumed)
     t_sep_delay_s: float = 60.0          # spacecraft separation after TECO (placeholder)
@@ -74,3 +77,13 @@ class Mission:
 
     def replace(self, **kw):
         return replace(self, **kw)
+
+
+# Mission settings of the baseline before 2026-12-10 (250 m/s reserve, no max-q throttle): regression tests that pin
+# numbers on Charlie's vehicle or the old basis use legacy_mission(...) instead of Mission(...).
+LEGACY = dict(reserve_ms=250.0, q_limit_Pa=None)
+
+
+def legacy_mission(**kw):
+    """Mission(**kw) with the pre-2026-12-10 defaults (LEGACY) unless kw overrides them."""
+    return Mission(**{**LEGACY, **kw})

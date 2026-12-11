@@ -28,6 +28,7 @@ from kairos.mission import Mission  # noqa: E402
 from kairos.vehicle import baseline_vehicle  # noqa: E402
 
 N_WORKERS = int(os.environ.get("KAIROS_WORKERS", 8))
+N_FIXED = 1000                # samples per day, fixed (open-loop) mode
 RES = ROOT / "results"
 LAND_JSON = ROOT / "data" / "reference" / "land_ne50m_atlantic.json"
 KEYS = ["isp1", "isp2", "thr1", "thr2", "cd", "dry1", "dry2"]
@@ -68,10 +69,13 @@ def job(spec):
 
 def main():
     mc = pd.read_csv(RES / "AE443_DispersionsPO_samples.csv")
-    mc = mc[(mc["mode"] == "reopt") & (mc.k_sigma == 3)]
+    mc = mc[mc.k_sigma == 3]
+    fx, mc = mc[mc["mode"] == "fixed"], mc[mc["mode"] == "reopt"]
     iipd = pd.read_csv(RES / "AE443_IIP_daily.csv").set_index("date")
     specs = []
-    base = mc[mc.case == "Apr 6"].sort_values("i")
+    # fixed mode: the first N_FIXED fixed-policy draws of Apr 6 (2026-12-10: the MC has 200 reopt / 2,000 fixed samples per
+    # case; the perturbation draws are the same, only the stage-1 rate differs, which the fixed mode does not use)
+    base = (fx if len(fx) else mc)[lambda d: d.case == "Apr 6"].sort_values("i").head(N_FIXED)
     rows_fixed = [(int(r.i), {k: float(getattr(r, k)) for k in KEYS}, np.nan) for r in base.itertuples()]
     for date, d in iipd.iterrows():
         for j in range(0, len(rows_fixed), 100):

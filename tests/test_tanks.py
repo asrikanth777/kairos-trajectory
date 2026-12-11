@@ -46,7 +46,8 @@ def test_history_against_flight(tables):
     from kairos.mission import Mission
     from kairos.sizing import CH
     from kairos.vehicle import charlie_vehicle
-    g = flight.baseline(charlie_vehicle(), Mission())   # kairos.tanks is still built on Charlie's loads (CH)
+    from kairos.mission import legacy_mission
+    g = flight.baseline(charlie_vehicle(), legacy_mission())   # Charlie's loads (CH); pre-2026-12-10 mission (no throttle)
     df = tanks.history(g, tables, dt=0.5)
     s1, asc, tmi = (df[df.phase == p] for p in ("S1 burn", "S2 ascent", "TMI"))
     assert s1.n_axial.iloc[0] == pytest.approx(CH["S1_TWR0"], abs=1e-3)

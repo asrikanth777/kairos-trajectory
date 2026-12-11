@@ -150,7 +150,7 @@ class Vehicle:
 # Fairing jettison on the budget baseline [s after stage-2 ignition]: where ½ρV³ falls to Mission.q_fm_jettison_Wm2
 # (1,135 W/m²) on the baseline flight (Apr 6, C3 8.43), found by iterating fly -> F["FAIR_T2_BASE"]; held fixed for
 # all days and variants (assumption; tests/test_sizing.py checks it against the baseline flight).
-FAIRING_JETTISON_S2_S = 23.86
+FAIRING_JETTISON_S2_S = 24.636449142778133   # 12-10 basis with the 35 kPa throttle (23.86 on the 12-04 basis)
 
 # Stage-2 (Archimedes) throttle floor on the budget vehicle: CDR sizing run config engines.archimedes_vac.minimum_throttle
 # (0.65; also scripts/requirements_sheet.py). Added 2026-12-10 (Adi): the 6 g cap cannot be held below m = 0.65·T2/a_cap.
@@ -163,7 +163,16 @@ def charlie_vehicle():
     return Vehicle.from_sizing()
 
 
-def baseline_vehicle():
-    """The team baseline since 2026-12-04: the bottom-up mass budget (sizing.BUDGET) with the 617 kg fairing dropped
-    FAIRING_JETTISON_S2_S after stage-2 ignition, Charlie's engines, generic aero, 6 g cap."""
+def bare_vehicle():
+    """The budget vehicle without propellant effects: sizing.BUDGET (12-10 sheet) with the 175 kg fairing dropped
+    FAIRING_JETTISON_S2_S after stage-2 ignition, Charlie's engines (stage-2 throttle floor 0.65), generic aero, 6 g cap.
+    Use for studies of the effects themselves (scripts/prop_effects*.py)."""
     return Vehicle.from_budget()
+
+
+def baseline_vehicle():
+    """The team baseline since 2026-12-10: bare_vehicle() with the propellant effects booked (kairos.prop_effects
+    defaults: autogenous pressurant gas, collapse factors 1.0, load biased to deplete both tanks; chilldown 5 + 5 kg
+    before TMI; closed-tank coast). Liftoff mass = the budget GLOW."""
+    from kairos import prop_effects
+    return prop_effects.apply(bare_vehicle())

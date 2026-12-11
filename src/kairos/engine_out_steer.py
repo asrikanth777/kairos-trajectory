@@ -91,8 +91,8 @@ def _accels(H, veh, mis, frac=ENGINES_OUT_FRAC):
     velocity (vr_i, vt_i), gravity gr [m/s^2], in the polar frame, reconstructed from the history."""
     T1 = veh.s1.engine.thrust_N
     r, vr, vt, m = H["r"], H["vr"], H["vt"], H["m"]
-    T_max = np.where(H["t"] < H["t_fail"] - 1e-9, T1, frac * T1)
-    T = np.minimum(T_max, veh.a_cap * m)
+    from kairos.stage1 import thrust_history
+    T = thrust_history(H, veh, mis, frac)               # flown thrust (max-q throttle included)
     D = H["q"] * veh.aero.s_ref * veh.aero.cd(H["mach"])
     vta = vt - H["w_in"] * r
     Va = np.hypot(vr, vta)
@@ -119,9 +119,12 @@ def loss_budget(H, veh, mis, frac=ENGINES_OUT_FRAC):
     dt = np.diff(t)
     seg = dt > 0
     trap = lambda y: float(np.sum(0.5 * (y[1:] + y[:-1]) * dt * seg))
-    lvl = np.where(t[:-1] < H["t_fail"] - 1e-9, 1.0, frac) * veh.s1.engine.thrust_N
-    aT0 = np.minimum(lvl, veh.a_cap * A["m"][:-1]) / A["m"][:-1]
-    aT1 = np.minimum(lvl, veh.a_cap * A["m"][1:]) / A["m"][1:]
+    if mis.q_limit_Pa is None:
+        lvl = np.where(t[:-1] < H["t_fail"] - 1e-9, 1.0, frac) * veh.s1.engine.thrust_N
+        aT0 = np.minimum(lvl, veh.a_cap * A["m"][:-1]) / A["m"][:-1]
+        aT1 = np.minimum(lvl, veh.a_cap * A["m"][1:]) / A["m"][1:]
+    else:                                               # flown thrust (max-q throttle), sample values
+        aT0, aT1 = A["T"][:-1] / A["m"][:-1], A["T"][1:] / A["m"][1:]
     trap2 = lambda y0, y1: float(np.sum(0.5 * (y0 + y1) * dt * seg))
     out = dict(ideal=trap2(aT0, aT1), gravity=trap(A["gr"] * A["vr_i"]), drag=trap(A["D"] / A["m"] * cos_ai),
                steering=trap2(aT0 * (1.0 - cos_ti[:-1]), aT1 * (1.0 - cos_ti[1:])),

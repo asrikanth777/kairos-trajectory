@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from kairos import flight, prop_effects as pe          # noqa: E402
 from kairos.mission import Mission                     # noqa: E402
-from kairos.vehicle import baseline_vehicle            # noqa: E402
+from kairos.vehicle import bare_vehicle as baseline_vehicle   # noqa: E402  (effects booked here, not in it)
 
 DAYS = {"Apr 6": ("2033-04-06", None), "Apr 26": ("2033-04-26", None), "C3 11": ("2033-04-06", 11.0)}
 HC = pe.HandCalc()

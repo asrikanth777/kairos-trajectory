@@ -11,8 +11,9 @@ def trap(y_, x_):
 
 def stage1(H, veh, mis):
     """(ideal, gravity, drag, steering, closure residual) [m/s] for a nominal stage-1 history (kairos.stage1.fly)."""
-    T1, mu = veh.s1.engine.thrust_N, mis.earth.mu
-    aT = np.minimum(T1, veh.a_cap * H["m"]) / H["m"]
+    from kairos.stage1 import thrust_history
+    mu = mis.earth.mu
+    aT = thrust_history(H, veh, mis) / H["m"]      # flown thrust (max-q throttle included)
     gi = np.arctan2(H["vr"], H["vt"])
     vta = H["vt"] - H["w_in"] * H["r"]
     atm, aero = mis.atmosphere, veh.aero
