@@ -218,6 +218,11 @@ def edits(v):
                                 f"then separation).")
     R["TRAJ-T0-002"] = f"TECO time on the {BASIS}."
 
+    E["TRAJ-MSN-002"] = dict(notes="RFP says 2034 opportunity (LV-001) and 2034 first launch (LV-026); 2033 departure season "
+                                   "accepted by the instructor (Adi, confirmed 2026-12-12). Flag the schedule impact "
+                                   "to the LV-026 owner.")
+    R["TRAJ-MSN-002"] = "Instructor agreement on the 2033 season confirmed (Adi 2026-12-12)."
+
     E["TRAJ-MSN-003"] = dict(notes=f"RLA {v['rla0']:.1f}° vs handbook 271° (≈ 4 min launch time per degree): check "
                                    f"handbook frame.")
     R["TRAJ-MSN-003"] = "RLA from the current daily CSV."
@@ -371,8 +376,10 @@ def edits(v):
             f"(flight.baseline, {BASIS}; two-body hyperbola): 3σ C3 ±{v['tmi_c3_3s']:.3f} km²/s², asymptote direction "
             f"±{v['tmi_dir_3s']:.3f}°; along-track dominates ({v['tmi_c3_along']:.4f} km²/s² and "
             f"{v['tmi_dir_along']:.3f}° per m/s).",
+        src="Derived: LV-001, LV-003 (the RFP sets no TMI accuracy; ICD App. A4 is payload attach and separation)",
         notes=f"σ = {v['tmi_sig']:.0f} m/s is the TMI planning value (Adi 2026-12-02), the same value the "
-              f"planetary-protection bias uses (TRAJ-DSP-003).")
+              f"planetary-protection bias uses (TRAJ-DSP-003). Derived from the assumed σ, so not an independent "
+              f"check: replace with the customer's TCM-1 budget or GNC's achievable σ when available.")
     R["TRAJ-TMI-003"] = "[TBD] closed from the 1 m/s planning injection error (Adi 2026-12-02) on the 12-10 TECO state."
 
     E["GNC-007"] = dict(
@@ -487,6 +494,19 @@ def disposal_rows(v):
         ver=f"Bias solved per day (results/AE443_PP_allocation.csv): {a.bias_km.min():,.0f}–{a.bias_km.max():,.0f} km "
             f"in the B-plane; spacecraft removal {a.dv_bias_ms.min():.1f}–{a.dv_bias_ms.max():.1f} m/s. n-body check: "
             f"{sci(wf.first_P_nbody, 2)} on {wf.date} (the narrow axis is wider in n-body than in the linear design).")
+    E["TRAJ-DSP-005"] = dict(
+        req="After spacecraft separation, the upper stage shall be passivated: residual propellant and pressurant "
+            "vented, batteries discharged and all stored energy sources depleted.",
+        ver="Inspection / analysis of the vent and battery design (Propulsion, Avionics). Trajectory: no stage "
+            "manoeuvre is credited in the planetary-protection bias (TRAJ-DSP-003); vent impulse assumed too small "
+            "to undo the bias (to confirm with a vent rate from Propulsion).",
+        src="NASA-STD-8719.14C Req. 4.4-2 (passivation); TRAJ-DSP-002, TRAJ-DSP-003",
+        notes="Reworded 2026-12-11 (Adi): the stage is safed after mission completion; no CCAM / blowdown Δv "
+              "required, so no RCS data needed.")
+    E["TRAJ-DSP-006"] = dict(
+        notes="Not yet analysed: NASA DAS run planned (stage 2 + PAF + attached spacecraft, 250 km parking orbit). "
+              "An uncontrolled re-entry of this mass is expected to exceed 1:10,000; if confirmed, the requirement "
+              "needs a mitigation (controlled deorbit on an abandoned TMI, or a risk weighted by P(restart failure)).")
     return E
 
 
@@ -555,7 +575,6 @@ REMOVE = {
     "GNC-004": "Removed (Adi 2026-12-11): no insertion-accuracy value from our analysis (ideal guidance, no navigation "
                "or cutoff error model).",
     "GNC-013": "Removed (Adi 2026-12-11): loop rate needs bending-mode frequencies, not available.",
-    "TRAJ-DSP-005": "Removed (Adi 2026-12-11): CCAM / blowdown Δv needs propulsion RCS data, not available.",
 }
 
 DECISIONS = [
@@ -569,7 +588,9 @@ DECISIONS = [
     ("TRAJ-DSP-002", "Planetary-protection budget split (5 / 2 / 3 × 10⁻⁵) is a trajectory proposal, not agreed."),
     ("TRAJ-TMI-003", "Closed from the 1 m/s planning injection error; customer acceptance of the accuracy still to "
                      "confirm."),
-    ("Removed", "GNC-004, GNC-013 and TRAJ-DSP-005 (no value available); see the Changes rows."),
+    ("Removed", "GNC-004 and GNC-013 (no value available); see the Changes rows. TRAJ-DSP-005 reworded to passivation."),
+    ("TRAJ-DSP-002", "8 May: first encounter (n-body) 8.2×10⁻⁵ + 50-year term 3.5×10⁻⁵ = 1.2×10⁻⁴ > 1×10⁻⁴; increase the 8 May bias and rerun pp_longterm."),
+    ("TRAJ-DSP-006", "NASA DAS run not done; uncontrolled re-entry of stage 2 + spacecraft likely exceeds 1:10,000."),
 ]
 
 

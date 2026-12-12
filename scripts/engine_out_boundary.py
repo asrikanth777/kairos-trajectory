@@ -16,6 +16,15 @@ highest C3, low inclination). Failure times T_FAILS (extended automatically by +
 
 Outputs: results/AE443_EngineOut_boundary_runs.csv, results/AE443_EngineOut_boundary.csv
 Usage (repo root): python scripts/engine_out_boundary.py [--workers N]
+
+Variant runs (what-if, outputs tagged, baseline files untouched; added 2026-12-12):
+  --fairing-kg M   fairing mass [kg] (jettison time unchanged, vehicle.FAIRING_JETTISON_S2_S)
+  --h-km H         parking altitude [km] (Mission.h_target_m)
+  --worst-only     worst nominal day only
+  --tfails a,b,c   failure times [s]       --programs lintan[,knots]
+  --day-tfails "2033-04-26:35,37.5;2033-04-06:30,32.5"   per-day failure times (lean bracket; overrides --tfails)
+  --tag NAME       outputs results/AE443_EngineOut_boundary[_runs]_NAME.csv
+  Limit: the finite-burn TMI loss (kairos.tmi.fb_loss) comes from the 250 km tables at any --h-km.
 """
 import multiprocessing as mp
 import os
@@ -32,13 +41,39 @@ sys.path.insert(0, str(ROOT / "src"))
 from kairos import engine_out as eo, engine_out_steer as es, engine_out_tables as eot, flight, stage1, trim  # noqa: E402
 from kairos.mission import Mission                                                      # noqa: E402
 from kairos.tmi import fb_loss                                                          # noqa: E402
-from kairos.vehicle import baseline_vehicle                                             # noqa: E402
+from functools import partial                                                           # noqa: E402
+
+from kairos.vehicle import FAIRING_JETTISON_S2_S                                        # noqa: E402
+from kairos.vehicle import baseline_vehicle as _baseline_vehicle                        # noqa: E402
+from kairos import mission as _mission_mod                                              # noqa: E402
+
+
+def _arg(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+FAIRING_KG = float(_arg("--fairing-kg")) if _arg("--fairing-kg") else None
+H_KM = float(_arg("--h-km")) if _arg("--h-km") else None
+WORST_ONLY = "--worst-only" in sys.argv
+TAG = _arg("--tag")
+
+
+def baseline_vehicle():
+    """Baseline vehicle, or the --fairing-kg variant."""
+    v = _baseline_vehicle()
+    return v if FAIRING_KG is None else v.with_fairing(FAIRING_KG, FAIRING_JETTISON_S2_S)
+
+
+Mission = _mission_mod.Mission if H_KM is None else partial(_mission_mod.Mission, h_target_m=H_KM * 1e3)
 
 RES = ROOT / "results"
-OUT_RUNS, OUT = RES / "AE443_EngineOut_boundary_runs.csv", RES / "AE443_EngineOut_boundary.csv"
+_sfx = f"_{TAG}" if TAG else ""
+OUT_RUNS, OUT = RES / f"AE443_EngineOut_boundary_runs{_sfx}.csv", RES / f"AE443_EngineOut_boundary{_sfx}.csv"
 WORKERS = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else max(1, int(0.8 * os.cpu_count()))
-T_FAILS = (30.0, 32.5, 35.0)
-PROGRAMS = ("lintan", "knots")
+T_FAILS = tuple(float(x) for x in _arg("--tfails").split(",")) if _arg("--tfails") else (30.0, 32.5, 35.0)
+PROGRAMS = tuple(_arg("--programs").split(",")) if _arg("--programs") else ("lintan", "knots")
+DAY_TFAILS = ({k: [float(x) for x in v.split(",")] for k, v in (kv.split(":") for kv in _arg("--day-tfails").split(";"))}
+              if _arg("--day-tfails") else {})
 QA, AM = float(eot.HEADLINE[0]), eot.HEADLINE[1]
 ALLOW = Mission().loss_allow_ms
 
@@ -48,7 +83,7 @@ def days():
     p = d[d.in_period]
     worst = p.loc[p.margin_beyond_TMI_ms.idxmin(), "date"]
     out = {}
-    for date in dict.fromkeys([worst, "2033-04-06", p.date.max()]):
+    for date in dict.fromkeys([worst] if WORST_ONLY else [worst, "2033-04-06", p.date.max()]):
         r = d.set_index("date").loc[date]
         out[date] = dict(case=date, inc_deg=float(r.inc_deg), c3=float(r.C3_km2s2))
     return out, worst
@@ -63,6 +98,7 @@ def init(*_):
     import matplotlib
     matplotlib.use("Agg")
     es._VEH = baseline_vehicle()
+    es.Mission = Mission                    # variant parking altitude reaches the engine-out jobs
     flight.baseline_guess()
 
 
@@ -99,7 +135,7 @@ def main():
         nom[n["case"]] = n
         print(f"nominal {n['case']}: kick {n['kick_deg']:.4f} deg, margin after TMI {n['margin_after_TMI_ms']:+.1f}, "
               f"MECO T+{n['t_bo_s']:.1f} s", flush=True)
-    rows, tfs = [], {c: list(T_FAILS) for c in D}
+    rows, tfs = [], {c: list(DAY_TFAILS.get(c, T_FAILS)) for c in D}
     with mp.get_context("spawn").Pool(WORKERS, initializer=init) as pool:
         todo = [(c, tf) for c in D for tf in tfs[c]]
         for _ in range(4):                                   # extend the bracket if the boundary is outside it

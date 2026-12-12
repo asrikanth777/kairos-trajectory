@@ -1,0 +1,206 @@
+{
+ "generated_by": "scripts/fairing_impact.py",
+ "n_days": 48,
+ "days": "2033-04-06 .. 2033-05-23",
+ "model": {
+  "beta_cases_kgm2": [
+   4.047,
+   8.095,
+   80.949
+  ],
+  "beta_nominal_kgm2": 8.095,
+  "dv_sep_ms": 2.0,
+  "wind": "KSC scalar 95 % envelope (NASA/TM-2008-215633 Table 2-72) at every altitude, from 16 directions; ASSUMED valid at the drop zone",
+  "half_mass_kg": 236.1
+ },
+ "apr6_jettison": {
+  "t_s": 185.18050158933977,
+  "h_km": 110.21674087393563,
+  "v_inertial_ms": 3442.262166910073,
+  "gamma_inertial_deg": 16.193272417598692
+ },
+ "apr6": [
+  {
+   "case": "vacuum IIP",
+   "lat_gd_deg": 37.33794222266154,
+   "lon_deg": -72.81367716484736,
+   "downrange_km": 1211.556387157241,
+   "t_fall_s": 334.50725641989754,
+   "t_impact_s": 519.6877580092373,
+   "v_impact_ms": 3506.8101437028936,
+   "dist_to_land_km": 224.63863828811418,
+   "nearest_land": "United States of America",
+   "dist_to_s1_nominal_km": 111.8927588905921
+  },
+  {
+   "case": "beta 4.047",
+   "lat_gd_deg": 36.64064550150891,
+   "lon_deg": -73.58192879590922,
+   "downrange_km": 1108.3934824338228,
+   "t_fall_s": 2183.6260683790692,
+   "t_impact_s": 2368.806569968409,
+   "v_impact_ms": 8.03842526110121,
+   "q_max_Pa": 449.550346802623,
+   "t_below_30km_s": 1709.9979003268152,
+   "apogee_km": 169.85710902158544,
+   "short_of_vacuum_km": 103.2833552541745,
+   "dist_to_land_km": 196.45298793553818,
+   "nearest_land": "United States of America",
+   "dist_to_s1_nominal_km": 9.662459272154534,
+   "halves_apart_km": 1.1669354681057946,
+   "wind_max_shift_km": 84.21536543933627,
+   "wind_min_dist_to_land_km": 112.69561886099267,
+   "wind_max_toward_land_km": 83.75736907454551,
+   "wind_worst_from_deg": 67.5
+  },
+  {
+   "case": "beta 8.095",
+   "lat_gd_deg": 36.725959231281266,
+   "lon_deg": -73.48923931234967,
+   "downrange_km": 1120.9606064104519,
+   "t_fall_s": 1622.0496364379426,
+   "t_impact_s": 1807.2301380272825,
+   "v_impact_ms": 11.37058318711861,
+   "q_max_Pa": 875.0603456459085,
+   "t_below_30km_s": 1206.3307902217073,
+   "apogee_km": 169.87670253693125,
+   "short_of_vacuum_km": 90.7012708263296,
+   "dist_to_land_km": 207.72828725063638,
+   "nearest_land": "United States of America",
+   "dist_to_s1_nominal_km": 21.582752157630445,
+   "halves_apart_km": 1.183244095663673,
+   "wind_max_shift_km": 58.769819040724066,
+   "wind_min_dist_to_land_km": 149.6398765834029,
+   "wind_max_toward_land_km": 58.08841066723349,
+   "wind_worst_from_deg": 67.5
+  },
+  {
+   "case": "beta 80.949",
+   "lat_gd_deg": 36.97378107151769,
+   "lon_deg": -73.21787936956284,
+   "downrange_km": 1157.5555157944461,
+   "t_fall_s": 701.4133036649966,
+   "t_impact_s": 886.5938052543364,
+   "v_impact_ms": 36.06068698810722,
+   "q_max_Pa": 10061.273218634562,
+   "t_below_30km_s": 374.18337769743437,
+   "apogee_km": 169.8943358214479,
+   "short_of_vacuum_km": 54.06305197662865,
+   "dist_to_land_km": 212.6277002143496,
+   "nearest_land": "United States of America",
+   "dist_to_s1_nominal_km": 57.91386669723598,
+   "halves_apart_km": 1.2306980701262245,
+   "wind_max_shift_km": 16.858708148583872,
+   "wind_min_dist_to_land_km": 196.03115418331473,
+   "wind_max_toward_land_km": 16.596546031034876,
+   "wind_worst_from_deg": 112.5
+  }
+ ],
+ "per_beta": [
+  {
+   "beta_kgm2": 4.047,
+   "downrange_km_min": 1108.2532854839214,
+   "downrange_km_max": 1116.8277897780424,
+   "t_fall_s_min": 2183.62486359218,
+   "t_fall_s_max": 2190.9436510008773,
+   "v_impact_ms_max": 8.038432592008194,
+   "short_of_vacuum_km_min": 102.47823421564107,
+   "short_of_vacuum_km_max": 104.23497192538004,
+   "dist_to_s1_nominal_km_min": 9.143278835687095,
+   "dist_to_s1_nominal_km_max": 16.543136701266768,
+   "min_dist_to_land_km": 196.26446273018266,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06"
+  },
+  {
+   "beta_kgm2": 8.095,
+   "downrange_km_min": 1120.8383018669513,
+   "downrange_km_max": 1129.334019402441,
+   "t_fall_s_min": 1622.0483629772693,
+   "t_fall_s_max": 1629.2510701321326,
+   "v_impact_ms_max": 11.370585361661302,
+   "short_of_vacuum_km_min": 90.02101973826234,
+   "short_of_vacuum_km_max": 91.53498817390661,
+   "dist_to_s1_nominal_km_min": 21.57060521379796,
+   "dist_to_s1_nominal_km_max": 29.045523129668588,
+   "min_dist_to_land_km": 207.16924669356905,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06"
+  },
+  {
+   "beta_kgm2": 80.949,
+   "downrange_km_min": 1157.4718963485568,
+   "downrange_km_max": 1165.7974751047261,
+   "t_fall_s_min": 701.4119620434285,
+   "t_fall_s_max": 708.4404581479753,
+   "v_impact_ms_max": 36.06070444042386,
+   "short_of_vacuum_km_min": 53.69420725723056,
+   "short_of_vacuum_km_max": 54.58219018534806,
+   "dist_to_s1_nominal_km_min": 57.91386669723598,
+   "dist_to_s1_nominal_km_max": 65.50818395515577,
+   "min_dist_to_land_km": 212.03994608160107,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06"
+  }
+ ],
+ "wind": [
+  {
+   "beta_kgm2": 4.047,
+   "max_shift_km": 84.21536543933627,
+   "mean_shift_km": 83.91062394225582,
+   "max_toward_land_km": 83.90807540798245,
+   "max_toward_land_date": "2033-04-10",
+   "max_toward_land_from_deg": 67.5,
+   "min_dist_to_land_km": 112.69561886099267,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06",
+   "min_dist_from_deg": 67.5
+  },
+  {
+   "beta_kgm2": 8.095,
+   "max_shift_km": 58.76982485923507,
+   "mean_shift_km": 58.53512274523748,
+   "max_toward_land_km": 58.55429346358156,
+   "max_toward_land_date": "2033-04-11",
+   "max_toward_land_from_deg": 67.5,
+   "min_dist_to_land_km": 149.6398765834029,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06",
+   "min_dist_from_deg": 67.5
+  },
+  {
+   "beta_kgm2": 80.949,
+   "max_shift_km": 16.865048270836486,
+   "mean_shift_km": 16.789937091301557,
+   "max_toward_land_km": 16.789117129422834,
+   "max_toward_land_date": "2033-04-18",
+   "max_toward_land_from_deg": 67.5,
+   "min_dist_to_land_km": 196.03115418331473,
+   "min_dist_land": "United States of America",
+   "min_dist_date": "2033-04-06",
+   "min_dist_from_deg": 112.5
+  }
+ ],
+ "dv_sensitivity_apr6": [
+  {
+   "dv_ms": 1.0,
+   "halves_apart_km": 0.5916220157172558
+  },
+  {
+   "dv_ms": 5.0,
+   "halves_apart_km": 2.9581112002798373
+  }
+ ],
+ "min_dist_to_land_all_cases": {
+  "km": 112.69561886099267,
+  "kind": "wind",
+  "beta_kgm2": 4.047,
+  "land": "United States of America",
+  "date": "2033-04-06"
+ },
+ "vacuum_iip_min_dist_to_land_km": 224.63863828811418,
+ "s1_nominal_downrange_km": [
+  1099.722,
+  1101.6903
+ ]
+}

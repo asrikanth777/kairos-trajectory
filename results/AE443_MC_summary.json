@@ -1,0 +1,23 @@
+{
+  "source": "results/AE443_DispersionsPO_samples.csv (12-10 basis, commit 1b8e221)",
+  "target": 0.99865,
+  "worst_day_proxy": "Apr 28",
+  "bases_kg": {
+    "dry1": 15918.388869273094,
+    "dry2": 4134.488954966592
+  },
+  "fairing_ms_per_kg": -0.024807222014468572,
+  "open_loop_sigma_thr1_pct_at_target_C2": 0.511739995164817,
+  "fixed_policy_mga_ess": {
+    "dry1": {
+      "shift_in_sigma": 1.8430194312334136,
+      "ess": 109.83748056091508,
+      "n": 2000
+    },
+    "dry2": {
+      "shift_in_sigma": 2.544474084847327,
+      "ess": 6.6105525997349694,
+      "n": 2000
+    }
+  }
+}

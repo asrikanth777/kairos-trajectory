@@ -17,9 +17,9 @@ Numbers [n] are suggestions for the report's reference list. Reorder to match yo
 1. **Kairos Mars Launch Service RFP**, AE 443 Fall 2026, *Small Launch Vehicle Request for Proposal*
    (`docs/rfp/AE443_Fall2026_SLV_RFP.pdf`).
    - Supports: requirements LV-001 to LV-009 and LV-021 to LV-024; ICD App. A3 (6.0 g axial / 2.0 g lateral); App. A4
-     (TMI accuracy); C3 band 8–11 km²/s².
-   - Note: the PDF is missing from `docs/rfp/` in this checkout. Add it so the requirement IDs can be re-checked
-     against the source.
+     (payload attach and separation: sequence, velocity, tip-off, timing, recontact); C3 band 8–11 km²/s².
+   - The RFP sets no TMI accuracy and no reliability / success-probability figure (checked 2026-12-12); TRAJ-TMI-003
+     is a derived requirement. §VII encourages Monte Carlo dispersion analysis.
 2. **Team B, *LV Mass and Cost Budget***, revision of 10 Dec 2026 (`data/inputs/LV_Mass_Costs_Budget_2026-12-10.xlsx`).
    - Supports: stage masses, propellant loads, payload 4,312.65 kg, PAF and fairing masses.
 3. **Team B, *CDR LV Sizing* (final run)**, 10 Dec 2026 (`data/inputs/CDR_geometry_2026-12-10/`).

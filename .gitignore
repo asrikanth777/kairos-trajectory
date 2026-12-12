@@ -20,3 +20,6 @@ build/
 /MaxQ_Alpha_Limit_Assumptions.md
 /structures_pics/
 docs/*.pptx
+
+# teammates' review material (large; read locally, not versioned)
+docs/pastslides+report/

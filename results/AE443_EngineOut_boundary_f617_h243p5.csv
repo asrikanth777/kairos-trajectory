@@ -1,0 +1,3 @@
+day,worst_nominal_day,inc_deg,c3,criterion,setting,nominal_margin_after_TMI_ms,latest_fatal_estimate_s,bracket_lo_s,bracket_hi_s,margins_after_TMI,max_gimbal_deg,gimbal_limit_deg,note
+2033-04-26,True,51.81,9.679,beyond allowance (governing),"qa<=300, a<=20",451.55082540823923,33.48554926807459,32.5,35.0,T+30:+75.2 T+32.5:+93.6 T+35:+109.9,4.960359878546164,5.8,
+2033-04-26,True,51.81,9.679,after TMI (reference),"qa<=300, a<=20",451.55082540823923,,0.0,30.0,T+30:+75.2 T+32.5:+93.6 T+35:+109.9,4.960359878546164,5.8,survives at every simulated time; before T+30 s not simulated
