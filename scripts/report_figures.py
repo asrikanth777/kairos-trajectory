@@ -11,6 +11,7 @@
                                                  (results/AE443_PAF_summary.csv)
 Usage (repo root): python scripts/report_figures.py
 """
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -352,7 +353,23 @@ def disposal_map():
     for seg in L.coastline():
         seg = np.array(seg)
         ax.plot(seg[:, 0], seg[:, 1], color="#c4c9d0", lw=0.7, zorder=1)
-    ax.scatter(fp.lon_deg, fp.lat_gd_deg, s=4, color="#9a9a9a", alpha=0.45, lw=0, zorder=2)
+    # Dispersed impacts banded by empirical central coverage of the along-track miss (dr_km dominates: cross-track
+    # SD ~6 km vs hundreds of km along track). The footprint is skewed (long short tail from the S1 thrust cliff), so
+    # bands are coverage levels (68.3 / 95.4 / 99.7 %), not +/- k*SD.
+    cover = (2.0 * (fp.dr_km.rank(pct=True) - 0.5)).abs()
+    bands = [(0.683, 0.954, "#f9b48f", "2σ (95.4 %)"), (0.954, 0.997, "#fcd9c4", "3σ (99.7 %)")]
+    for lo, hi, col, lab in bands[::-1]:
+        m = (cover > lo) & (cover <= hi)
+        ax.scatter(fp.lon_deg[m], fp.lat_gd_deg[m], s=9, color=col, lw=0, zorder=2, label=lab)
+    m = cover <= 0.683
+    ax.scatter(fp.lon_deg[m], fp.lat_gd_deg[m], s=9, color="#e76624", lw=0, zorder=2.2, label="1σ (68.3 %)")
+    m = cover > 0.997
+    ax.scatter(fp.lon_deg[m], fp.lat_gd_deg[m], s=14, facecolor="none", edgecolor="#e76624", lw=0.8, zorder=2.1,
+               label="outside 3σ")
+    h, l = ax.get_legend_handles_labels()
+    order = [l.index(x) for x in ("1σ (68.3 %)", "2σ (95.4 %)", "3σ (99.7 %)", "outside 3σ") if x in l]
+    ax.legend([h[i] for i in order], [l[i] for i in order], title="6 Apr dispersed impacts", loc="upper right",
+              fontsize=8, title_fontsize=8.5, frameon=False, markerscale=1.6)
     c = cmap(np.linspace(0, 1, len(S)))
     ax.scatter(S.nom_lon_deg, S.nom_lat_gd_deg, s=34, c=c, edgecolor="white", linewidth=0.8, zorder=4)
     first, last = S.iloc[0], S.iloc[-1]
@@ -364,9 +381,6 @@ def disposal_map():
     ax.annotate(f"closest dispersed impact:\n{near.dist_to_land_km:.0f} km from the US coast", (near.lon_deg, near.lat_gd_deg),
                 xytext=(-20, -50), textcoords="offset points", ha="right", fontsize=8.5, color="#cf222e",
                 arrowprops=dict(arrowstyle="-", color="#cf222e", lw=0.6))
-    ax.annotate("6 Apr dispersed impacts\n(1,000 samples, open loop)", (fp.loc[fp.lat_gd_deg.idxmax(), "lon_deg"],
-                fp.lat_gd_deg.max()), xytext=(40, 25), textcoords="offset points", fontsize=8.5, color=INK2,
-                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     for name, (lat, lon) in L.LANDMARKS.items():
         ax.plot(lon, lat, "o", color=INK2, ms=3.5, zorder=3)
         ax.annotate(name, (lon, lat), xytext=(-5, 0) if name == "Cape Hatteras" else (5, 0), textcoords="offset points",
@@ -380,7 +394,8 @@ def disposal_map():
     fig.text(0.02, 0.02, textwrap.fill(
              f"Coloured dots: nominal stage-1 impact for each of the {len(S)} launch days (light to dark by date), "
              f"{S.nom_downrange_km.min():,.0f}–{S.nom_downrange_km.max():,.0f} km downrange and at least "
-             f"{S.nom_dist_to_land_km.min():.0f} km from land. Grey: 6 April dispersed impacts (open-loop policy); none "
+             f"{S.nom_dist_to_land_km.min():.0f} km from land. Orange: 6 April dispersed impacts (open-loop policy), shaded by empirical coverage of the "
+             f"along-track miss (1σ/2σ/3σ = central 68.3/95.4/99.7 %; the footprint is skewed short); none "
              f"on land across all {int(S.n.sum()):,} samples of the period.", 115), fontsize=7.5, color=INK2)
     out = FIGS / "fig_report_disposal_map.png"
     fig.savefig(out); plt.close(fig)
@@ -421,6 +436,31 @@ def dispersion_hist(sigma3):
              "drag coefficient (σ 6.7 %), independent normals. The 3σ allowance (232 m/s) is 3 × the re-optimised SD.",
              120), fontsize=7.5, color=INK2)
     out = FIGS / "fig_report_dispersion_hist.png"
+    fig.savefig(out); plt.close(fig)
+    return out
+
+
+def pp_probability():
+    """Upper-stage Mars-impact probability per checked day: first encounter (n-body) stacked with the 50-year
+    later-return term, against the 1e-4 requirement (TRAJ-DSP-002). From results/AE443_PP_longterm_post.csv."""
+    d = pd.read_csv(RES / "AE443_PP_longterm_post.csv")
+    d = d[d.date != "POOLED"].reset_index(drop=True)
+    lab = pd.to_datetime(d.date).dt.strftime("%-d %b" if os.name != "nt" else "%#d %b")
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    x = np.arange(len(d))
+    a, b = 1e4 * d.first_P_nbody, 1e4 * d.p_flux_50k
+    ax.bar(x, a, 0.55, color=BLUE, label="First Mars encounter", edgecolor="white", linewidth=1)
+    ax.bar(x, b, 0.55, bottom=a, color=ORANGE, label="Later returns (50 years)", edgecolor="white", linewidth=1)
+    for xi, t in zip(x, a + b):
+        ax.text(xi, t + 0.03, f"{t:.2f}", ha="center", va="bottom", fontsize=8.5, color=INK)
+    ax.axhline(1.0, color=INK, ls="--", lw=1)
+    ax.text(len(d) - 0.5, 1.02, "requirement 1×10⁻⁴", ha="right", va="bottom", fontsize=8.5, color=INK)
+    ax.set_xticks(x, lab)
+    ax.set_ylabel("P(Mars impact) [×10⁻⁴]")
+    ax.set_ylim(0, 1.4)
+    ax.set_title("Upper-stage Mars-impact probability, checked days", loc="left", fontsize=10.5, color=INK)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+    out = FIGS / "fig_report_pp_probability.png"
     fig.savefig(out); plt.close(fig)
     return out
 

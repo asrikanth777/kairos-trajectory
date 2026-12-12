@@ -10,9 +10,10 @@ Normal-force model as kairos.engine_out_steer.cn_estimate: C_N = 2 alpha (nose, 
 (body crossflow, centroid at mid-cylinder, X_BODY_M), alpha in rad, estimate +/-30 %.
 
 Inputs: kairos.geometry (CDR sizing run 2026-12-10, final; 2026-12-09 preliminary until then): stack 62.566 m; CP
-3.057 m (subsonic cone, 2/3 nose length); body-crossflow centroid at mid-cylinder (34.39 m); ring radius 1.166 m
-(engine_locations.json); gimbal pivot at the top of the 3.1 m stage-1 engine section, 61.10 m from the nose
-(assumed: pivot station not given by the CDR run). CG from kairos.geometry.cg_curve: the budget vehicle's masses at the
+3.057 m (subsonic cone, 2/3 nose length); body-crossflow centroid at mid-cylinder (33.58 m); ring radius 1.166 m
+(engine_locations.json); gimbal pivot at the top of the 3.1 m stage-1 engine section, 62.566 - 3.1 = 59.47 m from the
+nose (assumed: pivot station not given by the CDR run; docstring said 61.10 m / 34.39 m, the 64.20 m-stack values of
+the 12-09 run, corrected 2026-12-11; the code has always computed them from kairos.geometry). CG from kairos.geometry.cg_curve: the budget vehicle's masses at the
 CDR component stations, settled liquid in the CDR tanks, as a function of stage-1 propellant used (no longer linear;
 until 2026-12-09: 65.13 m stack, CG 38.89 -> 22.65 m linear, pivot 62.13 m, ring 1.17 m, Charlie-era layout figure).
 Gimbal limit 5.8 deg (team sim and layout limit), 15 deg engine capability.

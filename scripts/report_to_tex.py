@@ -25,7 +25,7 @@ UNICODE = {
     "ΔV": r"$\Delta V$", "Δv": r"$\Delta v$", "Δ": r"$\Delta$", "σ": r"$\sigma$", "α": r"$\alpha$",
     "β": r"$\beta$", "φ": r"$\phi$", "ρ": r"$\rho$", "μ": r"$\mu$", "°": r"\textdegree{}", "²": r"\textsuperscript{2}",
     "≥": r"$\geq$", "≤": r"$\leq$", "−": r"$-$", "×": r"$\times$", "·": r"$\cdot$", "½": r"$\frac{1}{2}$",
-    "₀": r"$_0$", "₁": r"$_1$", "³": r"\textsuperscript{3}", "₂": r"$_2$", "⁻⁸": r"$^{-8}$", "→": r"$\rightarrow$", "≈": r"$\approx$", "±": r"$\pm$",
+    "₀": r"$_0$", "₁": r"$_1$", "³": r"\textsuperscript{3}", "₂": r"$_2$", "⁻⁸": r"$^{-8}$", "⁻⁴": r"$^{-4}$", "⁻⁵": r"$^{-5}$", "→": r"$\rightarrow$", "≈": r"$\approx$", "±": r"$\pm$",
 }
 
 PREAMBLE = r"""\documentclass[11pt]{article}

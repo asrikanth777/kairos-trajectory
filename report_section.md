@@ -36,12 +36,19 @@ propellant reserve is carried; pressurant gas and chilldown are modelled on the 
 | TMI accuracy (TRAJ-TMI-003) | C3 ±0.07 km²/s², asymptote ±0.11° (3σ) | Met for the 1 m/s (1σ) planning injection error | Analysis |
 | Stage-1 engine-out (TRAJ-PERF-004) | Failure at or after T+33.7 s: TMI with ≥ 100 m/s margin, steering within qα ≤ 300 kPa·deg and α ≤ 20° | Analysed by propulsion; trajectory supplies the steering limits and states | Analysis (propulsion) |
 | Stage-1 disposal (LV-024, TRAJ-DSP-001) | Ocean impact, dispersed footprint ≥ 36 km from land | Analysed by range; trajectory supplies MECO states, IIP and impact points | Analysis (range) |
+| Upper-stage planetary protection (TRAJ-DSP-002, -003) | P(Mars impact within 50 years) < 1×10⁻⁴; TMI aimed 38,000–271,000 km off Mars | First encounter + 50 years: 0.3–0.8×10⁻⁴ on 4 of 5 days checked; 8 May 1.2×10⁻⁴ (not met; larger bias needed) | Analysis (n-body Monte Carlo) |
+| Upper-stage passivation and re-entry (TRAJ-DSP-005, -006) | Passivated after separation; failed-TMI re-entry casualty risk < 1:10,000 | Passivation by design; re-entry risk not yet analysed (NASA DAS) | Inspection; analysis open |
 
 Engine-out steering uses a tighter qα limit (300 kPa·deg) than the structural limit (550 kPa·deg, provisional) because
 qα 400 would need 6.0–6.3° of gimbal, beyond the 5.8° limit; 300 needs at most 5.1°. Structures' max-q load cases are
 at q = 35 kPa and their limit is set in qα, since bending scales with qα. In the 95 % headwind, the open-loop throttle
 schedule lets q reach 41.9 kPa (qα 347 kPa·deg, inside the limit); a throttle closed on measured q would hold about
 35 kPa. Whether 41.9 kPa is acceptable is open with structures.
+
+![Upper-stage Mars-impact probability on the checked days](notebooks/figs/fig_report_pp_probability.png)
+
+**Figure: Upper-stage Mars-impact probability.** First encounter (n-body Monte Carlo, aim point biased away from Mars)
+plus later returns within 50 years, on the five days checked. 8 May exceeds 1×10⁻⁴ and needs a larger bias.
 
 ## Launch Site, Azimuth, and Launch Window
 
@@ -119,8 +126,8 @@ Flight phases:
 - Halving the stage-1 step changes MECO speed by < 0.05 m/s; a 6,000 s coast conserves energy to 10⁻⁸; stage-2 ΔV
   matches the rocket equation to 0.01 m/s.
 - The ΔV budget closes to 1.2 m/s (the chilldown dump).
-- 232 automated regression tests pin the model to earlier independent notebook versions.
-- The team's CDR sizing tool, flying the same vehicle differently, gives ascent losses within 6 % (1,651 vs 1,560 m/s).
+- 266 automated regression tests pin the model to earlier independent notebook versions.
+- The team's CDR sizing tool, flying the same vehicle differently, gives ascent losses within 6 % (1,651 m/s vs 1,560 m/s here).
 - No comparison with an external tool (POST, GMAT) or flight data.
 
 **Assumptions:** point mass with no attitude dynamics; planar flight with a yaw penalty; no winds in the baseline;
@@ -138,8 +145,8 @@ Baseline: 6 April 2033 (C3 8.43 km²/s², i = 54.6°, flight azimuth 38.9°), li
 - **Max q:** throttle bucket T+42–58 s (minimum 80 %) holds 35.0 kPa at T+57.6 s (11.0 km, Mach 1.49).
 - **Staging:** stage-1 depletion at T+156.5 s (82.2 km, 3,340 m/s, peak 5.52 g); 4 s coast; stage-2 ignition at T/W 0.76.
 - **Stage-2 burn 1:** fairing jettison T+185.1 s (112 km); parking-orbit insertion T+517.9 s.
-- **Coast and TMI:** 15.7 min coast; 81 s TMI burn from T+24:22, throttled over the last 18 s to hold 6 g; cutoff at
-  T+25:43 with 1,431 kg of propellant left (484 m/s margin).
+- **Coast and TMI:** 15.7 min coast, in sunlight on every day of the period; 81 s TMI burn from T+24:22, throttled over
+  the last 18 s to hold 6 g; cutoff at T+25:43 with 1,431 kg of propellant left (484 m/s margin).
 
 ![Baseline ascent profile: altitude, inertial velocity, dynamic pressure, axial acceleration, flight-path angle and stage-1 throttle versus time](notebooks/figs/fig_report_ascent_profile.png)
 
@@ -278,3 +285,104 @@ below the worst-day margin beyond the allowance (351 m/s).
 | Stage-1 dry mass + pressurant gas ±10 % (±1,592 kg) | −37 | +37 |
 | Stage-2 thrust ±5 % | −18 | +13 |
 | Drag coefficient ±20 % | −8 | +8 |
+
+## Guidance, Navigation, and Control
+
+> **Prompt:** Describe GNC requirements, sensors, actuators, guidance and control laws, stability analysis, and
+> insertion accuracy.
+
+<!-- Stability: scripts/stability_run.py (results/AE443_Stability_*); sunlight: scripts/coast_sunlight.py;
+docs/stability_controllability_2026-12-11.md, docs/coast_sunlight_2026-12-11.md. -->
+
+### Requirements
+
+> **Prompt:** Summarize insertion accuracy, attitude control, and stability requirements and their sources.
+
+**Table: GNC requirements (TMI accuracy is in the requirements table above)**
+
+| Requirement (source) | Value / limit | Result | Status |
+|---|---|---|---|
+| Ascent guidance (GNC-001, -002, TRAJ-ORB-002) | 250 km circular parking orbit | Perigee and apogee within 1 m | Met in simulation |
+| Control through max q (GNC-008) | Stage-1 gimbal ≤ 5.8° | 3.28° (95 % wind); 5.37° engine out | Met; engine-out margin 0.43° |
+| Thrust dispersion (GNC-014) | Reach orbit for ±5 % stage-1 thrust | Open loop fails below −1.8 %; adaptive passes | Needs thrust-adaptive stage 1 |
+| Roll, coast attitude, fault tolerance (GNC-003, -006, -012) | Roll before T+10 s; 3-axis coast control; single-fault tolerant | Not analysed | Open |
+
+Navigation uses an IMU as the primary sensor (GNC-010). Parking-orbit insertion accuracy (GNC-004) and the control-loop
+rate (GNC-013) were removed: no navigation-error model or bending modes exist yet to set them.
+
+### Guidance Strategy
+
+> **Prompt:** Describe the stage 1 guidance (for example, an open-loop pitch program) and the stage 2 closed-loop
+> guidance, including targeting and cutoff logic.
+
+- **Stage 1 (open loop):** roll to the launch azimuth during the 10 s vertical rise, then a constant 1.179 °/s pitch-over
+  to q = 7.18 kPa, a 6 s blend to zero α and a gravity turn to burnout. A pre-planned throttle schedule holds q ≤ 35 kPa.
+  The pitch rate is optimised before flight for each day. Open loop cannot absorb a stage-1 thrust shortfall beyond
+  about −2 % (GNC-014), so the pitch rate should be re-targeted on measured thrust in flight.
+- **Stage 2 (closed loop):** linear-tangent steering whose parameters are solved for the insertion targets (radius at
+  250 km, zero radial velocity), with cutoff when orbital energy reaches the circular value. In flight the parameters
+  are re-solved each cycle from the navigated state.
+- **TMI:** ignition timed so that the departure asymptote matches the target (DLA, RLA); thrust along the velocity
+  vector; cutoff at the target C3, throttled to hold 6 g. A missed pass re-solves the ignition one or two orbits later
+  (coast ≤ 202 min, ≤ 3 m/s).
+- **Engine out:** steering limited to qα ≤ 300 kPa·deg and α ≤ 20°.
+- **Coast:** the nominal coast is in sunlight on every day and TMI ignites in sunlight. Missed-pass coasts see 37–74
+  min of eclipse.
+
+Solar heating is the only significant solar effect: the nominal coast is fully sunlit and missed-pass coasts are
+60–65 % sunlit (propulsion's boil-off estimate uses 60 %, which matches the missed passes). Radiation pressure is negligible during ascent and is included in the 50-year disposal
+analysis. Particle dose below 300 km over the 27 min to separation is negligible.
+
+![Sunlight and Earth shadow from liftoff to separation, 6 April](results/figs/fig_coast_sunlight_timeline_apr06.png)
+
+**Figure: Sunlight and Earth shadow, 6 April.** Nominal coast (N = 0) and one or two missed passes (N = 1, 2), from
+liftoff to spacecraft separation. Eclipse begins shortly after TMI ignition.
+
+### Stability and Control Analysis
+
+> **Prompt:** Present rigid-body stability margins and the effects of propellant slosh and structural bending, using
+> the modal results from the structures section.
+
+The finless vehicle is aerodynamically unstable through stage 1. The static margin is −7.5 calibers at max q, where an
+uncontrolled disturbance doubles in 0.94 s. Engine gimballing gives 4.2 times the aerodynamic moment there. A PD
+attitude loop was designed at each flight point. It assumes a 5 Hz actuator and a 20 ms computer delay. At max q it has
+a 52° phase margin and a 24 dB gain margin, with crossover at 0.53 Hz. The worst case (2 Hz actuator, 50 ms delay) still
+keeps 34° and 14 dB, above typical 30° / 6 dB targets. In the 95 % design wind the peak attitude error is 1.2°.
+
+![Rigid-body stability margins along the stage-1 flight](notebooks/figs/fig_stability_3_margins_vs_time.png)
+
+**Figure: Rigid-body stability margins along stage 1.** Phase margin (top) and gain margins (bottom) of the PD
+attitude loop, no wind, against the assumed 30° / 6 dB targets.
+
+**Table: Stage-1 gimbal budget (trim plus 0.25° misalignment; limit 5.8°)**
+
+| Case | Gimbal [deg] | Margin [deg] |
+|---|---|---|
+| Three engines, 95 % headwind + gust | 3.28 | 2.52 |
+| Engine out, no wind (worst day) | 5.37 | 0.43 |
+| Engine out + 95 % wind, α limited on air-relative α | 5.55 | 0.25 |
+| Engine out + 95 % wind, open-loop program | 9.94 | not trimmable |
+
+![Stage-1 gimbal angle needed versus time](notebooks/figs/fig_stability_1_gimbal_budget.png)
+
+**Figure: Stage-1 gimbal budget.** Gimbal angle needed (trim plus 0.25° misalignment) for the nominal flight, the 95 %
+design wind and the worst engine-out cases, against the 5.8° limit.
+
+Three engines have ample margin. Engine out is tight: ±30 % on the normal force or a 2 m CG error exceeds 5.8°. An
+engine out in the design wind can be trimmed only if the steering limits the air-relative α, which requires α
+estimation in flight.
+
+Slosh and bending were not modelled. The preliminary first bending mode from the structures analysis, about 1.9 Hz,
+is 3–5 times the rigid-body crossover, so a bending filter would take some of the phase margin. The control design
+will be updated with the final modal results (mode shapes and slopes at the IMU) and per-tank slosh parameters.
+
+### Dispersion Analysis and Insertion Accuracy
+
+> **Prompt:** Present Monte Carlo or sensitivity results for insertion accuracy and compare them with the requirement.
+
+TMI accuracy comes from mapping a 1 m/s (1σ per axis) velocity error at cutoff through the TECO state:
+±0.068 km²/s² in C3 and ±0.106° in asymptote direction (3σ), inside TRAJ-TMI-003. The along-track error dominates
+(0.023 km²/s² and 0.034° per m/s), so the requirement amounts to about 1 m/s (1σ) of combined navigation and cutoff
+error. No navigation or cutoff Monte Carlo has been run, and the customer has not yet accepted the accuracy. The
+performance Monte Carlo (Payload Performance and Margins) covers thrust, Isp, mass and drag dispersions; in it, the
+open-loop stage 1 fails to reach orbit in 9 % of samples.

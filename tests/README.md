@@ -22,3 +22,4 @@ Run from the repo root with the venv active:
 | `test_engine_out*.py` | `engine_out`, `engine_out_steer`, `engine_out_tables` | Engine-out burnout and mass flow; steering limits, loss closure; survivability tables |
 | `test_tanks.py` | `tanks` | Tank head history |
 | `test_lifetime.py` | `lifetime` | Decay quadrature vs closed forms (ρ ∝ a^-½, isothermal layer); areas and β; orbit sampling; Harris–Priester table; NRLMSIS rises with F10.7 and agrees with H–P at F10.7 155 |
+| `test_fairing_impact.py` | `fairing_impact` | Vacuum fall = `iip.impact_point`; sea-level impact speed = sqrt(2βg/ρ0); zero wind = no wind; lower β lands shorter; wind-from convention; symmetric halves; slow: baseline jettison state |

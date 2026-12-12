@@ -1,0 +1,749 @@
+{
+  "generated_by": "scripts/coast_sunlight.py",
+  "n_days": 48,
+  "period": [
+    "2033-04-06",
+    "2033-05-23"
+  ],
+  "shadow_model": "cylindrical (baseline)",
+  "solar_constant_Wm2": 1361.0,
+  "critical_beta_deg": 74.21347671263226,
+  "apr06_seco_to_ign_check_s": {
+    "this_script": 944.0213,
+    "nominal_events": 944.5989999999999
+  },
+  "beta_deg": {
+    "min": -16.865581234824752,
+    "max": 5.192687329423017,
+    "min_date": "2033-04-19",
+    "max_date": "2033-05-15"
+  },
+  "orbit_sunlit_frac_analytic": {
+    "min": 0.5877083807578858,
+    "max": 0.5917550000587654
+  },
+  "sun_elev_pad_liftoff_deg": {
+    "min": 39.63211524437405,
+    "max": 82.2674100582573
+  },
+  "ascent": {
+    "duration_min": [
+      8.631666666666666,
+      8.631666666666666
+    ],
+    "sunlit_min": [
+      8.631666666666666,
+      8.631666666666666
+    ],
+    "shadow_min": [
+      0.0,
+      0.0
+    ],
+    "sunlit_frac": [
+      1.0,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      0
+    ],
+    "umbra_min": [
+      0.0,
+      0.0
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      0.0
+    ],
+    "sunlit_equiv_frac_conical": [
+      1.0,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      0.0
+    ],
+    "d_umbra_vs_cyl_s": [
+      0.0,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      0.0,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "coast_N0": {
+    "duration_min": [
+      5.105490000000001,
+      16.872353333333333
+    ],
+    "sunlit_min": [
+      5.105490000000001,
+      16.872353333333333
+    ],
+    "shadow_min": [
+      0.0,
+      0.0
+    ],
+    "sunlit_frac": [
+      1.0,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      0
+    ],
+    "umbra_min": [
+      0.0,
+      0.0
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      0.0
+    ],
+    "sunlit_equiv_frac_conical": [
+      1.0,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      0.0
+    ],
+    "d_umbra_vs_cyl_s": [
+      0.0,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      0.0,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ],
+    "tmi_ign_sunlit_days": 48,
+    "tmi_ign_shadow_days": 0,
+    "tmi_ign_shadow_dates": [],
+    "tmi_burn_shadow_s_max": 13.124707262222273,
+    "insertion_sunlit_days": 48,
+    "sep_shadow_dates": [
+      "2033-04-06",
+      "2033-04-07",
+      "2033-04-08",
+      "2033-04-09"
+    ],
+    "sep_alt_km": [
+      300.31081059023177,
+      300.31081059023177
+    ],
+    "tmi_burn_shadow_dates": [
+      "2033-04-06"
+    ]
+  },
+  "coast_N1": {
+    "duration_min": [
+      94.43520500000001,
+      106.21017333333334
+    ],
+    "sunlit_min": [
+      57.530355513114344,
+      69.37476491059553
+    ],
+    "shadow_min": [
+      36.54535786611203,
+      36.90776675648218
+    ],
+    "sunlit_frac": [
+      0.6092045388487729,
+      0.6531838027687573
+    ],
+    "sunlit_frac_min_date": "2033-05-16",
+    "n_eclipses": [
+      1,
+      1
+    ],
+    "umbra_min": [
+      36.40822771750906,
+      36.77766560574287
+    ],
+    "shadow_any_conical_min": [
+      36.68497934201053,
+      37.04024826712951
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.6091925825219672,
+      0.6531726476046842
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      7.9383011383151825,
+      8.381586692758901
+    ],
+    "d_umbra_vs_cyl_s": [
+      -8.231764286454563,
+      -7.794902004969117
+    ],
+    "d_shadow_j2_s": [
+      -4.394122427707714,
+      -0.12098770237699341
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ],
+    "tmi_ign_sunlit_days": 48,
+    "tmi_ign_shadow_days": 0,
+    "tmi_ign_shadow_dates": [],
+    "tmi_burn_shadow_s_max": 12.02316389783482,
+    "insertion_sunlit_days": 48,
+    "sep_shadow_dates": [
+      "2033-04-06",
+      "2033-04-07",
+      "2033-04-08",
+      "2033-04-09"
+    ],
+    "sep_alt_km": [
+      300.31081059023177,
+      300.31081059023177
+    ],
+    "tmi_burn_shadow_dates": [
+      "2033-04-06"
+    ]
+  },
+  "coast_N2": {
+    "duration_min": [
+      183.76543333333336,
+      195.55125
+    ],
+    "sunlit_min": [
+      109.9556877700309,
+      121.88022167682745
+    ],
+    "shadow_min": [
+      73.08960750152627,
+      73.81556985874649
+    ],
+    "sunlit_frac": [
+      0.5983480449806986,
+      0.6246112748933841
+    ],
+    "sunlit_frac_min_date": "2033-05-16",
+    "n_eclipses": [
+      2,
+      2
+    ],
+    "umbra_min": [
+      72.81533530592466,
+      73.55537079090713
+    ],
+    "shadow_any_conical_min": [
+      73.36887314661816,
+      74.08053109381471
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.598335283573623,
+      0.6245989176401657
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      15.876292546237892,
+      16.764055750430998
+    ],
+    "d_umbra_vs_cyl_s": [
+      -16.46472314915627,
+      -15.589971345217236
+    ],
+    "d_shadow_j2_s": [
+      -8.775328449123379,
+      -0.5798267956504333
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ],
+    "tmi_ign_sunlit_days": 48,
+    "tmi_ign_shadow_days": 0,
+    "tmi_ign_shadow_dates": [],
+    "tmi_burn_shadow_s_max": 10.935636637626885,
+    "insertion_sunlit_days": 48,
+    "sep_shadow_dates": [
+      "2033-04-06",
+      "2033-04-07",
+      "2033-04-08",
+      "2033-04-09"
+    ],
+    "sep_alt_km": [
+      300.31081059023177,
+      300.31081059023177
+    ],
+    "tmi_burn_shadow_dates": [
+      "2033-04-06"
+    ]
+  },
+  "tmi_to_sep_N0": {
+    "duration_min": [
+      2.347833333333335,
+      2.347833333333337
+    ],
+    "sunlit_min": [
+      1.1290882122962975,
+      2.347833333333337
+    ],
+    "shadow_min": [
+      0.0,
+      1.218745121037038
+    ],
+    "sunlit_frac": [
+      0.48090645799515713,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      1
+    ],
+    "umbra_min": [
+      0.0,
+      1.1658356266217274
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      1.2730974567820301
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.48067109976932276,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      3.726504473803743
+    ],
+    "d_umbra_vs_cyl_s": [
+      -3.7129254919823325,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      -0.3189009293541878,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "tmi_to_sep_N1": {
+    "duration_min": [
+      2.3478333333333317,
+      2.3478333333333317
+    ],
+    "sunlit_min": [
+      1.147447268369418,
+      2.3478333333333317
+    ],
+    "shadow_min": [
+      0.0,
+      1.2003860649639138
+    ],
+    "sunlit_frac": [
+      0.48872603181774066,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      1
+    ],
+    "umbra_min": [
+      0.0,
+      1.1476046624434275
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      1.254563432637148
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.4884834124450028,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      3.7475959491421236
+    ],
+    "d_umbra_vs_cyl_s": [
+      -3.734917630980817,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      -0.5104089231881548,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "tmi_to_sep_N2": {
+    "duration_min": [
+      2.3478333333333468,
+      2.3478333333333468
+    ],
+    "sunlit_min": [
+      1.165572722706232,
+      2.3478333333333468
+    ],
+    "shadow_min": [
+      0.0,
+      1.1822606106271147
+    ],
+    "sunlit_frac": [
+      0.49644610891157465,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      1
+    ],
+    "umbra_min": [
+      0.0,
+      1.1296345427041161
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      1.2362992346531732
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.4962071142049484,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      3.7694570575276884
+    ],
+    "d_umbra_vs_cyl_s": [
+      -3.756403189148841,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      -0.7585273033218964,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "liftoff_to_sep_N0": {
+    "duration_min": [
+      16.08499,
+      27.851853333333334
+    ],
+    "sunlit_min": [
+      16.08499,
+      27.851853333333334
+    ],
+    "shadow_min": [
+      0.0,
+      1.218745121037038
+    ],
+    "sunlit_frac": [
+      0.9543766507453452,
+      1.0
+    ],
+    "sunlit_frac_min_date": "2033-04-06",
+    "n_eclipses": [
+      0,
+      1
+    ],
+    "umbra_min": [
+      0.0,
+      1.1658356266217274
+    ],
+    "shadow_any_conical_min": [
+      0.0,
+      1.2730974567820301
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.9543559650121037,
+      1.0
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      0.0,
+      3.726504473803743
+    ],
+    "d_umbra_vs_cyl_s": [
+      -3.7129254919823325,
+      0.0
+    ],
+    "d_shadow_j2_s": [
+      -0.3189009293541878,
+      0.0
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "liftoff_to_sep_N1": {
+    "duration_min": [
+      105.414705,
+      117.18967333333333
+    ],
+    "sunlit_min": [
+      68.50985551311433,
+      80.35426491059552
+    ],
+    "shadow_min": [
+      36.54535786611203,
+      38.01053027613434
+    ],
+    "sunlit_frac": [
+      0.6499079565143623,
+      0.6856770108236117
+    ],
+    "sunlit_frac_min_date": "2033-05-16",
+    "n_eclipses": [
+      1,
+      2
+    ],
+    "umbra_min": [
+      36.40822771750906,
+      37.8248175597284
+    ],
+    "shadow_any_conical_min": [
+      36.68497934201053,
+      38.20007270938836
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.6498972455023365,
+      0.6856669007868136
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      7.9383011383151825,
+      11.957581947242033
+    ],
+    "d_umbra_vs_cyl_s": [
+      -11.798038926890513,
+      -7.794902004969117
+    ],
+    "d_shadow_j2_s": [
+      -4.394122427707714,
+      -0.3013393961487054
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "liftoff_to_sep_N2": {
+    "duration_min": [
+      194.74493333333336,
+      206.53075
+    ],
+    "sunlit_min": [
+      120.93518777003092,
+      132.85972167682746
+    ],
+    "shadow_min": [
+      73.08960750152627,
+      74.80186779545275
+    ],
+    "sunlit_frac": [
+      0.6209927298238528,
+      0.6446497549629517
+    ],
+    "sunlit_frac_min_date": "2033-05-16",
+    "n_eclipses": [
+      2,
+      3
+    ],
+    "umbra_min": [
+      72.81533530592466,
+      74.48336882731327
+    ],
+    "shadow_any_conical_min": [
+      73.36887314661816,
+      75.12664590532465
+    ],
+    "sunlit_equiv_frac_conical": [
+      0.620980687890535,
+      0.6446380573474788
+    ],
+    "d_shadow_conical_vs_cyl_s": [
+      15.876292546237892,
+      20.190338564351805
+    ],
+    "d_umbra_vs_cyl_s": [
+      -19.883371095108487,
+      -15.589971345217236
+    ],
+    "d_shadow_j2_s": [
+      -8.775328449123379,
+      -1.0976490609203893
+    ],
+    "max_edge_shift_j2_day_s": 16.235470386154702,
+    "raan_drift_to_N2_ign_j2_deg": [
+      -1.0859391090753874,
+      -0.7124349563714527
+    ]
+  },
+  "apr06": {
+    "ascent": {
+      "duration_min": 8.631666666666666,
+      "sunlit_min": 8.631666666666666,
+      "shadow_min": 0.0,
+      "sunlit_frac": 1.0,
+      "eclipses_Tplus_min": "",
+      "first_entry_UTC": ""
+    },
+    "coast_N0": {
+      "duration_min": 15.733688333333333,
+      "sunlit_min": 15.733688333333333,
+      "shadow_min": 0.0,
+      "sunlit_frac": 1.0,
+      "eclipses_Tplus_min": "",
+      "first_entry_UTC": ""
+    },
+    "coast_N1": {
+      "duration_min": 105.22928499999999,
+      "sunlit_min": 68.41914078882957,
+      "shadow_min": 36.810144211170424,
+      "sunlit_frac": 0.6501910641018759,
+      "eclipses_Tplus_min": "25.64-62.45",
+      "first_entry_UTC": "18:16:57"
+    },
+    "coast_N2": {
+      "duration_min": 194.72513166666667,
+      "sunlit_min": 121.10552448184104,
+      "shadow_min": 73.61960718482563,
+      "sunlit_frac": 0.6219306334282072,
+      "eclipses_Tplus_min": "25.64-62.45; 115.15-151.96",
+      "first_entry_UTC": "18:16:57"
+    },
+    "tmi_to_sep_N0": {
+      "duration_min": 2.347833333333335,
+      "sunlit_min": 1.1290882122962975,
+      "shadow_min": 1.218745121037038,
+      "sunlit_frac": 0.48090645799515713,
+      "eclipses_Tplus_min": "25.49-26.71",
+      "first_entry_UTC": "18:16:48"
+    },
+    "tmi_to_sep_N1": {
+      "duration_min": 2.3478333333333317,
+      "sunlit_min": 1.147447268369418,
+      "shadow_min": 1.2003860649639138,
+      "sunlit_frac": 0.48872603181774066,
+      "eclipses_Tplus_min": "115.01-116.21",
+      "first_entry_UTC": "19:46:19"
+    },
+    "tmi_to_sep_N2": {
+      "duration_min": 2.3478333333333468,
+      "sunlit_min": 1.165572722706232,
+      "shadow_min": 1.1822606106271147,
+      "sunlit_frac": 0.49644610891157465,
+      "eclipses_Tplus_min": "204.52-205.70",
+      "first_entry_UTC": "21:15:50"
+    },
+    "liftoff_to_sep_N0": {
+      "duration_min": 26.713188333333335,
+      "sunlit_min": 25.494443212296297,
+      "shadow_min": 1.218745121037038,
+      "sunlit_frac": 0.9543766507453452,
+      "eclipses_Tplus_min": "25.49-26.71",
+      "first_entry_UTC": "18:16:48"
+    },
+    "liftoff_to_sep_N1": {
+      "duration_min": 116.20878499999999,
+      "sunlit_min": 78.19825472386565,
+      "shadow_min": 38.01053027613434,
+      "sunlit_frac": 0.6729117314484069,
+      "eclipses_Tplus_min": "25.64-62.45; 115.01-116.21",
+      "first_entry_UTC": "18:16:57"
+    },
+    "liftoff_to_sep_N2": {
+      "duration_min": 205.70463166666667,
+      "sunlit_min": 130.90276387121395,
+      "shadow_min": 74.80186779545275,
+      "sunlit_frac": 0.6363627440500943,
+      "eclipses_Tplus_min": "25.64-62.45; 115.15-151.96; 204.52-205.70",
+      "first_entry_UTC": "18:16:57"
+    },
+    "beta_deg": -8.877094151795049
+  },
+  "propulsion_sheet": {
+    "read_only": "data\\inputs\\Kairos_Propulsion_HandCalcs_2026-12-07.xlsx",
+    "sunlit_share": 0.6,
+    "solar_const": 1361,
+    "albedo": 0.3,
+    "earth_ir": 237,
+    "view_factor": 0.4,
+    "alpha": 0.25,
+    "eps": 0.88,
+    "sigma": 5.67e-08,
+    "foam_mm": 25.6,
+    "k_foam": 0.009,
+    "T_lch4": 94,
+    "T_lox": 94,
+    "coast_short_min": 16,
+    "coast_long_min": 180,
+    "coast_nominal_min": 16,
+    "pad_solar_flux": 95.4929658551372,
+    "orbit_absorbed_sun": 89.48096326442086,
+    "orbit_ir": 83.424,
+    "orbit_foam_flux_lox": 46.51431908198796,
+    "orbit_foam_flux_lch4": 46.51431908198796,
+    "ground_sun": 1000,
+    "pad_alpha": 0.3,
+    "reproduced_at_sheet_share": {
+      "q_sun_Wm2": 89.48096326442086,
+      "T_eq_K": 242.62493509939205,
+      "foam_flux_lch4": 46.51431908198796,
+      "foam_flux_lox": 46.51431908198796
+    },
+    "at_f": {
+      "sheet_0.600": {
+        "q_sun_Wm2": 89.48096326442086,
+        "T_eq_K": 242.62493509939205,
+        "foam_flux_lch4_Wm2": 46.51431908198796,
+        "foam_flux_lox_Wm2": 46.51431908198796
+      },
+      "full_orbit_min_0.588": {
+        "q_sun_Wm2": 87.64785338131442,
+        "T_eq_K": 241.97929515726653,
+        "foam_flux_lch4_Wm2": 46.27148417090735,
+        "foam_flux_lox_Wm2": 46.27148417090735
+      },
+      "N2_min_0.598": {
+        "q_sun_Wm2": 89.2345990537599,
+        "T_eq_K": 242.53846264573517,
+        "foam_flux_lch4_Wm2": 46.48179594639387,
+        "foam_flux_lox_Wm2": 46.48179594639387
+      },
+      "N0_min_1.000": {
+        "q_sun_Wm2": 149.1349387740348,
+        "T_eq_K": 261.2864127938615,
+        "foam_flux_lch4_Wm2": 53.52606186839552,
+        "foam_flux_lox_Wm2": 53.52606186839552
+      },
+      "always_sunlit_1.000": {
+        "q_sun_Wm2": 149.1349387740348,
+        "T_eq_K": 261.2864127938615,
+        "foam_flux_lch4_Wm2": 53.52606186839552,
+        "foam_flux_lox_Wm2": 53.52606186839552
+      }
+    }
+  }
+}
