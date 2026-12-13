@@ -24,19 +24,21 @@ def test_budget_traces_to_the_workbook():
     assert not items.get("PRP-ITEM-012")
     assert b["S2_prop"] == pytest.approx(items["PRP-ITEM-013"], abs=1e-6)
     assert sizing.B_HELIUM_KG == pytest.approx(items["PRP-ITEM-011"], abs=1e-6)
-    assert sizing.B_FAIRING_KG == pytest.approx(items["PAY-ITEM-004"], abs=1e-6)        # 2 x 87.5 on stage 2
+    assert sizing.B_FAIRING_SHEET_KG == pytest.approx(items["PAY-ITEM-004"], abs=1e-6)  # 2 x 87.5 on stage 2 (sheet)
+    assert sizing.B_FAIRING_KG == pytest.approx(472.2)                                  # flown, Adi 2026-12-12
     assert sizing.B_ADAPTER_KG == pytest.approx(sum(items[f"PAY-ITEM-00{i}"] for i in (1, 2, 3)), abs=1e-6)
     assert sizing.B_PAYLOAD_KG == pytest.approx(items["PAY-ITEM-006"], abs=1e-6)
     assert b["S1_dry"] == pytest.approx(ms["B13"].value, abs=1e-6)
-    assert b["S2_dry"] == pytest.approx(ms["C13"].value - sizing.B_FAIRING_KG + ms["D13"].value + sizing.B_HELIUM_KG,
+    assert b["S2_dry"] == pytest.approx(ms["C13"].value - sizing.B_FAIRING_SHEET_KG + ms["D13"].value + sizing.B_HELIUM_KG,
                                         abs=1e-6)
-    assert b["GLOW"] == pytest.approx(ms["I13"].value, abs=1e-6)
+    assert sizing.B_GLOW_SHEET == pytest.approx(ms["I13"].value, abs=1e-6)
+    assert b["GLOW"] == pytest.approx(ms["I13"].value + sizing.B_FAIRING_KG - sizing.B_FAIRING_SHEET_KG, abs=1e-6)
     assert not ms["B15"].value            # system margin blank in the workbook; none added (if filled, revisit)
 
 
 def test_budget_vehicle_mass_closure_and_engines():
     v, c = baseline_vehicle(), charlie_vehicle()
-    assert v.m0_1 == pytest.approx(sizing.BUDGET["GLOW"], abs=1e-6)      # bookkeeping moved, no mass added
+    assert v.m0_1 == pytest.approx(sizing.BUDGET["GLOW"], abs=1e-6)      # sheet + fairing update, nothing else added
     assert v.fairing_kg == pytest.approx(sizing.B_FAIRING_KG)
     assert v.s1.engine == c.s1.engine                                    # engines are Charlie's (thrust, Isp)
     assert (v.s2.engine.thrust_N, v.s2.engine.c_ms) == (c.s2.engine.thrust_N, c.s2.engine.c_ms)

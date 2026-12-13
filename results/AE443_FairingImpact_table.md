@@ -4,25 +4,25 @@
 
 | Case | Impact | Downrange [km] | Fall [s] | Impact T+ [min] | Impact speed [m/s] | Short of vacuum IIP [km] | Halves apart [km] | Distance to land [km] | To S1 nominal impact [km] |
 |---|---|---|---|---|---|---|---|---|---|
-| vacuum IIP | 37.425 N 72.723 W | 1,224.1 | 340 | 8.8 | 3,510.1 | 0 | - | 228 (US) | 124 |
-| beta 1.5 | 36.623 N 73.607 W | 1,105.5 | 3,424 | 60.1 | 4.9 | 119 | 1.2 | 194 (US) | 7 |
-| beta 3 | 36.709 N 73.513 W | 1,118.2 | 2,499 | 44.7 | 6.9 | 106 | 1.2 | 205 (US) | 19 |
-| beta 30 | 36.972 N 73.226 W | 1,157.0 | 979 | 19.4 | 21.9 | 67 | 1.2 | 212 (US) | 57 |
+| vacuum IIP | 37.402 N 72.752 W | 1,220.6 | 340 | 8.8 | 3,504.2 | 0 | - | 227 (US) | 121 |
+| beta 4.047 | 36.725 N 73.500 W | 1,120.3 | 2,189 | 39.6 | 8.0 | 100 | 1.2 | 207 (US) | 21 |
+| beta 8.095 | 36.808 N 73.410 W | 1,132.5 | 1,627 | 30.2 | 11.4 | 88 | 1.2 | 208 (US) | 33 |
+| beta 80.949 | 37.048 N 73.145 W | 1,168.1 | 707 | 14.9 | 36.1 | 53 | 1.3 | 214 (US) | 68 |
 
 **Apr 6 wind drift (95 % KSC envelope, 16 directions)**
 
 | beta [kg/m^2] | Max drift [km] | Max shift toward land [km] | Worst wind from [deg] | Min distance to land [km] |
 |---|---|---|---|---|
-| 1.5 | 140 | 139 | 67.5 | 55 |
-| 3 | 98 | 97 | 67.5 | 108 |
-| 30 | 29 | 29 | 112.5 | 183 |
+| 4.047 | 84 | 83 | 67.5 | 124 |
+| 8.095 | 59 | 57 | 135.0 | 151 |
+| 80.949 | 17 | 16 | 112.5 | 198 |
 
 **All 48 days (2033-04-06 .. 2033-05-23)**
 
 | beta [kg/m^2] | Downrange [km] | Fall [s] | Short of vacuum IIP [km] | To S1 nominal [km] | Min distance to land, no wind [km] (day) | Max drift [km] | Max toward land [km] (day, from) | Min distance to land, wind [km] (day) |
 |---|---|---|---|---|---|---|---|---|
-| 1.5 | 1,105-1,108 | 3,424-3,428 | 118-120 | 6-7 | 193 (04-06) | 140 | 139 (04-10, 67.5 deg) | 55 (04-06) |
-| 3 | 1,118-1,120 | 2,499-2,504 | 106-107 | 19-19 | 205 (04-06) | 98 | 98 (04-08, 67.5 deg) | 108 (04-06) |
-| 30 | 1,157-1,159 | 979-983 | 67-68 | 57-59 | 211 (04-06) | 29 | 29 (04-18, 67.5 deg) | 183 (04-06) |
+| 4.047 | 1,120-1,122 | 2,189-2,193 | 100-102 | 19-22 | 206 (04-06) | 84 | 84 (04-11, 67.5 deg) | 124 (04-06) |
+| 8.095 | 1,132-1,134 | 1,627-1,632 | 88-89 | 31-34 | 208 (04-06) | 59 | 58 (04-09, 67.5 deg) | 151 (04-06) |
+| 80.949 | 1,168-1,170 | 707-711 | 53-53 | 67-70 | 214 (04-06) | 17 | 17 (05-05, 90.0 deg) | 198 (04-06) |
 
-Minimum distance to land over all cases: 55 km (wind, beta 1.5, 2033-04-06, United States of America). Vacuum IIP at jettison: 228 km minimum. Separation delta-v 1 / 5 m/s: halves 0.6 / 3.0 km apart (Apr 6, beta 3).
+Minimum distance to land over all cases: 124 km (wind, beta 4.047, 2033-04-06, United States of America). Vacuum IIP at jettison: 227 km minimum. Separation delta-v 1 / 5 m/s: halves 0.6 / 3.0 km apart (Apr 6, beta 8.095).

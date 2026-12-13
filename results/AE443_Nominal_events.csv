@@ -1,12 +1,12 @@
 basis,event,t_s,phase,alt_km,v_inertial_ms,gamma_inertial_deg,v_air_ms,q_kPa,mach,mass_kg,axial_load_g
-noreserve,liftoff,0.0,stage 1,0.0,269.424,0.0,0.0,0.0,0.0,474347.894,1.582
-noreserve,pitch-over start,10.0,stage 1,0.298,276.207,12.736,60.89,2.207,0.18,452398.778,1.657
-noreserve,max q,57.6,stage 1,11.017,626.761,36.098,438.533,35.0,1.486,353022.887,2.061
-noreserve,MECO,156.509,stage 1,82.233,3339.698,19.592,3083.959,0.061,11.037,135930.359,5.519
-noreserve,stage-2 ignition,160.509,stage 2 to parking orbit,86.648,3327.052,19.085,,,,120011.97,0.757
-noreserve,fairing jettison,185.145,stage 2 to parking orbit,112.148,3439.702,16.605,,,,113708.691,0.798
-noreserve,SECO-1 / parking-orbit insertion,517.857,stage 2 to parking orbit,250.0,7754.845,-0.0,,,,30947.184,2.934
-noreserve,TMI ignition,1462.456,TMI burn,250.0,7754.845,0.0,,,,30844.888,2.944
-noreserve,TMI cutoff (TECO),1543.326,TMI burn,258.861,11337.754,1.929,,,,11311.385,6.0
-noreserve,spacecraft separation,1603.326,,,,,,,,,
-noreserve,margin after TMI [m/s] = +484.2; beyond reserve (0) +484.2; beyond reserve + allowance (100) +384.2,,,,,,,,,,
+noreserve,liftoff,0.0,stage 1,0.0,269.424,0.0,0.0,0.0,0.0,474645.094,1.581
+noreserve,pitch-over start,10.0,stage 1,0.298,276.185,12.715,60.789,2.199,0.179,452695.978,1.656
+noreserve,max q,57.6,stage 1,11.007,626.362,36.12,438.247,35.0,1.485,353268.354,2.059
+noreserve,MECO,156.485,stage 1,82.194,3333.888,19.621,3078.201,0.062,11.014,136227.559,5.507
+noreserve,stage-2 ignition,160.485,stage 2 to parking orbit,86.607,3321.224,19.112,,,,120309.17,0.755
+noreserve,fairing jettison,185.133,stage 2 to parking orbit,112.107,3433.324,16.627,,,,113705.719,0.798
+noreserve,SECO-1 / parking-orbit insertion,518.093,stage 2 to parking orbit,250.0,7754.845,0.0,,,,30882.459,2.94
+noreserve,TMI ignition,1462.888,TMI burn,250.0,7754.845,0.0,,,,30780.477,2.95
+noreserve,TMI cutoff (TECO),1543.627,TMI burn,258.838,11337.773,1.927,,,,11287.773,6.0
+noreserve,spacecraft separation,1603.627,,,,,,,,,
+noreserve,margin after TMI [m/s] = +476.7; beyond reserve (0) +476.7; beyond reserve + allowance (100) +376.7,,,,,,,,,,

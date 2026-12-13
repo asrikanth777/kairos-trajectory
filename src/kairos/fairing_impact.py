@@ -27,8 +27,11 @@ from kairos import iip
 from kairos.atmosphere import rho_heat
 from kairos.constants import G0
 
-BETA_NOMINAL_KGM2 = 3.0                  # ASSUMED, tumbling half-shell (Adi 2026-12-11); plan §4.4
-BETA_CASES_KGM2 = (1.5, 3.0, 30.0)       # low / central / high (Adi 2026-12-11)
+# ASSUMED tumbling half-shell beta: 1.5 / 3 / 30 kg/m^2 for 87.5 kg halves (Adi 2026-12-11; plan §4.4), scaled by the
+# half mass for the 472.2 kg fairing (236.1 kg halves, same shells and drag area; 2026-12-12)
+_HALF_SCALE = (472.2 / 2) / 87.5
+BETA_NOMINAL_KGM2 = round(3.0 * _HALF_SCALE, 3)                           # 8.095
+BETA_CASES_KGM2 = tuple(round(b * _HALF_SCALE, 3) for b in (1.5, 3.0, 30.0))  # low / central / high: 4.047 / 8.095 / 80.949
 DV_SEP_MS = 2.0                          # ASSUMED separation delta-v per half, along the orbit normal; range 1-5 m/s
 WIND_PCT = 95                            # NASA/TM-2008-215633 Table 2-72 percentile used for the drift bound
 

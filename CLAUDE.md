@@ -49,12 +49,12 @@ repo consumes sizing; it does not set it.
 | Thrust-accel cap / throttles | 6 g; stage-1 max-q throttle 35 kPa; stage-2 throttle floor 0.65 | RFP App. A3 (6.0 g axial / 2.0 g lateral); transients LV-021 open. Stage 1 never reaches 6 g (5.52 g at MECO). Max-q throttle `Mission.q_limit_Pa = 35e3` (baseline 2026-12-10, floor 40 %, open-loop schedule in wind runs; structures accept it). Stage 2 held at 6 g in TMI; Archimedes floor 0.65 (`vehicle.S2_MIN_THROTTLE`, CDR config) never binds (floor mass 9,832 < burnout 9,880 kg) |
 | Engines | S1 7.357 MN, Isp 341.8 s; S2 0.890 MN, Isp 365.0 s | S1 Isp trajectory-averaged effective (propulsion 2026-11-03). Stage 2 is the Archimedes; these S2 values are meant to be its (Adi 2026-12-05). Engines are outside the mass budget: values from Charlie's sizing (`Vehicle.from_budget`) |
 | Sizing | Team mass budget 12-10: GLOW 474,348 kg; S1 prop 339,660 / dry 14,676; S2 prop 110,337 / dry 9,500 (incl. payload 4,312.65, PAF 1,433.04, He 55.5) | Adopted 2026-12-10 (Adi: "12-10 vehicle set"; loads = CDR final run's); `kairos.sizing.BUDGET` (12-04 values in `BUDGET_1204`), `bare_vehicle()` (no effects), `baseline_vehicle()` (effects booked). Charlie's sizing (GLOM 512,446) = `charlie_vehicle()`, tests only |
-| PAF / fairing | 1,433.04 kg / **472.2 kg** (Adi 2026-12-12, final); code still 175 kg (2 × 87.5, 12-10 sheet) until switched | Fairing moved out of S2 dry and flown as the jettisoned fairing. 472.2 kg what-if results (margin −7.5 m/s, engine-out T+35.1 s, impact stand-off 113 km): `docs/fairing617_whatif_2026-12-12.md` |
+| PAF / fairing | 1,433.04 kg / **472.2 kg** (Adi 2026-12-12, final; code baseline switched and all results regenerated 2026-12-12) | `sizing.B_FAIRING_KG` (flown) vs `B_FAIRING_SHEET_KG` (175, as booked); GLOW 474,645 kg. The CDR report keeps 175 kg (discrepancy accepted). | Fairing moved out of S2 dry and flown as the jettisoned fairing. 472.2 kg what-if results (margin −7.5 m/s, engine-out T+35.1 s, impact stand-off 113 km): `docs/fairing617_whatif_2026-12-12.md` |
 | Stage 1 | 3× Raptor 3, expendable; gimbal 15° engine capability (published figure), 5.8° limit applied in team sims and the engine layout | Ring radius 1.166 m; layouts `docs/figures/*_cdr_2026-12-09.png` (CDR run: 64.20 m stack; CG markers there are for the CDR masses) |
-| Reserve | **Removed** (`Mission.reserve_ms = 0`, switched 2026-12-10) | Propellant effects booked in `baseline_vehicle()` (`kairos.prop_effects`: autogenous gas S1 1,243 / S2 380 kg, collapse factors 1.0; chilldown 5 + 5 kg, Adi 2026-12-10; 178 m/s on the 12-10 basis). Margin triple: after TMI / beyond allowance (100) / beyond allowance + 3σ (232 = 3 × SD of the 2026-12-10 reopt MC, `Mission.disp_3sigma_ms`, `F["mrg_3s"]`; fixed policy 9 % no orbit). Regression tests on the old basis use `legacy_mission()` (reserve 250, no throttle). Residuals still inert mass on top (2026-11-18) |
+| Reserve | **Removed** (`Mission.reserve_ms = 0`, switched 2026-12-10) | Propellant effects booked in `baseline_vehicle()` (`kairos.prop_effects`: autogenous gas S1 1,243 / S2 380 kg, collapse factors 1.0; chilldown 5 + 5 kg, Adi 2026-12-10; 178 m/s on the 12-10 basis). Margin triple: after TMI / beyond allowance (100) / beyond allowance + 3σ (232.5 = 3 × SD of the 2026-12-12 reopt MC; 232 on 12-10, `Mission.disp_3sigma_ms`, `F["mrg_3s"]`; fixed policy 9 % no orbit). Regression tests on the old basis use `legacy_mission()` (reserve 250, no throttle). Residuals still inert mass on top (2026-11-18) |
 | Unmodelled-loss allowance | 100 m/s | Mandatory in every case, engine-out included: survivable = margin after TMI ≥ 100 m/s (Adi 2026-12-10; source to cite) |
 | Yaw penalty | stage-2 basis, 12.3 m/s | |
-| Fairing jettison | Fairing (see PAF / fairing row) dropped 24.64 s after S2 ignition on every day | ½ρV³ = 1,135 W/m² on the Apr 6 baseline (throttled); `vehicle.FAIRING_JETTISON_S2_S` |
+| Fairing jettison | Fairing (see PAF / fairing row) dropped 24.648 s after S2 ignition on every day (re-solved for 472.2 kg) | ½ρV³ = 1,135 W/m² on the Apr 6 baseline (throttled); `vehicle.FAIRING_JETTISON_S2_S` |
 | Geometry and tanks | CDR sizing run 2026-12-10, final (`kairos.geometry`, `data/inputs/CDR_geometry_2026-12-10/`): 62.57 m stack, 4.5 m, common-bulkhead tanks (LOX fwd), 2:1 domes; 12-10 loads fill 96 % / 94 % | Adi 2026-12-10: geometry from our CDR runs, not structures' CAD stations (55.7 m). Only the barrels changed from the 12-09 run. CG: budget masses at CDR component stations; pivot at S1 engine-section top (assumed) |
 | Separation | TECO + 60 s (placeholder) | Ours to justify (RFP ICD A4); stage separation is COLD staging (propulsion 2026-12-12; report §D.2.6: 6.7 s to 10 m + ullage burn), so the 4 s `Mission.t_stage_s` is short: deferred |
 | Vehicle status | **FINAL** (Adi 2026-12-12): no further vehicle adjustments; deep-analysis phase on this vehicle | `docs/status_2026-12-12.md` |
@@ -73,7 +73,7 @@ repo consumes sizing; it does not set it.
 ## Known model limits (state these when quoting results)
 
 - Ascent: stage 1 flies a finite pitch-over (Ares I sequence: constant rate from T+10 s to q = 150 psf, 6 s blend to
-  α = 0; rate optimised, baseline 1.1789 °/s on the 12-10 basis (1.0391 on 12-05, 0.5948 on Charlie's)), then a gravity turn; stage 2 linear tangent. The "kick" argument and
+  α = 0; rate optimised, baseline 1.1656 °/s with the 472.2 kg fairing (1.1789 with 175 kg on 12-10, 1.0391 on 12-05, 0.5948 on Charlie's)), then a gravity turn; stage 2 linear tangent. The "kick" argument and
   `F["KICK"]` are the pitch rate [deg/s]; `Mission(pitchover=None)` is the old instantaneous kick [deg]. Engine-out
   studies still use the instant kick (`docs/pitchover_2026-11-24.md` §6); the dispersion MC flies the pitch-over since
   2026-11-28 (`scripts/dispersions_mc.py --turn pitchover`). Stage-2 rows are robust. The old "S1-thrust rows carry
@@ -103,8 +103,8 @@ repo consumes sizing; it does not set it.
 
 ## Current state 2026-12-12 (READ FIRST): `docs/status_2026-12-12.md`
 
-Vehicle final (fairing 472.2 kg, 250 km); code baseline still at the 175 kg fairing: next session starts by asking
-Adi to switch and regenerate (list in the status doc §6). CDR slides: report numbers (memory `feedback-baseline-frozen-cdr`).
+Vehicle final (fairing 472.2 kg, 250 km). Code baseline switched to 472.2 kg and ALL results regenerated 2026-12-12
+(status doc §7; pytest 272 passed). The CDR report keeps 175 kg; discrepancy report vs slides accepted (Adi).
 Probabilistic read-out of the existing MC: `scripts/mc_postprocess.py` (Raptor thrust 1σ ≤ 0.51 % for the open-loop
 policy; MGA as booked misses 99.865 %; open-loop cliff two-sided).
 

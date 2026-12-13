@@ -106,7 +106,7 @@ def test_baseline_cg_curve():
     """Budget vehicle: the CG moves forward non-linearly (little until ~30 % used, then fast as the aft fuel and the
     low LOX column empty)."""
     f, x = G.cg_curve()
-    assert x[0] == pytest.approx(37.49, abs=0.01) and x[-1] == pytest.approx(22.02, abs=0.01)   # 12-10 basis
+    assert x[0] == pytest.approx(37.48, abs=0.01) and x[-1] == pytest.approx(21.99, abs=0.01)   # 472.2 kg fairing (37.49 / 22.02 with 175 kg)
     assert np.all(np.diff(x[f > 0.1]) < 0)
     assert np.interp(0.4, f, x) > x[0] + 0.4 * (x[-1] - x[0]) + 4.0   # well forward of linear at max q
 

@@ -29,8 +29,8 @@ from kairos.transfer import best_tof, jd_tdb, jd_utc, traj
 
 MU_E_KM, R_E_KM = EARTH.mu / 1e9, EARTH.r_m / 1e3   # [km^3/s^2], [km]
 H_PARK_KM = 250.0
-ASCENT_ARC_DEG = 16.77         # = flight.baseline()["phi_ins"] (16.77 deg on the 12-10 basis; 17.14 on 12-04, 15.50 Charlie)
-T_INS_S = 517.9                # SECO-1 = flight.baseline()["t_seco"] [s after liftoff] (12-10 basis; 525.1 on 12-04, 470.6 Charlie)
+ASCENT_ARC_DEG = 16.76         # = flight.baseline()["phi_ins"] (472.2 kg fairing 2026-12-12; 16.77 deg with 175 kg on the 12-10 basis; 17.14 on 12-04, 15.50 Charlie)
+T_INS_S = 518.1                # SECO-1 = flight.baseline()["t_seco"] [s after liftoff] (472.2 kg fairing; 517.9 with 175 kg on 12-10; 525.1 on 12-04, 470.6 Charlie)
 MIN_COAST_MIN = 5.0            # minimum insertion -> impulsive-TMI coast used for the 2026-11-03 period [min]
 AZ_MIN, AZ_MAX = 37.0, 114.0   # range limits on the flight azimuth [deg]
 AZ_HOLD = 1.5                  # hold above AZ_MIN [deg]

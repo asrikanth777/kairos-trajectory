@@ -17,7 +17,7 @@ Outputs:
 Usage (repo root): python scripts/fairing_impact.py          (~4 min on 24 workers; KAIROS_WORKERS to change)
                    python scripts/fairing_impact.py --post   (summary, table and map from the stored CSVs)
 Variant (added 2026-12-12): --fairing-kg M --tag NAME flies the vehicle with fairing mass M (jettison time unchanged) and
-scales every ballistic coefficient by the half mass (M/2 / 87.5 kg; same shells, same drag area). The stored per-day
+scales every ballistic coefficient by the half mass (M/2 over the baseline half; same shells, same drag area). The stored per-day
 pitch-over rate of the 175 kg baseline is kept (no re-optimisation). Outputs get the suffix _NAME.
 """
 import json
@@ -35,10 +35,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from kairos import ascent, iip, wind, fairing_impact as fi  # noqa: E402
 from kairos.mission import Mission  # noqa: E402
 from kairos.vehicle import FAIRING_JETTISON_S2_S, baseline_vehicle as _baseline_vehicle  # noqa: E402
+from kairos.sizing import B_FAIRING_KG  # noqa: E402
 
 FAIRING_KG = float(sys.argv[sys.argv.index("--fairing-kg") + 1]) if "--fairing-kg" in sys.argv else None
 TAG = sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else None
-HALF_KG_BASE = 87.5
+HALF_KG_BASE = B_FAIRING_KG / 2       # baseline half mass; module betas are set for it
 HALF_KG = HALF_KG_BASE if FAIRING_KG is None else FAIRING_KG / 2
 if FAIRING_KG is not None:                 # same shells and drag area: beta scales with the half mass
     _k = HALF_KG / HALF_KG_BASE

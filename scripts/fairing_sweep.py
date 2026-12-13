@@ -99,7 +99,7 @@ def plot(df, S):
                     textcoords="offset points", va="center", fontsize=8, color="#333333")
     ax.axhline(0, color="#555555", lw=1)
     ax.axvline(B_FAIRING_KG, color="#999999", lw=1, ls=":")
-    ax.text(B_FAIRING_KG + 30, ax.get_ylim()[1] * 0.97, "mass budget 617 kg", fontsize=8, color="#555555", va="top")
+    ax.text(B_FAIRING_KG + 30, ax.get_ylim()[1] * 0.97, f"baseline {B_FAIRING_KG:g} kg", fontsize=8, color="#555555", va="top")
     z = S.set_index("case").fairing_kg_at_zero_beyond_allow.get("C3 11")
     if z == z:
         ax.plot([z], [0], "o", color="#333333", ms=5)

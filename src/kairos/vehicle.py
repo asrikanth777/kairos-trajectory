@@ -150,7 +150,8 @@ class Vehicle:
 # Fairing jettison on the budget baseline [s after stage-2 ignition]: where ½ρV³ falls to Mission.q_fm_jettison_Wm2
 # (1,135 W/m²) on the baseline flight (Apr 6, C3 8.43), found by iterating fly -> F["FAIR_T2_BASE"]; held fixed for
 # all days and variants (assumption; tests/test_sizing.py checks it against the baseline flight).
-FAIRING_JETTISON_S2_S = 24.636449142778133   # 12-10 basis with the 35 kPa throttle (23.86 on the 12-04 basis)
+FAIRING_JETTISON_S2_S = 24.64839707880796    # 472.2 kg fairing, 12-10 basis, 35 kPa throttle (re-solved 2026-12-12;
+                                             # 24.636 with the 175 kg fairing, 23.86 on the 12-04 basis)
 
 # Stage-2 (Archimedes) throttle floor on the budget vehicle: CDR sizing run config engines.archimedes_vac.minimum_throttle
 # (0.65; also scripts/requirements_sheet.py). Added 2026-12-10 (Adi): the 6 g cap cannot be held below m = 0.65·T2/a_cap.

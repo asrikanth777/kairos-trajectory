@@ -28,7 +28,7 @@ class Mission:
     t_stage_s: float = 4.0               # MECO -> stage-2 ignition coast (placeholder)
     reserve_ms: float = 0.0              # reserve held at TECO: removed 2026-12-10 (Adi); was Charlie's 250 m/s
     loss_allow_ms: float = 100.0         # unmodelled-loss allowance (mandatory in every case, Adi 2026-12-10)
-    disp_3sigma_ms: float = 232.0        # 3 x SD of the reopt dispersion MC, Apr 6, k = 3 (2026-12-10, 200 samples, SD 77.5;
+    disp_3sigma_ms: float = 232.5        # 3 x SD of the reopt dispersion MC, Apr 6, k = 3 (2026-12-12, 472.2 kg fairing, 200 samples, SD 77.50; 232.0 on 2026-12-10;
                                          # 263 on the old basis); results/AE443_DispersionsPO_summary.csv
     yaw_basis: str = "stage2"            # yaw-penalty denominator: "stage2" (stage-2 speed gain) or "full"
     frame: str = "inertial"              # "inertial" (baseline) or "earth" (old Earth-relative stage 1, comparison)

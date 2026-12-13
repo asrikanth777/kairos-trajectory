@@ -12,157 +12,157 @@
     "delay_s": 0.02
   },
   "superposition_check": {
-    "qa_flown": 347.0986822538852,
-    "qa_superposed": 356.4583575988927
+    "qa_flown": 347.1709947566069,
+    "qa_superposed": 356.52614283596375
   },
   "tightest_case": {
     "case": "engine out 2033-05-23 T+20 + 95 % headwind + gust (open-loop program)",
-    "total_deg": 9.944964412998827,
-    "margin_deg": -4.144964412998827,
-    "t_s": 61.70000000000059
+    "total_deg": 9.91836852274304,
+    "margin_deg": -4.118368522743039,
+    "t_s": 61.800000000000594
   },
   "budget": {
     "nominal, no wind": {
-      "total_deg": 0.45343106000268785,
-      "margin_deg": 5.3465689399973115,
-      "t_s": 17.799999999999983
+      "total_deg": 0.45281686286293416,
+      "margin_deg": 5.3471831371370655,
+      "t_s": 17.899999999999984
     },
     "95 % headwind + gust": {
-      "total_deg": 3.2791452938807044,
-      "margin_deg": 2.5208547061192954,
+      "total_deg": 3.269900023171336,
+      "margin_deg": 2.5300999768286636,
       "t_s": 47.2000000000004
     },
     "95 % tailwind + gust": {
-      "total_deg": 2.9822129654054783,
-      "margin_deg": 2.8177870345945215,
-      "t_s": 46.40000000000039
+      "total_deg": 2.973597999844366,
+      "margin_deg": 2.826402000155634,
+      "t_s": 46.50000000000039
     },
     "99 % headwind + gust": {
-      "total_deg": 3.8648774984907774,
-      "margin_deg": 1.9351225015092224,
+      "total_deg": 3.853781033617268,
+      "margin_deg": 1.9462189663827316,
       "t_s": 47.90000000000041
     },
     "engine out at design-wind max q\u00b7alpha (frozen, 2 engines)": {
-      "total_deg": 5.453646018101894,
-      "margin_deg": 0.3463539818981056,
+      "total_deg": 5.443859103213983,
+      "margin_deg": 0.3561408967860169,
       "t_s": 54.80000000000051
     },
     "engine out 2033-05-23 T+20, no wind": {
-      "total_deg": 5.369458942749161,
-      "margin_deg": 0.4305410572508386,
-      "t_s": 55.2000000000005
+      "total_deg": 5.35877497906223,
+      "margin_deg": 0.44122502093776994,
+      "t_s": 55.3000000000005
     },
     "engine out 2033-05-23 T+20 + 95 % headwind + gust (limiter on air-relative alpha)": {
-      "total_deg": 5.546683780391226,
-      "margin_deg": 0.2533162196087737,
-      "t_s": 37.900000000000254
+      "total_deg": 5.5348438848336015,
+      "margin_deg": 0.26515611516639837,
+      "t_s": 38.10000000000026
     },
     "engine out 2033-05-23 T+20 + 95 % headwind + gust (open-loop program)": {
-      "total_deg": 9.944964412998827,
-      "margin_deg": -4.144964412998827,
-      "t_s": 61.70000000000059
+      "total_deg": 9.91836852274304,
+      "margin_deg": -4.118368522743039,
+      "t_s": 61.800000000000594
     }
   },
   "worst_sensitivity": {
     "nominal, no wind": {
       "variant": "C_N +30 %",
-      "total_deg": 0.5144607614030487
+      "total_deg": 0.5136623016591535
     },
     "95 % headwind + gust": {
       "variant": "C_N +30 %",
-      "total_deg": 4.189157175766068
+      "total_deg": 4.177126731102382
     },
     "95 % tailwind + gust": {
       "variant": "C_N +30 %",
-      "total_deg": 3.802807195659084
+      "total_deg": 3.791598958357909
     },
     "99 % headwind + gust": {
       "variant": "C_N +30 %",
-      "total_deg": 4.951498031614938
+      "total_deg": 4.937052784588836
     },
     "engine out at design-wind max q\u00b7alpha (frozen, 2 engines)": {
       "variant": "C_N +30 %",
-      "total_deg": 6.572983239424913
+      "total_deg": 6.560732987088429
     },
     "engine out 2033-05-23 T+20, no wind": {
       "variant": "C_N +30 %",
-      "total_deg": 6.458843274947226
+      "total_deg": 6.445427601379932
     },
     "engine out 2033-05-23 T+20 + 95 % headwind + gust (limiter on air-relative alpha)": {
       "variant": "CG +2 m (aft)",
-      "total_deg": 6.711855681728765
+      "total_deg": 6.6973302332234015
     },
     "engine out 2033-05-23 T+20 + 95 % headwind + gust (open-loop program)": {
       "variant": "CG +2 m (aft)",
-      "total_deg": 12.54911963295288
+      "total_deg": 12.519225035955639
     }
   },
   "max_q": {
     "t_s": 57.60000000000046,
-    "t2_s": 0.9440303560393349,
-    "pm_deg": 52.335345178851995,
-    "gm_low_dB": 20.0,
-    "gm_high_dB": 24.379932151495296,
-    "wc_Hz": 0.5261933161614755,
-    "control_ratio": 4.200474300196279,
-    "SM_cal": -7.517451558619328,
-    "I_yy_1e6": 69.85815249213621
+    "t2_s": 0.9461299101890487,
+    "pm_deg": 52.35728498030924,
+    "gm_low_dB": 19.999999999999996,
+    "gm_high_dB": 24.40058952263342,
+    "wc_Hz": 0.5250368705769312,
+    "control_ratio": 4.2091414127448,
+    "SM_cal": -7.511803786270257,
+    "I_yy_1e6": 70.11651427807365
   },
   "max_qalpha": {
     "t_s": 54.80000000000051,
-    "t2_s": 0.796655972670101,
-    "pm_deg": 50.51003416434903,
+    "t2_s": 0.7989096743877432,
+    "pm_deg": 50.54294663749914,
     "gm_low_dB": 20.0,
-    "gm_high_dB": 22.790849801959077,
-    "SM_eff_cal": -3.088403828922446
+    "gm_high_dB": 22.817484385827505,
+    "SM_eff_cal": -3.082186774106953
   },
   "min_over_flight": {
-    "pm_deg": 52.337750308283645,
+    "pm_deg": 52.35967614829847,
     "gm_low_dB": 19.999999999999996,
-    "gm_high_dB": 24.382194677461154,
-    "t2_min_s": 0.9442600681621566,
+    "gm_high_dB": 24.40284344356158,
+    "t2_min_s": 0.9463592943852316,
     "t_t2_min_s": 57.0
   },
   "wind_response": {
     "steady wind, no gust": {
-      "max_att_err_deg": 1.0772933208776403,
-      "t_max_att_err_s": 57.50800000001419,
-      "max_alpha_deg": 8.534858392619565,
-      "max_qalpha_kPa_deg": 345.65415053003386,
-      "max_gimbal_deg": 2.899632292267433,
-      "max_gimbal_plus_misalign_deg": 3.149632292267433,
-      "static_trim_max_deg": 2.508951883061539,
-      "max_gimbal_rate_deg_s": 1.2115179746382667
+      "max_att_err_deg": 1.0768620930394943,
+      "t_max_att_err_s": 57.510000000014195,
+      "max_alpha_deg": 8.53048964205677,
+      "max_qalpha_kPa_deg": 345.7252028800176,
+      "max_gimbal_deg": 2.890896056476932,
+      "max_gimbal_plus_misalign_deg": 3.140896056476932,
+      "static_trim_max_deg": 2.5017936094499436,
+      "max_gimbal_rate_deg_s": 1.1943122976466365
     },
     "steady wind + 9 m/s gust 60 m": {
-      "max_att_err_deg": 1.0907608188206814,
-      "t_max_att_err_s": 55.31800000001346,
-      "max_alpha_deg": 9.456884778588389,
-      "max_qalpha_kPa_deg": 391.50243522264816,
-      "max_gimbal_deg": 2.899632292267433,
-      "max_gimbal_plus_misalign_deg": 3.149632292267433,
-      "static_trim_max_deg": 2.508951883061539,
-      "max_gimbal_rate_deg_s": 1.2095998433296902
+      "max_att_err_deg": 1.0901642506297582,
+      "t_max_att_err_s": 55.320000000013465,
+      "max_alpha_deg": 9.459878528787463,
+      "max_qalpha_kPa_deg": 391.5409450917169,
+      "max_gimbal_deg": 2.890896056476932,
+      "max_gimbal_plus_misalign_deg": 3.140896056476932,
+      "static_trim_max_deg": 2.5017936094499436,
+      "max_gimbal_rate_deg_s": 1.1923488326889415
     },
     "steady wind + 9 m/s gust 120 m": {
-      "max_att_err_deg": 1.1246700755248236,
-      "t_max_att_err_s": 55.300000000013455,
-      "max_alpha_deg": 9.470960562622151,
-      "max_qalpha_kPa_deg": 392.22665411076144,
-      "max_gimbal_deg": 3.0761579511876374,
-      "max_gimbal_plus_misalign_deg": 3.3261579511876374,
-      "static_trim_max_deg": 2.508951883061539,
-      "max_gimbal_rate_deg_s": 1.252765046678453
+      "max_att_err_deg": 1.1239767897480375,
+      "t_max_att_err_s": 55.30200000001346,
+      "max_alpha_deg": 9.473909495981117,
+      "max_qalpha_kPa_deg": 392.26328586943947,
+      "max_gimbal_deg": 3.0672567790579044,
+      "max_gimbal_plus_misalign_deg": 3.3172567790579044,
+      "static_trim_max_deg": 2.5017936094499436,
+      "max_gimbal_rate_deg_s": 1.2465628553058543
     },
     "steady wind + 9 m/s gust 300 m": {
-      "max_att_err_deg": 1.2105417768125872,
+      "max_att_err_deg": 1.2096741557540511,
       "t_max_att_err_s": 55.364000000013476,
-      "max_alpha_deg": 9.559955496830824,
-      "max_qalpha_kPa_deg": 396.34539871588504,
-      "max_gimbal_deg": 3.333881749917161,
-      "max_gimbal_plus_misalign_deg": 3.583881749917161,
-      "static_trim_max_deg": 2.508951883061539,
-      "max_gimbal_rate_deg_s": 1.2665055959578926
+      "max_alpha_deg": 9.562731999222153,
+      "max_qalpha_kPa_deg": 396.3744015800054,
+      "max_gimbal_deg": 3.324414250667157,
+      "max_gimbal_plus_misalign_deg": 3.574414250667157,
+      "static_trim_max_deg": 2.5017936094499436,
+      "max_gimbal_rate_deg_s": 1.2602290615323632
     }
   }
 }
