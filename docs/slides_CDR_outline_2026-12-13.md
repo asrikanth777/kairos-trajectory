@@ -1,4 +1,4 @@
-# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; PDR format, 10 slides + backup)
+# CDR slides: trajectory, performance and GNC: outline (final structure 2026-12-13: 6 main slides + backup)
 
 Supersedes `slides_R4_outline.md`. Basis: final vehicle (fairing 472.2 kg, 12-10 budget, LC-48, 250 km, reserve 0,
 35 kPa throttle, policy (a)). The CDR report keeps 175 kg; the slides use the regenerated 472.2 kg numbers.
@@ -29,33 +29,28 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 
 ---
 
-## Main deck: PDR format (10 slides)
+## Main deck (6 slides, 6 minutes)
 
-Matches the PDR REV2 trajectory section (slides 15–25): header style "TRAJECTORY | …", figure(s) plus short bullet
-columns, tables for comparisons, "Link" footer to the source on each slide. PDR slide in brackets. Engine-out is not
-part of this section (Adi 2026-12-13). PDR values: `docs/deck_stale_numbers_2026-12-05.md`; CDR values: the files
-named per slide.
+PDR format: header "TRAJECTORY | …", figure plus short bullets or a table, "Link" footer to the source. Engine-out is not
+part of this section. Lecture 7 (CDR overview) entrance criteria are covered as noted per slide; the four gaps found on
+12-13 (limitations, consistency, closed trades, requirements) are closed by one line each, built in below.
+The section title slide (Trajectory, Performance & GNC · Adi Srikanth) is not timed.
 
-### 1. Section title [PDR 15]
+| Time | # | Slide |
+|---|---|---|
+| 0:00–0:45 | 1 | Key decisions from PDR |
+| 0:45–1:45 | 2 | Launch window and CONOPS |
+| 1:45–2:45 | 3 | Margin and loss budget |
+| 2:45–3:45 | 4 | Dispersions |
+| 3:45–5:00 | 5 | Margin conditions |
+| 5:00–6:00 | 6 | Risks and path forward |
 
-- "Trajectory, Performance & GNC" · Adi Srikanth.
-- Subtitle: Launch Period and CONOPS, Ascent and Margins, Dispersions, Path Forward.
+### 1. TRAJECTORY | KEY DECISIONS FROM PDR [PDR 16 + 17]
 
-### 2. TRAJECTORY | OVERVIEW [PDR 16]
-
-Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PDR picture).
-
-- Launch Location: LC-48, Kennedy Space Center, Florida
-- Launch Period: April 6 – May 23, 2033 (48 days); baseline April 6
-- Trajectory Architecture: 250 km parking orbit + Type I transfer
-- Kairos-Mars Arrival Date: October 1, 2033 (T+178 days) for the April 6 launch
-- Navigation Method: nav-grade IMU + GNSS
-- Requirements: 47 → **59**. Breakdown: 30 Performance / Operational, 12 Functional, 10 Interface, 6 Constraint,
-  1 Environmental. Requirement detail is in backup (B31), not in the main deck.
-
-### 3. TRAJECTORY | KEY DECISIONS FROM PDR [PDR 17]
-
-**CHANGED since PDR.** Table, PDR columns: Item | PDR Treatment | CDR Treatment | Why it changed.
+Opening line (replaces the overview slide): "LC-48 · Apr 6 – May 23, 2033 · 250 km parking orbit + Type I transfer ·
+arrival Oct 1, 2033 for the Apr 6 launch."
+**Consistency line** (Lecture 7: assumptions consistent across the design): "Trajectory flies the final mass budget
+(12-10) and engine data; fairing 472.2 kg (updated since the report, −7.5 m/s)."
 
 | Item | PDR Treatment | CDR Treatment | Why it changed |
 |---|---|---|---|
@@ -70,19 +65,16 @@ Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PD
 
 - Speaker note: PDR's third margin (+218, beyond reserve + allowance) and the CDR's (+144, beyond allowance + 3σ) are
   different quantities.
+- Backup: BA1 (overview), B1.
 
-### 4. TRAJECTORY | LAUNCH WINDOW AND CONOPS [PDR 18 + 19]
+### 2. TRAJECTORY | LAUNCH WINDOW AND CONOPS [PDR 18 + 19]
 
-**CHANGED since PDR (all event times).** Layout: margin-every-day figure left, CONOPS table right, two short bullet
-groups under the figure.
-Figure: `slide_launchperiod_1_margin.png` (regenerated 12-13). Daily-window figure (`_2_window.png`) → backup B2.
+**CHANGED since PDR (event times).** Left: `slide_launchperiod_1_margin.png`; right: CONOPS table.
 
-- **Launch Period:** Apr 6 – May 23 (48 days); opens on the 37° + 1.5° azimuth hold (Apr 1–5 depend on the ruling),
-  closes when C3 exceeds 11. Margin after TMI 444–584 m/s every day.
-- **Daily Window:** 138–181 min (Apr 6: liftoff 13:51 EDT), set by azimuth and a 10 m/s loss cap; the 100 m/s buffer
-  holds anywhere in the window.
-
-CONOPS table (Apr 6, native; PDR column optional: drop it if the slide is crowded):
+- **Launch period:** Apr 6 – May 23 (48 days); opens on the 37° + 1.5° azimuth hold, closes when C3 exceeds 11.
+  Margin **beyond the allowance** every day: +344 (worst, Apr 26–28) to +484 (best, May 16), +378 on Apr 6 (the
+  numbers on the figure).
+- **Daily window:** 138–181 min (Apr 6 liftoff 13:51 EDT); the 100 m/s buffer holds anywhere in the window.
 
 | Phase | Event | CDR | PDR |
 |---|---|---|---|
@@ -98,9 +90,91 @@ CONOPS table (Apr 6, native; PDR column optional: drop it if the slide is crowde
 | | Spacecraft separation | T+26:44 (TECO + 60 s) | — |
 
 - Caption: "If TMI is missed, the next opportunity is one orbit later (~90 min); each orbit costs < 1 m/s."
-- Source: `results/AE443_LaunchPeriod_daily.csv`, `AE443_Nominal_events.csv`, `AE443_MissedPass.csv`.
+- Backup: B2, B3, BA2 (ascent profile), B20 (window), B30.
 
-### 5. TRAJECTORY | ASCENT PROFILE [PDR 20]
+### 3. TRAJECTORY | MARGIN AND LOSS BUDGET [PDR 21]
+
+Figure: `slide_dv_waterfall.png`.
+
+- **Budget (Apr 6):** 13,116 m/s → 7,486 orbital speed + 1,562 losses + 3,591 TMI → 477 left (1,408 kg).
+- **Margin (after TMI / beyond allowance / beyond allowance + 3σ, m/s):** Apr 6 +477 / +377 / +144; worst day
+  +444 / +344 / +112.
+- **Reserve removed:** replaced by modelled pressurant gas and chilldown plus the 3σ dispersion (232.5 m/s); the
+  100 m/s allowance covers unmodelled losses on every flight. PDR gap "gas not booked": closed.
+- **Footer (model limitations, Lecture 7):** "3-DOF point mass, windless baseline, constant Isp, optimised guidance;
+  not cross-checked against an external tool (GMAT/POST)." Detail: BA5.
+- Backup: B4, B18 (tornado), BA5.
+
+### 4. TRAJECTORY | DISPERSIONS [PDR 22]
+
+Figures: `slide_variance.png` (and `slide_dispersion_margin.png` if built).
+
+- **Adaptive stage-1 guidance:** pitch rate set from thrust sensed at T+10 s; removes the 9 % no-orbit cliff of a fixed
+  program.
+- **Every day passes:** 0 of 2,500 dispersed flights per day below the allowance; worst-day P(fail) 5.4×10⁻⁵ (target
+  99.865 %/day).
+- **Weather:** winds and density use ≤ 52 m/s of the allowance; the worst of 2,500 flights in a 99 % headwind and 20 %
+  denser air still has +58 m/s.
+- **Sensitivities (Lecture 7):** stage 2 drives the spread (Isp 38 %, dry mass 27 %, mixture ratio 15 %); tornado in
+  backup.
+- Footer: σ = sensitivity range / 3 (assumed); 99.865 %/day [TBR].
+- Backup: B5–B8, B18, B23–B25.
+
+### 5. TRAJECTORY | MARGIN CONDITIONS [new]
+
+Left: 250 vs 200 km table (or `slide_mga_lever.png`); right: `slide_mr_allowable.png`.
+
+- **Mass growth:** full booked growth costs 146 m/s. Mission success holds at 99.865 %/day; the 100 m/s buffer holds
+  with up to ~52 % of it. **Contingency:** a 200 km parking orbit recovers +79 m/s (worst flight −36 → +35 m/s).
+- **Stage-2 mixture ratio:** with no in-flight O/F control (our assumption), engine and loading O/F must each be
+  ≤ 0.17 % 1σ. Levers: fuel bias → 0.25 % (−44 m/s); 200 km → 0.27 %.
+
+| Worst day (Apr 26) | 250 km (baseline) | 200 km (contingency) |
+|---|---|---|
+| Nominal margin, full growth | 298 m/s | 377 m/s |
+| Worst of 2,500 flights, full growth | −36 m/s | +35 m/s |
+| P(buffer used), full growth | 1.4 % | ≈ 0.11 % |
+
+- Backup: B9–B11, B22, B23, B26, B27.
+
+### 6. TRAJECTORY | RISKS AND PATH FORWARD [PDR 24 + 25]
+
+One merged table; full tables in BA3 and BA4.
+
+| Item | Status | Mitigation / next step |
+|---|---|---|
+| Mass budget not closed (PDR risk) | **Closed** | Gas and chilldown modelled; reserve removed |
+| Mass growth realised | High | 250 km selected; 200 km contingency (+79 m/s) |
+| Stage-2 O/F above 0.17 % 1σ | High | Fuel bias at loading (0.25 %) |
+| TMI restart fails or pass missed | High | Next opportunity one orbit later (< 1 m/s) |
+| Dispersion size assumed (range/3) | Open | Replace with measured dispersions |
+| Staging gap and separation timing | Open (placeholders) | Sweep gap and separation timing |
+
+- **Requirements line (Lecture 7):** "59 requirements, verified by analysis; compliance matrix in backup (B31)."
+- Backup: BA3, BA4, B31, B12 (TMI accuracy), B14 (range safety, disposal, tracking).
+
+---
+
+## Backup
+
+Part 0: the PDR-format slides cut from the 6-minute deck (BA1–BA5). Then the 15 detailed slides of the full
+version, in story order (B1–B15), and further detail (B16–B31).
+
+### Backup part 0: PDR-format slides not in the 6-minute deck
+
+### BA1. TRAJECTORY | OVERVIEW [PDR 16]
+
+Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PDR picture).
+
+- Launch Location: LC-48, Kennedy Space Center, Florida
+- Launch Period: April 6 – May 23, 2033 (48 days); baseline April 6
+- Trajectory Architecture: 250 km parking orbit + Type I transfer
+- Kairos-Mars Arrival Date: October 1, 2033 (T+178 days) for the April 6 launch
+- Navigation Method: nav-grade IMU + GNSS
+- Requirements: 47 → **59**. Breakdown: 30 Performance / Operational, 12 Functional, 10 Interface, 6 Constraint,
+  1 Environmental. Requirement detail is in backup (B31), not in the main deck.
+
+### BA2. TRAJECTORY | ASCENT PROFILE [PDR 20]
 
 Layout as PDR: two figures on top, "Key Highlights" bullets below.
 Figures: `slide_ascent_profile.png` (left), **new `slide_acceleration.png`** (right; to build). Don't use
@@ -115,43 +189,7 @@ Figures: `slide_ascent_profile.png` (left), **new `slide_acceleration.png`** (ri
 - **Cost of getting there:** 1,551 m/s of losses to orbit (gravity 1,085 · steering 438 · drag 28) + 11 yaw.
 - Source: `results/AE443_Nominal_events.csv`, `losses.budget(flight.baseline())`.
 
-### 6. TRAJECTORY | MARGIN AND LOSS BUDGET [PDR 21]
-
-**CHANGED since PDR and 12-10.** Figure: `slide_dv_waterfall.png` (regenerated). Two bullet columns.
-
-- **Budget (Apr 6):** 13,116 m/s → 7,486 orbital speed + 1,562 losses + 3,591 TMI → 477 left (1,408 kg).
-- **Margin (after TMI / beyond allowance / beyond allowance + 3σ, m/s):** Apr 6 +477 / +377 / +144; worst day (Apr 26)
-  +444 / +344 / +112; best (May 16) +584 / +484 / +251.
-- **Reserve removed:** the 250 m/s reserve is replaced by modelled pressurant gas (1,243 / 380 kg) and chilldown
-  (10 kg), plus the 3σ dispersion (232.5 m/s). **Allowance 100 m/s:** unmodelled losses, every flight.
-- PDR gap "autogenous gas not yet booked": **closed**.
-
-### 7. TRAJECTORY | DISPERSIONS [PDR 22 "Sensitivities"]
-
-**NEW since PDR.** Two figures like PDR 23: **new `slide_dispersion_margin.png`** (left; to build) and `slide_variance.png`
-(right; replaces the PDR tornado, which goes to B18).
-
-- **Adaptive stage-1 guidance:** pitch rate set from thrust sensed at T+10 s; removes the 9 % no-orbit cliff of a fixed
-  program.
-- **Every day passes:** 0 of 2,500 dispersed flights per day below the allowance; tail P(fail) 5.4×10⁻⁵ on the worst
-  day (target 99.865 %/day).
-- **Weather:** winds and density use ≤ 52 m/s of the allowance; the worst of 2,500 flights in a 99 % headwind and
-  20 % denser air still has +58 m/s.
-- **What drives the spread:** stage 2 (Isp 38 %, dry mass 27 %, mixture ratio 15 %); stage-1 thrust down to 4 %.
-- Source: `results/AE443_MRFlown_*`, `AE443_StackCheck.csv`, `AE443_WindDensity_cases.csv`. Behind it: B5–B8, B24, B25.
-
-### 8. TRAJECTORY | MARGIN CONDITIONS [new]
-
-**NEW since 12-10 (adverse, owned).** Layout: two figures/tables on top, two bullet columns.
-Left: 250 vs 200 km table (B10). Right: `slide_mr_allowable.png`.
-
-- **Mass growth:** full booked growth costs 146 m/s. Mission success holds at 99.865 %/day; the 100 m/s buffer holds
-  with up to ~52 % of the growth. Lever: 200 km parking orbit, +79 m/s (worst flight −36 → +35 m/s).
-- **Stage-2 mixture ratio:** with no in-flight O/F control (our assumption), engine and loading O/F must each be
-  ≤ 0.17 % 1σ. Levers: fuel bias → 0.25 % (−44 m/s); 200 km → 0.27 %.
-- Behind it: B9–B11, B22, B23, B26, B27.
-
-### 9. TRAJECTORY | PRIORITY RISKS [PDR 24]
+### BA3. TRAJECTORY | PRIORITY RISKS, full table [PDR 24]
 
 Table, PDR columns: ID | Risk | Impact | Probability | Priority | Mitigation / Response. Scores **proposed**, Adi to
 set. New IDs to be assigned (xxx).
@@ -165,14 +203,14 @@ set. New IDs to be assigned (xxx).
 | TRAJ-RISK-xxx | Stage-1 thrust estimate worse than 0.25 % 1σ | 4 | 2 | Medium | Velocity-indexed pitch-over fallback |
 | TRAJ-RISK-xxx | TMI injection error above the refined model | 3 | 2 | Medium | Cutoff ≥ 25 Hz; injection tolerance re-derived (0.092 km²/s², 0.145°) |
 
-### 10. TRAJECTORY | PATH FORWARD [PDR 25]
+### BA4. TRAJECTORY | PATH FORWARD, full table [PDR 25]
 
 Table, PDR columns except the last: ID | Current Assumption | What it could change | **Next step** (PDR had
 "Interface"; replaced to keep the slide self-contained).
 
 | ID | Current Assumption | What it could change | Next step |
 |---|---|---|---|
-| Parking Altitude | 250 km (restart-failure lifetime 13–32 d) | 200 km gives +79 m/s; covers full mass growth | Decide before the final review |
+| Parking Altitude | 250 km selected (restart-failure lifetime 13–32 d) | 200 km held as a contingency: +79 m/s, covers full mass growth | Use only if mass growth is realised |
 | Dispersion size | Sensitivity ranges read as 3σ (σ = range/3) | All probabilities scale with σ | Replace with measured dispersions when available |
 | Mixture ratio | No in-flight O/F control | Allowable O/F 0.17 % → 0.25 % (bias) or more with control | Carry the O/F limit as a derived requirement (B31); choose bias |
 | Staging and separation | 4 s gap; separation TECO + 60 s (placeholders) | A cold-staging sequence lengthens the gap (~3.5 m/s per s) | Sweep gap and separation timing |
@@ -180,11 +218,16 @@ Table, PDR columns except the last: ID | Current Assumption | What it could chan
 | Range Rulings | Azimuth 37° + 1.5° hold | If 35° allowed, the period opens Apr 1 | Range ruling |
 | TMI accuracy | Nav 1 m/s, cutoff ≥ 25 Hz, 0.25 m/s impulse | TMI-003 tolerance | Refine with a downstream correction budget |
 
----
+### BA5. TRAJECTORY | MODEL AND LIMITATIONS [new, Lecture 7]
 
-## Backup
+- Model: 3-DOF point mass, inertial planar frame with yaw penalty; US76 atmosphere; C_D(Mach); finite pitch-over then
+  gravity turn; stage-2 linear-tangent guidance; finite TMI burn; propellant effects booked (kairos package, Python).
+- Limits: windless baseline (winds checked separately), constant Isp, instantaneous throttle, optimised (ideal)
+  guidance, no attitude dynamics in the trajectory runs; staging gap and separation are placeholders.
+- Validation: golden regression tests; loss integrals close the speed budget to 1.2 m/s; no comparison with an
+  external tool (GMAT / POST) or flight data.
+- Source: CLAUDE.md "Known model limits", report §C.3.
 
-The 15 detailed slides of the full version, in story order (B1–B15), then further detail (B16–B31).
 
 ### Backup part 1: The mission and the nominal flight
 
@@ -386,24 +429,19 @@ New or changed since PDR (native table; source `results/Trajectory_GNC_Requireme
 | GNC-014 | Stage-1 pitch rate set from thrust sensed at T+10 s | Adopted |
 | GNC-015 | Stage-1 thrust estimate ≤ 0.25 % 1σ | Derived GNC requirement |
 
-## Figures per slide (2026-12-13)
+## Figures per slide (6-minute deck)
 
 | # | Slide | Figure | Status |
 |---|---|---|---|
-| 1 | Title | — | — |
-| 2 | Overview | Earth–Mars transfer illustration | reuse the PDR picture (geometry unchanged) |
-| 3 | Key decisions from PDR | table | native |
-| 4 | Launch window + CONOPS | `slide_launchperiod_1_margin.png` + CONOPS table | current. The figure plots margin **beyond the allowance** (baseline +378, worst +344, best +484), so quote those on the slide, not the after-TMI 444–584 |
-| 5 | Ascent profile | `slide_ascent_profile.png` + **`slide_acceleration.png`** | profile current; acceleration **to build**: axial g vs time, 6 g limit line, max-q throttle bucket, 5.5 g at MECO, TMI held at 6 g |
-| 6 | Margin and loss budget | `slide_dv_waterfall.png` | current ("team" label removed 12-13) |
-| 7 | Dispersions | **`slide_dispersion_margin.png`** + `slide_variance.png` | margin histogram **to build**: 2,500 flown policy-(a) margins (Apr 26), lines at 0 and 100 m/s, lowest sample (110) marked; variance current |
-| 8 | Margin conditions | 250 vs 200 km table (or **`slide_mga_lever.png`**, optional) + `slide_mr_allowable.png` | O/F curve current; lever bars optional: worst-day margin nominal / full growth at 250 km / full growth at 200 km against the allowance |
-| 9 | Priority risks | table | native (as PDR) |
-| 10 | Path forward | table | native (as PDR) |
+| 1 | Key decisions from PDR | table | native |
+| 2 | Launch window + CONOPS | `slide_launchperiod_1_margin.png` + CONOPS table | current |
+| 3 | Margin and loss budget | `slide_dv_waterfall.png` | current |
+| 4 | Dispersions | `slide_variance.png` (+ `slide_dispersion_margin.png`, optional, to build) | current |
+| 5 | Margin conditions | 250 vs 200 km table (or `slide_mga_lever.png`, optional, to build) + `slide_mr_allowable.png` | current |
+| 6 | Risks and path forward | table | native |
 
-Backup figures that need nothing: daily window, tornado, tail curve (`fig_s1_policy_tail_Apr26`), CDF, winds/density,
-CONOPS blocks, porkchop. Not to use: `fig_stage2sim_5_load_factors.png` (stale throttle-down marker),
-`fig_mc_1_margin_cdf.png` on a main slide (Apr 28, open loop vs reopt: doesn't show the adopted policy).
+Backup BA2 (ascent profile) would want `slide_acceleration.png` (to build) next to `slide_ascent_profile.png`; don't use
+`fig_stage2sim_5_load_factors.png` (marks a stage-1 throttle-down to 6 g that no longer happens).
 
 ## Figure status (2026-12-13)
 
@@ -416,5 +454,4 @@ CONOPS blocks, porkchop. Not to use: `fig_stage2sim_5_load_factors.png` (stale t
 
 ## Time
 
-10 slides incl. the title (PDR had 11), ~12–14 min. If short: ascent profile (5) → backup. TMI accuracy (B12) and
-range safety/tracking (B14) stay in backup.
+6 main slides, 6 minutes (table at the top of the main deck). Everything else is backup.
