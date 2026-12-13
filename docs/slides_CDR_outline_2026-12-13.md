@@ -1,4 +1,4 @@
-# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; PDR format, 12 slides + backup)
+# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; PDR format, 10 slides + backup)
 
 Supersedes `slides_R4_outline.md`. Basis: final vehicle (fairing 472.2 kg, 12-10 budget, LC-48, 250 km, reserve 0,
 35 kPa throttle, policy (a)). The CDR report keeps 175 kg; the slides use the regenerated 472.2 kg numbers.
@@ -29,17 +29,17 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 
 ---
 
-## Main deck: PDR format (12 slides)
+## Main deck: PDR format (10 slides)
 
-Matches the PDR REV2 trajectory section (slides 15–25): same header style "TRAJECTORY | …", same layouts (figure(s) on
-top or left, short bullet columns, tables for comparisons), "Link" footer to the source on each slide. PDR slide in
-brackets. One slide is new (9: margin conditions). PDR values: `docs/deck_stale_numbers_2026-12-05.md`; CDR values:
-the files named per slide.
+Matches the PDR REV2 trajectory section (slides 15–25): header style "TRAJECTORY | …", figure(s) plus short bullet
+columns, tables for comparisons, "Link" footer to the source on each slide. PDR slide in brackets. Engine-out is not
+part of this section (Adi 2026-12-13). PDR values: `docs/deck_stale_numbers_2026-12-05.md`; CDR values: the files
+named per slide.
 
 ### 1. Section title [PDR 15]
 
 - "Trajectory, Performance & GNC" · Adi Srikanth.
-- Subtitle: Launch Period, Ascent and Margins, Dispersions, Engine-Out, Path Forward.
+- Subtitle: Launch Period and CONOPS, Ascent and Margins, Dispersions, Path Forward.
 
 ### 2. TRAJECTORY | OVERVIEW [PDR 16]
 
@@ -66,35 +66,41 @@ Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PD
 | Margin policy | 250 m/s reserve + 100 m/s allowance | reserve removed: pressurant gas and chilldown modelled; allowance kept; probabilistic criteria | margin on modelled physics |
 | Margin after TMI (Apr 6) | +568 m/s | +476.7 m/s | gas, chilldown, fairing booked |
 | SECO-1 / TECO | T+471 s / T+1,516 s | T+518 s / T+1,544 s | final vehicle masses and stage-1 turn; coast set by launch geometry |
-| Engine-out | after T+31 s | after T+35.1 s (worst day) | finite turn, steering limits |
 | Dispersions | one-at-a-time sensitivities | full-mission Monte Carlo, adaptive stage-1 guidance | CDR robustness |
 
 - Speaker note: PDR's third margin (+218, beyond reserve + allowance) and the CDR's (+144, beyond allowance + 3σ) are
   different quantities.
 
-### 4. TRAJECTORY | LAUNCH WINDOW [PDR 18]
+### 4. TRAJECTORY | LAUNCH WINDOW AND CONOPS [PDR 18 + 19]
 
-Layout as PDR: two figures on top, two bullet columns below.
-Figures: `slide_launchperiod_1_margin.png` (left), `slide_launchperiod_2_window.png` (right), regenerated 12-13.
+**CHANGED since PDR (all event times).** Layout: margin-every-day figure left, CONOPS table right, two short bullet
+groups under the figure.
+Figure: `slide_launchperiod_1_margin.png` (regenerated 12-13). Daily-window figure (`_2_window.png`) → backup B2.
 
-- **Launch Period:** opens Apr 6 (azimuth 37° + 1.5°; Apr 1–5 depend on the azimuth ruling); closes May 23 (C3 > 11
-  after). Margin after TMI 444 (Apr 26) – 584 (May 16) m/s; ≥ 344 m/s beyond the allowance every day. Flight time
-  178–258 days.
-- **Daily Window:** Apr 6 liftoff 13:51 EDT; windows 138–181 min across the period; set by azimuth and a 10 m/s loss
-  cap.
-- Takeaway: launching anywhere in the window keeps the 100 m/s buffer at 99.865 % on every day (B20).
-- Source: `results/AE443_LaunchPeriod_daily.csv`, `AE443_Window_probabilistic.csv`.
+- **Launch Period:** Apr 6 – May 23 (48 days); opens on the 37° + 1.5° azimuth hold (Apr 1–5 depend on the ruling),
+  closes when C3 exceeds 11. Margin after TMI 444–584 m/s every day.
+- **Daily Window:** 138–181 min (Apr 6: liftoff 13:51 EDT), set by azimuth and a 10 m/s loss cap; the 100 m/s buffer
+  holds anywhere in the window.
 
-### 5. TRAJECTORY | CONOPS [PDR 19]
+CONOPS table (Apr 6, native; PDR column optional: drop it if the slide is crowded):
 
-**CHANGED since PDR (all times).** Figure: `slide_conops_blocks.png` (same block format as PDR, regenerated 12-13).
-Caption as PDR: "Nominal case (Apr 6). If TMI is missed after parking-orbit insertion, the vehicle waits one orbit
-(~90 min); each orbit costs < 1 m/s."
+| Phase | Event | CDR | PDR |
+|---|---|---|---|
+| Ascent | Liftoff, LC-48 | T+0 (13:51 EDT) | T+0 |
+| | Pitch-over start | T+10 s | T+10 s (kick) |
+| | Max q (35.0 kPa, 11.0 km) | T+57.6 s | T+62 s |
+| | MECO + staging (82.2 km) | T+156.5 s | T+178.7 s |
+| | Stage-2 ignition | T+160.5 s | T+182.7 s |
+| | Fairing jettison (112.1 km) | T+185.1 s | T+201 s |
+| Parking orbit | SECO-1, 250 km | T+8:38 | T+7:51 |
+| | Coast + checkout | 15.7 min | ~16 min |
+| TMI and separation | TMI burn (C3 8.43) | T+24:23 – 25:44 | to T+25:16 |
+| | Spacecraft separation | T+26:44 (TECO + 60 s) | — |
 
-Key time changes (speaker note or small table): MECO T+178.7 → **156.5 s**; fairing T+201 → **185.1 s**; SECO-1 7:51 →
-**8:38**; TMI → **24:23–25:44**; separation **26:44** (TECO + 60 s placeholder). Source: `results/AE443_Nominal_events.csv`.
+- Caption: "If TMI is missed, the next opportunity is one orbit later (~90 min); each orbit costs < 1 m/s."
+- Source: `results/AE443_LaunchPeriod_daily.csv`, `AE443_Nominal_events.csv`, `AE443_MissedPass.csv`.
 
-### 6. TRAJECTORY | ASCENT PROFILE [PDR 20]
+### 5. TRAJECTORY | ASCENT PROFILE [PDR 20]
 
 Layout as PDR: two figures on top, "Key Highlights" bullets below.
 Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load_factors.png` (right; check style).
@@ -108,7 +114,7 @@ Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load
 - **Cost of getting there:** 1,551 m/s of losses to orbit (gravity 1,085 · steering 438 · drag 28) + 11 yaw.
 - Source: `results/AE443_Nominal_events.csv`, `losses.budget(flight.baseline())`.
 
-### 7. TRAJECTORY | MARGIN AND LOSS BUDGET [PDR 21]
+### 6. TRAJECTORY | MARGIN AND LOSS BUDGET [PDR 21]
 
 **CHANGED since PDR and 12-10.** Figure: `slide_dv_waterfall.png` (regenerated). Two bullet columns.
 
@@ -116,10 +122,10 @@ Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load
 - **Margin (after TMI / beyond allowance / beyond allowance + 3σ, m/s):** Apr 6 +477 / +377 / +144; worst day (Apr 26)
   +444 / +344 / +111; best (May 16) +584 / +484 / +251.
 - **Reserve removed:** the 250 m/s reserve is replaced by modelled pressurant gas (1,243 / 380 kg) and chilldown
-  (10 kg), plus the 3σ dispersion (232.5 m/s). **Allowance 100 m/s:** unmodelled losses, every flight and every case.
+  (10 kg), plus the 3σ dispersion (232.5 m/s). **Allowance 100 m/s:** unmodelled losses, every flight.
 - PDR gap "autogenous gas not yet booked": **closed**.
 
-### 8. TRAJECTORY | DISPERSIONS [PDR 22 "Sensitivities"]
+### 7. TRAJECTORY | DISPERSIONS [PDR 22 "Sensitivities"]
 
 **NEW since PDR.** Figure: `slide_variance.png` ("what drives the spread", replaces the PDR tornado; tornado in B18).
 
@@ -132,9 +138,9 @@ Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load
 - **What drives the spread:** stage 2 (Isp 38 %, dry mass 27 %, mixture ratio 15 %); stage-1 thrust down to 4 %.
 - Source: `results/AE443_MRFlown_*`, `AE443_StackCheck.csv`, `AE443_WindDensity_cases.csv`. Behind it: B5–B8, B24, B25.
 
-### 9. TRAJECTORY | MARGIN CONDITIONS [new]
+### 8. TRAJECTORY | MARGIN CONDITIONS [new]
 
-**NEW since 12-10 (adverse, owned).** Layout like PDR 23: two figures/tables on top, two bullet columns.
+**NEW since 12-10 (adverse, owned).** Layout: two figures/tables on top, two bullet columns.
 Left: 250 vs 200 km table (B10). Right: `slide_mr_allowable.png`.
 
 - **Mass growth:** full booked growth costs 146 m/s. Mission success holds at 99.865 %/day; the 100 m/s buffer holds
@@ -143,20 +149,7 @@ Left: 250 vs 200 km table (B10). Right: `slide_mr_allowable.png`.
   ≤ 0.17 % 1σ. Levers: fuel bias → 0.25 % (−44 m/s); 200 km → 0.27 %.
 - Behind it: B9–B11, B22, B23, B26, B27.
 
-### 10. TRAJECTORY | S1 ENGINE-OUT [PDR 23]
-
-**CHANGED since PDR (T+31 s) and 12-10 (T+33.7 s).** Figure: `slide_engineout_boundary.png`. Two bullet columns,
-PDR headings.
-
-- **What the figure shows:** after **T+35.1 s** (worst day), losing 1 of 3 engines still reaches Mars with the 100 m/s
-  allowance kept (Apr 6 T+30.4, May 23 T+22.4). Two-engine liftoff T/W 1.05 (PDR 0.98).
-- **How, and what it means:** survivors at full thrust; stage 1 re-steers within q·α ≤ 300 kPa·deg and α ≤ 20°;
-  trim gimbal ≤ 5.1° of the 5.8° limit; stage 2 re-targets the same orbit and TMI.
-- **Caveat:** lean boundary run (first / worst / last day, two failure times each); full daily map not rerun on the
-  final vehicle.
-- Source: `results/AE443_EngineOut_boundary.csv`. Behind it: B13, B29.
-
-### 11. TRAJECTORY | PRIORITY RISKS [PDR 24]
+### 9. TRAJECTORY | PRIORITY RISKS [PDR 24]
 
 Table, PDR columns: ID | Risk | Impact | Probability | Priority | Mitigation / Response. Scores **proposed**, Adi to
 set. New IDs to be assigned (xxx).
@@ -166,12 +159,11 @@ set. New IDs to be assigned (xxx).
 | TRAJ-RISK-013 | Mass budget not closed (PDR) | — | — | **Closed** | Pressurant gas and chilldown modelled; reserve removed |
 | TRAJ-RISK-xxx | Mass growth realised: buffer met with only ~52 % of booked growth | 3 | 4 | High | 200 km parking orbit (+79 m/s); mission success holds with all of it |
 | TRAJ-RISK-xxx | Stage-2 O/F error above 0.17 % 1σ (no in-flight control) | 4 | 3 | High | Fuel bias at loading (0.25 %), 200 km (0.27 %) |
-| TRAJ-RISK-014 | Stage-1 engine-out before T+35.1 s | 5 | 2 | High | Re-steering after failure; trim checked (5.1° of 5.8°) |
 | TRAJ-RISK-008 | TMI restart fails or first pass missed | 5 | 2 | High | Next opportunity one orbit later (< 1 m/s per orbit) |
-| TRAJ-RISK-015 | q·α limit provisional | 3 | 2 | Medium | Engine-out steering held to 300; design wind 392–396 vs 550 provisional |
 | TRAJ-RISK-xxx | Stage-1 thrust estimate worse than 0.25 % 1σ | 4 | 2 | Medium | Velocity-indexed pitch-over fallback |
+| TRAJ-RISK-xxx | TMI injection error above the refined model | 3 | 2 | Medium | Cutoff ≥ 25 Hz; TMI-003 re-derived (0.092 km²/s², 0.145°) |
 
-### 12. TRAJECTORY | PATH FORWARD [PDR 25]
+### 10. TRAJECTORY | PATH FORWARD [PDR 25]
 
 Table, PDR columns except the last: ID | Current Assumption | What it could change | **Next step** (PDR had
 "Interface"; replaced to keep the slide self-contained).
@@ -326,15 +318,7 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
   ±0.092 km²/s² / ±0.145°, met at 99.92 % even with full growth at the window edge.
 - Source: slide notes P5, `results/AE443_TMI_relaxed.csv`. Figure: `results/figs/fig_tmi_accuracy.png`.
 
-### B13. Stage-1 engine-out
-
-**CHANGED since 12-10:** boundary T+33.7 → 35.1 s (Apr 6 29.3 → 30.4); R1 0.990 → 0.9895.
-
-- An engine lost after **T+35.1 s** (worst day) still completes TMI with the allowance intact; Apr 6 T+30.4, May 23
-  T+22.4.
-- Steering q·α ≤ 300 kPa·deg, α ≤ 20°; trim gimbal ≤ 5.1° of 5.8°.
-- Source: `results/AE443_EngineOut_boundary.csv`. Figure: `slide_engineout_boundary.png`.
-
+### B13. (removed: engine-out is not part of this section)
 
 ### Backup part 4: Safety and summary
 
@@ -359,7 +343,6 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 | Stage-2 O/F, engine and loading (TRAJ-PERF-007) | ≤ 0.16 % 1σ each | fuel bias (0.25 %), 200 km (0.27 %) |
 | Mass growth realised | ≤ ~52 % of booked for C2; all of it for C1 | 200 km parking orbit (+79 m/s) |
 | TMI cutoff (TMI-003) | ≥ 25 Hz, ~1 m/s navigation | — |
-| Engine-out | after T+35.1 s | — |
 
 - Assumptions: σ = range/3; no in-flight O/F control; injection-error basis; q·α limit 550 kPa·deg provisional;
   staging/separation placeholders; density spread scanned.
@@ -383,7 +366,7 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 | B26 | Mixture-ratio method | Penalty per kg, additivity, flown vs scan | `results/AE443_MR_curves.csv`, `_MR_additivity.csv`, `_MRFlown_summary.csv` |
 | B27 | MGA framing detail | Per-day table, affordable share | slide notes P4, `results/AE443_S1Policy_MGA.csv` |
 | B28 | Fairing / PAF sweeps | −2.6 m/s per 100 kg fairing; PAF limit | `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
-| B29 | Gimbal trim | Trim vs time, engine-out | `notebooks/figs/fig_trim_1_gimbal.png` |
+| B29 | Gimbal trim | Trim vs time (nominal flight) | `notebooks/figs/fig_trim_1_gimbal.png` |
 | B30 | Tank head, coast sunlight | Hydrostatic heads; β angle | `docs/status_2026-12-12.md` §7; `results/figs/fig_coast_sunlight_*` |
 | B31 | Requirements detail | Changed rows | `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` |
 
@@ -391,12 +374,11 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 
 | Status | Figures |
 |---|---|
-| **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_engineout_boundary`, `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
-| **Do not use** | `slide_engineout_map.png` (12-06); engine-out figures in `notebooks/figs/` dated 12-09/12-11; `results/figs/` dated 11-05; `notebooks/figs/fig_report_*` dated 12-11 |
-| **Native tables** | main 3 (PDR → CDR), main 9 (250 vs 200 km), main 11 (risks), main 12 (path forward) |
+| **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
+| **Not in this section** | `slide_engineout_boundary.png`, `slide_engineout_map.png`; engine-out figures in `notebooks/figs/` dated 12-09/12-11; `results/figs/` dated 11-05; `notebooks/figs/fig_report_*` dated 12-11 |
+| **Native tables** | main 3 (PDR → CDR), main 4 (CONOPS), main 8 (250 vs 200 km), main 9 (risks), main 10 (path forward) |
 
 ## Time
 
-12 slides incl. the title (PDR had 11), ~15 min. If short: drop slide 6 (ascent profile → B17) or fold slide 2
-into the title. TMI accuracy (B12) and range safety/tracking (B14) stay in backup; one line each could go on
-slide 12.
+10 slides incl. the title (PDR had 11), ~12–14 min. If short: ascent profile (5) → backup. TMI accuracy (B12) and
+range safety/tracking (B14) stay in backup.
