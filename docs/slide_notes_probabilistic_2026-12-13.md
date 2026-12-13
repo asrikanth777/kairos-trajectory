@@ -12,13 +12,19 @@ with up to ~52 % of the booked MGA realised. Mission success (margin ≥ 0 and i
 99.865 %/day even with the full booked MGA. Without the thrust update (open loop) the vehicle has a thrust cliff
 and only meets the target if Raptor thrust is known to 0.52 % 1σ. TMI-003 as derived (1 m/s planning value) fails
 once cutoff error is included; relaxed to 0.092 km²/s² / 0.145° it holds, across the whole daily window.
+**All of the above holds only if stage-2 mixture ratio is controlled** (added 2026-12-13): with no propellant-utilisation
+system, stage-2 engine and loading O/F must each be within ~0.17 % 1σ (requirement 0.16 %; 0.25 % with a fuel bias
+costing ~45 m/s), a derived requirement on propulsion (TRAJ-PERF-007). Winds and density use at most about half of the 100 m/s allowance.
 
 ## Standing caveats (put on every probabilistic slide, footer size)
 
 - σ = sensitivity range / 3 (ranges read as 3σ): **unsourced assumption** (Adi 2026-12-12). Isp ±2 %, thrust ±5 %,
   dry mass ±10 %, C_D ±20 %.
 - Target 99.865 %/day is provisional (citation open); worst day governs (Apr 26 ≈ Apr 28 ≈ 444 m/s nominal margin after TMI).
-- Windless ascent; no density, propellant-loading or mixture-ratio dispersions yet.
+- Windless ascent in the margin MC; winds and density are left to the allowance (checked: ≤ 52 m/s bounding,
+  `docs/winds_density_2026-12-13.md`). Mixture-ratio / loading errors are an allocation scan, not a sourced σ.
+- Mixture-ratio results use Apr 26 as the worst day: the stored Apr 28 policy-(a) MC samples carry the old ±6 %
+  rate-table artefact (one sample at 84 m/s). The Apr 28 tail-model numbers below used the ±9 % table and stand.
 - Probabilities below ~1e-4 come from a fitted tail model (margin = g(thrust) − L(estimate error) + linear rest),
   validated against 800-sample MCs at 300 / 200 m/s, not from counted failures.
 
@@ -107,6 +113,33 @@ C1 holds with the full MGA."**
   `results/AE443_Tracking_*.csv`; doc `docs/window_tracking_2026-12-13.md` §2.
 - Caveats: ground stations only (no TDRS, no Eastern Range sites), geometric line of sight, 2019 station list.
 
+## Candidate slide 8: Mixture ratio and loading (added 2026-12-13)
+
+- With no PU system, every O/F error strands propellant. Stage 2, per 1 %: engine O/F low −287 m/s, high −97 m/s;
+  loading mirror image. A stranded kg on stage 2 costs 12× one on stage 1.
+- Allowable 1σ for C2 at 99.865 %/day, worst day Apr 26 (policy (a), σ_e 0.25 %; base = flown 2,500 samples):
+
+| Errors carrying σ | No bias | With optimal fuel bias | Nominal cost of bias |
+|---|---|---|---|
+| S2 engine + loading, each | 0.166 % | 0.251 % | −44 m/s |
+| All four (S1 and S2), each | 0.149 % | 0.212 % | −48 m/s |
+| All four, C1 with full MGA | 0.066 % | 0.085 % | −14 m/s |
+
+- Message: a derived requirement on propulsion / ground ops: hold stage-2 O/F to ~0.17 % 1σ (TRAJ-PERF-007: 0.16 %), or add a PU system or a
+  fuel bias. Whether that is achievable is propulsion's call (no sourced value).
+- Flown confirmation (`scripts/mr_flown_mc.py`, 2,500 per day at 0.17 %): Apr 26 6 C2 failures vs 5.0 predicted
+  by the scan on the same base. The first scan on the stored 800 samples was ~10 % optimistic (lighter tail).
+- Variance of the margin (flown, R² 0.993): S2 Isp 38 %, S2 dry 27 %, S2 O/F 15 %, S1 Isp 10 %, S1 thrust 4 %.
+- **Zero-failure demonstration** (no O/F errors): 0 / 2,500 per day, counted upper bound 1.2e-3 < 1.35e-3
+  (lowest sample 110 m/s on Apr 26: thin).
+- Data `results/AE443_MR_allowable.csv`, `_MR_bias_allowable.csv`, `_MR_curves.csv`; doc `docs/mr_loading_2026-12-13.md`.
+
+## Candidate slide 9 (or backup): Winds and density vs the allowance (added 2026-12-13)
+
+- 99 % KSC headwind envelope at every altitude −7.5 m/s (max q 43.5 kPa); density −2.1 m/s per +1 % (35 kPa throttle);
+  bound 99 % headwind + 20 % density −52 m/s = half the allowance.
+- Data `results/AE443_WindDensity_cases.csv`; doc `docs/winds_density_2026-12-13.md`. Density σ unsourced (scan).
+
 ## Candidate backup slides
 
 - Margin CDF (open loop vs reopt): `results/figs/fig_mc_1_margin_cdf.png`.
@@ -118,4 +151,5 @@ C1 holds with the full MGA."**
 `python scripts/mc_postprocess.py` (~10 s) · `python scripts/s1_policy_tail.py --date <date> --reuse-sweeps` ·
 `python scripts/s1_policy_mga.py` (~2 min) · `python scripts/tmi_accuracy_mc.py` (~3 min) ·
 `python scripts/tmi_relaxed.py` (~1 min) · `python scripts/window_probabilistic.py` (~1 min) ·
-`python scripts/tracking_coverage.py` (~10 s).
+`python scripts/tracking_coverage.py` (~10 s) · `python scripts/mr_loading_scan.py curves|check|scan|bias` ·
+`KAIROS_WORKERS=4 python scripts/mr_flown_mc.py` (~1 h) · `python scripts/winds_density_check.py` (~2 min).

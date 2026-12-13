@@ -173,7 +173,63 @@ def gather():
     txt = "\n".join("".join(o.get("text", [])) for c in nb["cells"] if c["cell_type"] == "code" for o in c.get("outputs", []))
     v["qa_trim_nom"] = float(re.search(r"nominal \(3 engines\) : allowable q·α (\d+)", txt).group(1))
     v["qa_trim_eo"] = float(re.search(r"one engine out\s*: allowable q·α (\d+)", txt).group(1))
+    v.update(probabilistic())
     return v
+
+
+TARGET_PCT = 99.865
+
+
+def probabilistic():
+    """Probabilistic results of 2026-12-12/13 (policy (a), MGA, TMI accuracy, O/F allocation, winds/density)."""
+    p = {}
+    mga = pd.read_csv(RES / "AE443_S1Policy_MGA.csv")
+    mga = mga[(mga.policy == "est") & np.isclose(mga.sigma_est_pct, 0.25)]
+    flown = mga[mga.scenario == "none (as flown)"].set_index("case")
+    full = mga[mga.scenario == "MGA booked, no fairing MGA"].set_index("case")
+    p["pa_c2"] = flown.p_C2.to_dict()                       # tail model, per day
+    p["pa_c2_worst"], p["pa_c2_worst_day"] = flown.p_C2.max(), flown.p_C2.idxmax()
+    p["pa_c1_mga_worst"] = full.p_C1.max()
+    p["pa_c2_mga_worst"] = full.p_C2.max()
+    p["pa_mga_share"] = 100 * flown.booked_fraction_affordable.min()
+    p["pa_mga_shift"] = -full.shift_ms.iloc[0]
+    p["est_sig_allowed"] = flown.est_sigma_allowed_pct.min()
+    fs = pd.read_csv(RES / "AE443_MRFlown_summary.csv").set_index("case")
+    p["fl_n"] = int(fs.n.min())
+    p["fl_sig_mr"] = float(fs.sigma_mr_pct.iloc[0])
+    p["fl_c2"] = {c: int(r.C2_failures) for c, r in fs.iterrows()}
+    p["fl_c2_pred"] = {c: float(r.C2_p_scan_ownbase * r.n) for c, r in fs.iterrows()}
+    p["fl_base_fail"] = {}
+    p["fl_base_min"] = {}
+    for c in fs.index:
+        b = pd.read_csv(RES / f"AE443_MRFlown_{c.replace(' ', '').replace('Apr6', 'Apr06')}_samples.csv").margin_base_est_ms
+        p["fl_base_fail"][c], p["fl_base_min"][c] = int((b < 100.0).sum()), float(b.min())
+    a = pd.read_csv(RES / "AE443_MR_allowable.csv").set_index(["case", "config"])
+    p["mr_s2"] = a.loc[("Apr 26", "S2 engine + loading"), "sigma_allow_C2_pct"]
+    p["mr_all"] = a.loc[("Apr 26", "all four"), "sigma_allow_C2_pct"]
+    p["mr_s2_c1mga"] = a.loc[("Apr 26", "S2 engine + loading"), "sigma_allow_C1_mga_pct"]
+    p["mr_s1"] = a.loc[("Apr 26", "S1 engine + loading"), "sigma_allow_C2_pct"]
+    bz = pd.read_csv(RES / "AE443_MR_bias_allowable.csv").set_index(["case", "config", "criterion"])
+    r = bz.loc[("Apr 26", "S2 engine + loading", "C2")]
+    p["mr_s2_bias"], p["mr_s2_bias_b"], p["mr_s2_bias_cost"] = (r.sigma_allow_bias_pct, r.b2_at_allow_pct,
+                                                                 r.nominal_cost_at_allow_ms)
+    cu = pd.read_csv(RES / "AE443_MR_curves.csv")
+    cu = cu[(cu.case == "Apr 26") & (cu.dU_kg > 0)]
+    p["mr_dm_s2"] = float(cu[cu.stage == 2].dmargin_per_kg.iloc[0])
+    p["mr_dm_s1"] = float(cu[cu.stage == 1].dmargin_per_kg.iloc[0])
+    tr = pd.read_csv(RES / "AE443_TMI_relaxed.csv")
+    tr = tr[tr.sizing.str.startswith("proposed relaxed")]
+    p["tmi_tol_c3"], p["tmi_tol_dir"] = float(tr.tol_C3_km2s2.iloc[0]), float(tr.tol_dir_deg.iloc[0])
+    p["tmi_p_within"] = 100 * float(tr.p_within_proposed.min())
+    p["tmi_p_margin_edge"] = float(tr.p_margin_fail_fullMGA.max())
+    wd = pd.read_csv(RES / "AE443_WindDensity_cases.csv")
+    wd = wd[wd.day == "Apr 26"]
+    p["wd_head99"] = float(wd[(wd.group == "wind") & (wd.case == "envelope") & (wd.direction == "headwind")
+                              & (wd.pct == 99)].dmargin_ms.iloc[0])
+    dd = wd[wd.group == "density"]
+    p["wd_dens_per_pct"] = float(np.polyfit(dd.density_frac * 100, dd.dmargin_ms, 1)[0])
+    p["wd_bound"] = float(wd[wd.group == "wind + density"].dmargin_ms.min())
+    return p
 
 
 def tmi_accuracy(F, sigma_ms):
@@ -370,17 +426,25 @@ def edits(v):
     R["TRAJ-TMI-002"] = f"Burn values on the {BASIS}."
 
     E["TRAJ-TMI-003"] = dict(
-        req=f"TMI shall achieve the target C3 within ±{np.ceil(v['tmi_c3_3s'] * 100) / 100:.2f} km²/s² and the target "
-            f"asymptote direction within ±{np.ceil(v['tmi_dir_3s'] * 100) / 100:.2f}° (3σ).",
+        req=f"TMI shall achieve the target C3 within ±{v['tmi_tol_c3']:.3f} km²/s² and the target asymptote direction "
+            f"within ±{v['tmi_tol_dir']:.3f}°, both together with a probability of at least {TARGET_PCT} % [TBR] on "
+            f"every day of the launch period.",
         ver=f"Injection velocity error {v['tmi_sig']:.0f} m/s (1σ per axis) mapped through the TECO state "
             f"(flight.baseline, {BASIS}; two-body hyperbola): 3σ C3 ±{v['tmi_c3_3s']:.3f} km²/s², asymptote direction "
             f"±{v['tmi_dir_3s']:.3f}°; along-track dominates ({v['tmi_c3_along']:.4f} km²/s² and "
-            f"{v['tmi_dir_along']:.3f}° per m/s).",
+            f"{v['tmi_dir_along']:.3f}° per m/s). Relaxed sizing (scripts/tmi_relaxed.py, "
+            f"docs/tmi_accuracy_2026-12-13.md): navigation 1 m/s, cutoff at 25 Hz (assumption), shutdown impulse "
+            f"0.25 m/s → P(within both) ≥ {v['tmi_p_within']:.3f} % on every day, also at the 10 m/s daily-window edge "
+            f"with the full booked MGA.",
         src="Derived: LV-001, LV-003 (the RFP sets no TMI accuracy; ICD App. A4 is payload attach and separation)",
         notes=f"σ = {v['tmi_sig']:.0f} m/s is the TMI planning value (Adi 2026-12-02), the same value the "
               f"planetary-protection bias uses (TRAJ-DSP-003). Derived from the assumed σ, so not an independent "
-              f"check: replace with the customer's TCM-1 budget or GNC's achievable σ when available.")
-    R["TRAJ-TMI-003"] = "[TBD] closed from the 1 m/s planning injection error (Adi 2026-12-02) on the 12-10 TECO state."
+              f"check: replace with the customer's TCM-1 budget or GNC's achievable σ when available. With cutoff "
+              f"error added, the earlier 3σ values (±{np.ceil(v['tmi_c3_3s'] * 100) / 100:.2f} km²/s², "
+              f"±{np.ceil(v['tmi_dir_3s'] * 100) / 100:.2f}°) hold only ~98.8 %: relaxed (Adi 2026-12-13, proposed). "
+              f"Cutoff-timing requirement on hold.")
+    R["TRAJ-TMI-003"] = ("Relaxed to 0.092 km²/s² / 0.145° (Adi 2026-12-13, proposed): the 1 m/s planning value "
+                         "fails once cutoff error is included.")
 
     E["GNC-007"] = dict(
         req="The navigation system shall estimate vehicle position, velocity and attitude to the accuracy required by "
@@ -413,8 +477,11 @@ def edits(v):
     E["TRAJ-PERF-003"] = dict(
         ver=f"Finite pitch-over now modelled (TRAJ-ASC-004; peak α {v['alpha_max']:.1f}°). Engine start/stop ramps "
             f"not modelled.",
-        notes="Allowance still covers engine transients, trim and winds (baseline ascent is windless).")
-    R["TRAJ-PERF-003"] = "Pitch-over part done; transients still open."
+        notes=f"Allowance still covers engine transients, trim, winds and density (baseline ascent is windless). "
+              f"Checked 2026-12-13 (docs/winds_density_2026-12-13.md): 99 % KSC headwind envelope "
+              f"{v['wd_head99']:.1f} m/s, density {v['wd_dens_per_pct']:.1f} m/s per +1 %, bounding 99 % headwind + "
+              f"20 % density {v['wd_bound']:.0f} m/s (about half the allowance).")
+    R["TRAJ-PERF-003"] = "Pitch-over part done; transients still open. Winds/density checked against the allowance."
 
     eo = v["eo"]
     days = ", ".join(f"{d_[5:]} T+{t:.1f} s (gimbal {g:.2f}°)" for d_, (t, g) in sorted(eo.items()))
@@ -546,30 +613,71 @@ def new_rows(v):
          "Limits set 2026-12-10: q·α 300 inside structures' provisional 550 (440 with gust factor); q·α 400 needed "
          "6.0–6.3° of gimbal. These are the limits given to propulsion for their engine-out analysis."),
         ("TRAJ-PERF-005", "Tier 2",
-         f"The launch vehicle shall maintain a performance margin after TMI of at least the {A} m/s unmodelled-loss "
-         f"allowance plus the 3σ performance dispersion on every day of the launch period.",
+         f"The probability that the performance margin after TMI is at least the {A} m/s unmodelled-loss allowance "
+         f"shall be at least {TARGET_PCT} % [TBR] on every day of the launch period, with no-orbit cases counted as "
+         f"failures.",
          "Performance / Operational", "Analysis",
-         f"Dispersion Monte Carlo (scripts/dispersions_mc.py, {BASIS}; Isp ±2 %, thrust ±5 %, dry mass ±10 %, C_D ±20 % "
-         f"as 3σ bounds, independent normals; full mission per sample): re-optimised stage 1, {v['mc_n_re']} samples per "
-         f"day, SD {v['mc_sd']:.1f} m/s → 3σ = {v['sig3']:.0f} m/s; mean − 3σ {v['mc_lo6']:.0f} m/s (6 April) and "
-         f"{v['mc_lo28']:.0f} m/s (28 April). Worst day beyond allowance + 3σ: +{lo:.0f} m/s.",
-         "TRAJ-PERF-001, LV-006", "Add", "Adi Srikanth",
-         f"The input ranges are the bounding sensitivity ranges read as 3σ in the MC; measured dispersions from "
-         f"propulsion would replace them. 3σ uncertain by about ±12 m/s (200 samples). Open-loop stage 1 "
-         f"(GNC-014): {v['mc_noorbit']:.0f} % no orbit."),
+         f"Dispersion Monte Carlo with policy-(a) stage-1 guidance (GNC-014, estimator 1σ 0.25 %; Isp ±2 %, thrust ±5 %, "
+         f"dry mass ±10 %, C_D ±20 % as 3σ bounds, independent normals; full mission per sample). Flown, "
+         f"{v['fl_n']:,} samples per day (scripts/mr_flown_mc.py, base without O/F errors): "
+         f"{v['fl_base_fail']['Apr 26']} failures on 26 April (lowest {v['fl_base_min']['Apr 26']:.0f} m/s), "
+         f"{v['fl_base_fail']['Apr 6']} on 6 April: counted 95 % upper bound 1.2×10⁻³ < 1.35×10⁻³. Tail model "
+         f"(scripts/s1_policy_tail.py): worst day {v['pa_c2_worst_day']} P(fail) {sci(v['pa_c2_worst'], 2)}. With the "
+         f"full booked MGA (−{v['pa_mga_shift']:.0f} m/s) the worst day fails ({sci(v['pa_c2_mga_worst'], 2)}); "
+         f"~{v['pa_mga_share']:.0f} % of the booked MGA fits.",
+         "TRAJ-PERF-001, LV-006, docs/success_criteria_2026-12-12.md (C2)", "Add", "Adi Srikanth",
+         f"{TARGET_PCT} % = one-sided 3σ; citation open (the RFP sets no reliability number). Holds only with the "
+         f"stage-2 mixture-ratio allocation (TRAJ-PERF-007). σ = sensitivity range / 3 is an unsourced assumption. "
+         f"Replaces the 2026-12-11 wording (allowance + 3 × SD)."),
+        ("TRAJ-PERF-006", "Tier 2",
+         f"The probability that the performance margin after TMI is non-negative and the injection meets TRAJ-TMI-003 "
+         f"shall be at least {TARGET_PCT} % [TBR] on every day of the launch period.",
+         "Performance / Operational", "Analysis",
+         f"Policy-(a) tail model with the full booked MGA: worst-day P(margin < 0) {sci(v['pa_c1_mga_worst'], 2)}; "
+         f"at the 10 m/s daily-window edge {sci(v['tmi_p_margin_edge'], 2)}; injection within TRAJ-TMI-003 "
+         f"≥ {v['tmi_p_within']:.3f} % (scripts/s1_policy_mga.py, scripts/tmi_relaxed.py).",
+         "LV-001, LV-003, docs/success_criteria_2026-12-12.md (C1)", "Add", "Adi Srikanth",
+         "C1 (mission success) is reported next to C2 (TRAJ-PERF-005). Holds with the full booked MGA."),
+        ("TRAJ-PERF-007", "Tier 3",
+         f"With no propellant-utilisation system, the stage-2 engine mixture ratio and the stage-2 loaded mixture "
+         f"ratio shall each be within {np.floor(v['mr_s2'] * 100) / 100:.2f} % (1σ) of nominal; or stage 2 shall "
+         f"carry a propellant-utilisation system or a fuel bias at loading that meets TRAJ-PERF-005.",
+         "Interface", "Analysis",
+         f"Stranded propellant from O/F errors (kairos.prop_effects.stage_split) flown as burnout mass "
+         f"(scripts/mr_loading_scan.py; stage 2 {v['mr_dm_s2']:.3f} m/s per kg, stage 1 {v['mr_dm_s1']:.4f}): "
+         f"allowable 1σ on 26 April {v['mr_s2']:.3f} % each for stage 2 (all four O/F errors {v['mr_all']:.3f} %, "
+         f"stage 1 alone {v['mr_s1']:.2f} %; {v['mr_s2_c1mga']:.3f} % for C1 with the full MGA). Optimal fuel bias "
+         f"({v['mr_s2_bias_b']:.2f} % loaded O/F) raises it to {v['mr_s2_bias']:.3f} % at a nominal cost of "
+         f"{-v['mr_s2_bias_cost']:.0f} m/s. Flown check: {v['fl_n']:,} samples per day at {v['fl_sig_mr']:.2f} % "
+         f"(scripts/mr_flown_mc.py), {v['fl_c2']['Apr 26']} C2 failures on 26 April (scan on the same base: "
+         f"{v['fl_c2_pred']['Apr 26']:.1f}). Requirement value = the allowable 1σ rounded down.",
+         "TRAJ-PERF-005, PROP (engine and loading O/F accuracy)", "Add", "Adi Srikanth",
+         "Derived allocation to Propulsion / ground operations: no sourced O/F accuracy exists; propulsion chooses "
+         "the route (O/F control, PU system or fuel bias). docs/mr_loading_2026-12-13.md."),
         ("GNC-014", "Tier 2",
-         "Stage-1 guidance shall reach the parking orbit for stage-1 thrust dispersions up to ±5 % (3σ).",
+         "Stage-1 guidance shall set the pitch-over rate from the stage-1 thrust estimated from sensed acceleration "
+         "before the pitch-over starts (T+10 s).",
          "Performance / Operational", "Analysis",
-         f"Dispersion Monte Carlo ({BASIS}, {v['mc_n_fx']:,} open-loop samples per day): with the pre-planned pitch "
-         f"program, samples fail to reach orbit from {v['cliff_first']:.1f} % stage-1 thrust and none reach orbit below "
-         f"{v['cliff_all']:.1f} %; {v['mc_noorbit']:.0f} % no orbit, "
-         f"{v['mc_below_allow']['Apr 6']:.0f} % (6 April) / {v['mc_below_allow']['Apr 28']:.0f} % (28 April) below the "
-         f"allowance. Re-optimised (thrust-adaptive) stage 1: no failures.",
+         f"Policy (a) (scripts/s1_policy_mc.py, s1_policy_tail.py): rate from a table re-optimised on stage-1 thrust "
+         f"(±9 %); meets TRAJ-PERF-005 for estimator 1σ ≤ {v['est_sig_allowed']:.2f} %. Open-loop pitch program "
+         f"(bounding case, {BASIS}, {v['mc_n_fx']:,} samples per day): samples fail to reach orbit from "
+         f"{v['cliff_first']:.1f} % stage-1 thrust and none reach orbit below {v['cliff_all']:.1f} %; "
+         f"{v['mc_noorbit']:.0f} % no orbit.",
          "TRAJ-PERF-005, PROP (Raptor 3 thrust dispersion)", "Add", "Adi Srikanth",
-         "±5 % = the stage-1 thrust range used in the sensitivity study and the MC. Not met with open-loop guidance "
-         "(fails from about −2 %); met with thrust-adaptive (re-optimised) stage-1 guidance."),
+         "Adopted 2026-12-12 (Adi): policy (a) is the modelled stage-1 policy; velocity-indexed pitch-over (c) the "
+         "sensor-free fallback; open loop the bound. Replaces the 2026-12-11 wording (thrust dispersions up to ±5 %)."),
+        ("GNC-015", "Tier 3",
+         "The stage-1 thrust estimate used by GNC-014 shall be accurate to 0.25 % (1σ) or better.",
+         "Performance / Operational", "Analysis",
+         f"Policy-(a) tail model: TRAJ-PERF-005 met for estimator 1σ ≤ {v['est_sig_allowed']:.2f} % on the worst day; "
+         f"at 0.25 % the worst-day P(fail) is {sci(v['pa_c2_worst'], 2)}, and C1 holds with the full booked MGA.",
+         "GNC-014, TRAJ-PERF-005, TRAJ-PERF-006", "Add", "Adi Srikanth",
+         "Derived GNC requirement (decision D6, Adi 2026-12-13): IMU-class argument ≈ 4 mg effective at ≈ 15 m/s² "
+         "sensed. Estimator accuracy and MGA compete for the same margin."),
     ]
 
+
+NEW_1213 = {"TRAJ-PERF-005", "TRAJ-PERF-006", "TRAJ-PERF-007", "GNC-014", "GNC-015"}
 
 REMOVE = {
     "GNC-004": "Removed (Adi 2026-12-11): no insertion-accuracy value from our analysis (ideal guidance, no navigation "
@@ -582,12 +690,16 @@ DECISIONS = [
     ("TRAJ-PERF-002", "Allocation set to the 12-10 losses + allowance (was 1,658 m/s from the PDR sizing)."),
     ("TRAJ-ASC-009", "1,135 W/m² is the simulation criterion; the fixed jettison time exceeds it on later days "
                      "(up to 1,164 W/m²), so per-day jettison timing is needed to verify."),
-    ("GNC-014", "±5 % is the analysis range; open-loop stage-1 guidance does not meet it."),
+    ("GNC-014", "Reworded to policy (a) (adopted 2026-12-12); open loop is the bounding case."),
+    ("TRAJ-PERF-005/006", "99.865 % [TBR]: citation open (RFP has none); σ = range / 3 unsourced."),
+    ("TRAJ-PERF-007", "New derived allocation to propulsion (2026-12-13): stage-2 O/F 1σ, or a PU system / fuel bias. "
+                      "Their call; no sourced O/F accuracy."),
+    ("GNC-015", "Estimator 1σ 0.25 % (D6, 2026-12-13)."),
     ("TRAJ-ASC-006", "550 kPa·deg is provisional (structures, pre-FEA)."),
     ("TRAJ-ASC-002", "6.0 g cap equals the App. A3 limit: zero transient margin (LV-021 open)."),
     ("TRAJ-DSP-002", "Planetary-protection budget split (5 / 2 / 3 × 10⁻⁵) is a trajectory proposal, not agreed."),
-    ("TRAJ-TMI-003", "Closed from the 1 m/s planning injection error; customer acceptance of the accuracy still to "
-                     "confirm."),
+    ("TRAJ-TMI-003", "Relaxed to 0.092 km²/s² / 0.145° (proposed 2026-12-13); customer acceptance (TCM budget) still "
+                     "to confirm. Cutoff-timing requirement on hold."),
     ("Removed", "GNC-004 and GNC-013 (no value available); see the Changes rows. TRAJ-DSP-005 reworded to passivation."),
     ("TRAJ-DSP-002", "8 May: first encounter (n-body) 8.2×10⁻⁵ + 50-year term 3.5×10⁻⁵ = 1.2×10⁻⁴ > 1×10⁻⁴; increase the 8 May bias and rerun pp_longterm."),
     ("TRAJ-DSP-006", "NASA DAS run not done; uncontrolled re-entry of stage 2 + spacecraft likely exceeds 1:10,000."),
@@ -621,6 +733,7 @@ def main():
             c.fill = FILL
         ws.row_dimensions[r].height = ws.row_dimensions[last].height
         why = ("Disposal study 2026-12-02 (docs/disposal_2026-12-02.md)." if rec[0].startswith("TRAJ-DSP")
+               else "Probabilistic criteria and allocations (2026-12-13)." if rec[0] in NEW_1213
                else "New requirement (2026-12-11 revamp).")
         log.append((rec[0], "(new row)", None, rec[2], why))
 

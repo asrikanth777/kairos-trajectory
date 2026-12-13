@@ -24,7 +24,7 @@ Steps (repo root):
   python scripts/mr_loading_scan.py curves   # fly g_s(dU), 3 days                 -> results/AE443_MR_curves.csv
   python scripts/mr_loading_scan.py check    # 50 combined samples, Apr 28           -> results/AE443_MR_additivity.csv
   python scripts/mr_loading_scan.py bias     # fuel bias at loading (minutes)   -> results/AE443_MR_bias*.csv
-  python scripts/mr_loading_scan.py scan     # sigma scan (seconds)                  -> results/AE443_MR_scan.csv,
+  python scripts/mr_loading_scan.py scan     # sigma scan (~1 min; base = flown MC, --base-stored for the 800)                  -> results/AE443_MR_scan.csv,
                                              #                                          AE443_MR_allowable.csv
 """
 import os
@@ -57,6 +57,7 @@ MGA_SCEN = "MGA booked, no fairing MGA"                     # D3: fairing MGA 0 
 # -7.5 %, past the table) sits at 84 m/s (status doc §9). Apr 26 = same draws, +-9 % table, nominal margin within
 # 0.06 m/s of Apr 28: the worst day here. Apr 28 curves are still flown (curves step) for reference.
 SCAN_DAYS = ("Apr 6", "Apr 26")
+BASE = "stored" if "--base-stored" in sys.argv else "flown"     # see base_margins
 
 HC = pe.HandCalc()
 FR = pe.fractions(HC)
@@ -164,6 +165,19 @@ def penalty(G, case, e):
     return G[(case, 1)](unusable(1, e["eng1"], e["load1"])) + G[(case, 2)](unusable(2, e["eng2"], e["load2"]))
 
 
+def base_margins(case):
+    """Base margins after TMI (no O/F errors) for the scan and the bias step. BASE = "flown" (default since
+    2026-12-13): the 2,500-sample flown MC's base estimate (scripts/mr_flown_mc.py: flown margin minus g1 - g2; additive
+    error -0.1 +- 2.0 m/s); "stored": the 800 stored policy-(a) samples (the first scan; ~10 % optimistic on the
+    allowable sigma, its base tail is lighter)."""
+    if BASE == "flown":
+        f = RES / f"AE443_MRFlown_{TAG[case]}_samples.csv"
+        if not f.exists():
+            raise FileNotFoundError(f"{f.name}: run scripts/mr_flown_mc.py first, or set BASE = 'stored'")
+        return pd.read_csv(f).margin_base_est_ms.to_numpy()
+    return base_samples(case).margin_after_TMI_ms.to_numpy()
+
+
 def base_samples(case):
     df = pd.read_csv(RES / f"AE443_S1Policy_{TAG[case]}_samples.csv")
     return df[(df.policy == "est") & np.isclose(df.sigma_est_pct, SIGMA_EST)].reset_index(drop=True)
@@ -225,7 +239,7 @@ def scan(n_boot=1000, conf=0.90):
     rows, A = [], []
     rng = np.random.default_rng(SEED_PEN)
     for case in SCAN_DAYS:
-        m = base_samples(case).margin_after_TMI_ms.to_numpy()
+        m = base_margins(case)
         n = len(m)
         boot = rng.integers(0, n, (n_boot, n))
         sh = float(mga[(mga.case == case) & (mga.policy == "est") & np.isclose(mga.sigma_est_pct, SIGMA_EST)
@@ -277,7 +291,7 @@ def bias(n_pen=200_000):
     b_grid = -np.round(np.arange(0.0, 2.0 + 1e-9, 0.01), 4)               # [%]
     rows, A = [], []
     for case in SCAN_DAYS:
-        m = base_samples(case).margin_after_TMI_ms.to_numpy()
+        m = base_margins(case)
         sh = float(mga[(mga.case == case) & (mga.policy == "est") & np.isclose(mga.sigma_est_pct, SIGMA_EST)
                        & (mga.scenario == MGA_SCEN)].shift_ms.iloc[0])
         g1, g2 = G[(case, 1)], G[(case, 2)]
