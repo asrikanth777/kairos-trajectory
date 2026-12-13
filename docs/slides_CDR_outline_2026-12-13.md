@@ -375,7 +375,8 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 | Status | Figures |
 |---|---|
 | **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
-| **Not in this section** | `slide_engineout_boundary.png`, `slide_engineout_map.png`; engine-out figures in `notebooks/figs/` dated 12-09/12-11; `results/figs/` dated 11-05; `notebooks/figs/fig_report_*` dated 12-11 |
+| **Not in this section** | engine-out: `slide_engineout_boundary.png`, `slide_engineout_map.png`, `notebooks/figs/fig_engineout*` |
+| **Do not use** | `results/figs/` dated 11-05 (pre-budget basis); `notebooks/figs/fig_report_*` dated 12-11 (175 kg) |
 | **Native tables** | main 3 (PDR → CDR), main 4 (CONOPS), main 8 (250 vs 200 km), main 9 (risks), main 10 (path forward) |
 
 ## Time
