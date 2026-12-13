@@ -51,7 +51,7 @@ Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PD
 - Kairos-Mars Arrival Date: October 1, 2033 (T+178 days) for the April 6 launch
 - Navigation Method: nav-grade IMU + GNSS
 - Requirements: 47 → **59**. Breakdown: 30 Performance / Operational, 12 Functional, 10 Interface, 6 Constraint,
-  1 Environmental (`results/Trajectory_GNC_Requirements_2026-12-13.xlsx`).
+  1 Environmental. Requirement detail is in backup (B31), not in the main deck.
 
 ### 3. TRAJECTORY | KEY DECISIONS FROM PDR [PDR 17]
 
@@ -161,7 +161,7 @@ set. New IDs to be assigned (xxx).
 | TRAJ-RISK-xxx | Stage-2 O/F error above 0.17 % 1σ (no in-flight control) | 4 | 3 | High | Fuel bias at loading (0.25 %), 200 km (0.27 %) |
 | TRAJ-RISK-008 | TMI restart fails or first pass missed | 5 | 2 | High | Next opportunity one orbit later (< 1 m/s per orbit) |
 | TRAJ-RISK-xxx | Stage-1 thrust estimate worse than 0.25 % 1σ | 4 | 2 | Medium | Velocity-indexed pitch-over fallback |
-| TRAJ-RISK-xxx | TMI injection error above the refined model | 3 | 2 | Medium | Cutoff ≥ 25 Hz; TMI-003 re-derived (0.092 km²/s², 0.145°) |
+| TRAJ-RISK-xxx | TMI injection error above the refined model | 3 | 2 | Medium | Cutoff ≥ 25 Hz; injection tolerance re-derived (0.092 km²/s², 0.145°) |
 
 ### 10. TRAJECTORY | PATH FORWARD [PDR 25]
 
@@ -172,7 +172,7 @@ Table, PDR columns except the last: ID | Current Assumption | What it could chan
 |---|---|---|---|
 | Parking Altitude | 250 km (restart-failure lifetime 13–32 d) | 200 km gives +79 m/s; covers full mass growth | Decide before the final review |
 | Dispersion size | Sensitivity ranges read as 3σ (σ = range/3) | All probabilities scale with σ | Replace with measured dispersions when available |
-| Mixture ratio | No in-flight O/F control | Allowable O/F 0.17 % → 0.25 % (bias) or more with control | Carry TRAJ-PERF-007; choose bias |
+| Mixture ratio | No in-flight O/F control | Allowable O/F 0.17 % → 0.25 % (bias) or more with control | Carry the O/F limit as a derived requirement (B31); choose bias |
 | Staging and separation | 4 s gap; separation TECO + 60 s (placeholders) | A cold-staging sequence lengthens the gap (~3.5 m/s per s) | Sweep gap and separation timing |
 | Success target | 99.865 %/day (one-sided 3σ) | Changes every pass/fail | Cite or confirm the target |
 | Range Rulings | Azimuth 37° + 1.5° hold | If 35° allowed, the period opens Apr 1 | Range ruling |
@@ -368,7 +368,21 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 | B28 | Fairing / PAF sweeps | −2.6 m/s per 100 kg fairing; PAF limit | `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
 | B29 | Gimbal trim | Trim vs time (nominal flight) | `notebooks/figs/fig_trim_1_gimbal.png` |
 | B30 | Tank head, coast sunlight | Hydrostatic heads; β angle | `docs/status_2026-12-12.md` §7; `results/figs/fig_coast_sunlight_*` |
-| B31 | Requirements detail | Changed rows | `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` |
+| B31 | Requirements | Count by type and the rows new or changed since PDR (table below) | `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` |
+
+### B31. Requirements (backup)
+
+59 requirements (PDR 47): 30 Performance / Operational, 12 Functional, 10 Interface, 6 Constraint, 1 Environmental.
+New or changed since PDR (native table; source `results/Trajectory_GNC_Requirements_2026-12-13.xlsx`, Changes tab):
+
+| ID | Statement (short) | Status |
+|---|---|---|
+| TRAJ-PERF-005 | P(margin after TMI ≥ 100 m/s) ≥ 99.865 % [TBR], every day | Met as flown (0 / 2,500 per day) |
+| TRAJ-PERF-006 | P(margin ≥ 0 and injection within TMI-003) ≥ 99.865 % [TBR] | Met, including the full booked mass growth |
+| TRAJ-PERF-007 | Stage-2 engine and loaded O/F each ≤ 0.16 % 1σ (no in-flight control), or a fuel bias | Derived value our margins need |
+| TRAJ-TMI-003 | C3 ±0.092 km²/s², asymptote ±0.145° together at 99.865 % [TBR] | Re-derived (refined error model) |
+| GNC-014 | Stage-1 pitch rate set from thrust sensed at T+10 s | Adopted |
+| GNC-015 | Stage-1 thrust estimate ≤ 0.25 % 1σ | Derived GNC requirement |
 
 ## Figure status (2026-12-13)
 
