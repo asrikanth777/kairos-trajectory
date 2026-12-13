@@ -61,6 +61,7 @@ repo consumes sizing; it does not set it.
 | Success criteria | C1 mission success (margin after TMI ≥ 0 + TMI-003), C2 design compliance (≥ 100 m/s); 99.865 %/day provisional; probabilities from samples | `docs/success_criteria_2026-12-12.md` |
 | Engine-out runs | Lean: one program (lintan), two bracketing failure times per day (`--day-tfails`) | Adi 2026-12-12: only find the threshold |
 | Sensitivity ranges | Isp ±2 %, dry mass ±10 %, thrust ±5 %, C_D ±20 % | Bounding, not 1σ |
+| Probabilistic σ basis / stage-1 policy | σ = range/3 (ranges read as 3σ); stage-1 policy (a) thrust-adaptive pitch rate | Adi 2026-12-12: σ unsourced (assumption, state it); (c) velocity-indexed = fallback, open loop = bound; `docs/status_2026-12-12.md` §9, `scripts/s1_policy_{mc,tail}.py` |
 
 ## Conventions
 

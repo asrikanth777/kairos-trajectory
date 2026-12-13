@@ -268,9 +268,17 @@ def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw, t_f
     t_fail), and the sequence stops at t_stop (failure + detection, when a steering law takes over); then the dict
     has t_po_stop and the keys of the phases not reached are absent."""
     t0 = t
-    theta = lambda tt: 90.0 - po.rate_deg_s * (tt - t0)
+    if po.theta_of_v is None:
+        theta = lambda tt, yy: 90.0 - po.rate_deg_s * (tt - t0)
+    else:
+        vtab, thtab = (np.asarray(v, float) for v in po.theta_of_v)
+
+        def theta(tt, yy):
+            Va = np.hypot(yy[2], yy[3] - w_in * yy[0])
+            return min(90.0, _interp_extrap(Va, vtab, thtab))
     thrust = lambda t_end_: frac * T_max if t_end_ > t_fail + 1e-9 else T_max
-    step = lambda f, T_, t_, y_: derivs_steered(t_, y_, veh, mis, T_, c, w_in, f, None, 90.0, grav)
+    step = lambda f, T_, t_, y_: derivs_steered(t_, y_, veh, mis, T_, c, w_in, lambda tt, gam: f(tt, gam, y_), None,
+                                                90.0, grav)
 
     def advance(f, h):
         """One step of length ≤ h, cut at t_fail and t_stop; returns (y, t, stopped)."""
@@ -283,30 +291,50 @@ def _pitchover(y, t, po, veh, mis, T_max, c, w_in, grav, dt, rec, air, t_sw, t_f
 
     stop = lambda: (y, t, dict(t_po_stop=t, **out))
     out = {}
-    cmd_a = lambda tt, gam: theta(tt) - gam
+    cmd_a = lambda tt, gam, yy: theta(tt, yy) - gam
     while True:
         h = dt if po.duration_s is None else min(dt, t0 + po.duration_s - t)
         if h <= 1e-9:
             break
         stopped = advance(cmd_a, h)
         rho, a, Va, ga = air(y)
-        al = theta(t) - np.degrees(ga)
+        al = theta(t, y) - np.degrees(ga)
         rec(t, y, False, al)
         if stopped:
             return stop()
         if po.end_q_Pa is not None and 0.5 * rho * Va**2 >= po.end_q_Pa:
             break
-        if theta(t) <= 0.0 or t >= t_sw:
+        if theta(t, y) <= 0.0 or t >= t_sw:
             raise RuntimeError("pitch-over did not reach its end condition before θ = 0 or the throttle-down")
-    t_trig, al_trig, th_trig = t, theta(t) - np.degrees(air(y)[3]), theta(t)
+    t_trig, al_trig, th_trig = t, theta(t, y) - np.degrees(air(y)[3]), theta(t, y)
     out = dict(t_po_trig=t_trig, theta_po_trig_deg=th_trig, alpha_po_trig_deg=al_trig)
-    cmd_b = lambda tt, gam: al_trig * max(0.0, 1.0 - (tt - t_trig) / po.blend_s) if po.blend_s > 0 else 0.0
+    cmd_b = lambda tt, gam, yy=None: al_trig * max(0.0, 1.0 - (tt - t_trig) / po.blend_s) if po.blend_s > 0 else 0.0
     while t < t_trig + po.blend_s - 1e-9:
         stopped = advance(cmd_b, min(dt, t_trig + po.blend_s - t))
         rec(t, y, False, cmd_b(t, None))
         if stopped:
             return stop()
     return y, t, dict(out, t_po_end=t, gam_po_end_deg=float(np.degrees(air(y)[3])))
+
+
+def _interp_extrap(x, xs, ys):
+    """np.interp with linear extrapolation from the end segments."""
+    if x < xs[0]:
+        return float(ys[0] + (x - xs[0]) * (ys[1] - ys[0]) / (xs[1] - xs[0]))
+    if x > xs[-1]:
+        return float(ys[-1] + (x - xs[-1]) * (ys[-1] - ys[-2]) / (xs[-1] - xs[-2]))
+    return float(np.interp(x, xs, ys))
+
+
+def theta_v_table(H):
+    """(V_air, θ [deg]) of a flown pitch-over's phase A (t_kick to the q trigger), for PitchOver.theta_of_v: the
+    time-based program re-expressed against air-relative speed. H = fly(...) history of a pitch-over flight."""
+    t = H["t"]
+    k = (t >= H["t_kick"] - 1e-9) & (t <= H["t_po_trig"] + 1e-9)
+    v, th = H["v"][k], np.degrees(H["theta"][k])
+    if np.any(np.diff(v) <= 0):
+        raise ValueError("air speed not increasing over the pitch-over: cannot index on it")
+    return tuple(float(x) for x in v), tuple(float(x) for x in th)
 
 
 def thrust_history(H, veh, mis, frac=ENGINES_OUT_FRAC):

@@ -47,3 +47,26 @@ def test_logistic_fit_sign():
     f = rng.random(5000) < 1 / (1 + np.exp(-(2.0 * x - 1.0)))
     c0, c = ms.logistic_fit(x[:, None], f)
     assert abs(c[0] - 2.0) < 0.3 and abs(c0 + 1.0) < 0.3
+
+
+def test_crossing_log_interpolation():
+    grid = [1.0, 2.0, 3.0]
+    p = [1e-4, 1e-2, 1e-1]
+    assert np.isclose(ms.crossing(grid, p, 1e-3), 1.5)
+    assert ms.crossing(grid, p, 0.5) is None
+    assert np.isnan(ms.crossing(grid, p, 1e-5))
+
+
+def test_sigma_crossing_closed_form():
+    # fail = x < -1 with x ~ N(0, 1): P = Phi(-1/s); target 1e-3 is reached at s = 1 / isf(1e-3)
+    rng = np.random.default_rng(4)
+    x = rng.normal(0, 1, 100_000)
+    grid = np.linspace(0.2, 0.5, 31)
+    est, lo, hi, frac = ms.sigma_crossing(x < -1.0, x, 1.0, grid, 1e-3, n_boot=100)
+    s_true = 1 / stats.norm.isf(1e-3)
+    assert abs(est - s_true) < 0.01 and lo <= est <= hi and frac == 1.0
+
+
+def test_required_mean_three_sigma():
+    # 99.865 % one-sided is 3.0 sigma
+    assert np.isclose(ms.required_mean(100.0, 77.5, 1 - 0.99865), 100 + 3.0 * 77.5, atol=0.1)

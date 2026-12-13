@@ -43,6 +43,11 @@ class PitchOver:
     end_q_Pa: float | None = 150.0 * PSF_PA
     duration_s: float | None = None
     blend_s: float = 6.0
+    # Velocity-indexed phase A (added 2026-12-12, stage-1 policy study; docs/status_2026-12-12.md §9): None = θ linear
+    # in time at rate_deg_s (baseline). Else ((V_air [m/s], ...), (θ [deg], ...)), increasing V: θ = min(90°, θ(V))
+    # read from the current air-relative speed (linear extrapolation past the ends); rate_deg_s is then unused.
+    # Built from a nominal flight with stage1.theta_v_table. The vertical rise still ends at Mission.t_kick_s.
+    theta_of_v: tuple | None = None
 
     def __post_init__(self):
         if (self.end_q_Pa is None) == (self.duration_s is None):

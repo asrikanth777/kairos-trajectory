@@ -75,3 +75,42 @@ def logistic_fit(X, fail, l2=1e-3):
         return g
     c = optimize.minimize(nll, np.zeros(A.shape[1]), jac=grad, method="BFGS").x
     return float(c[0]), c[1:]
+
+
+def crossing(grid, p, p_target):
+    """First grid value where p rises above p_target, interpolated linearly in log10(p) between grid points.
+    None if p never exceeds p_target, nan if it already does at the first point (crossing below the grid)."""
+    grid, lp = np.asarray(grid, float), np.log10(np.clip(np.asarray(p, float), 1e-15, None))
+    above = np.where(lp > np.log10(p_target))[0]
+    if not len(above):
+        return None
+    i = above[0]
+    if i == 0:
+        return float("nan")
+    t = (np.log10(p_target) - lp[i - 1]) / (lp[i] - lp[i - 1])
+    return float(grid[i - 1] + t * (grid[i] - grid[i - 1]))
+
+
+def sigma_crossing(fail, x, sigma_old, sigma_grid, p_target, conf=0.90, n_boot=2000, seed=0):
+    """Input sigma at which the re-weighted failure probability reaches p_target (samples x ~ N(0, sigma_old)), with a
+    percentile bootstrap interval (resampling the samples, the whole curve re-estimated each time).
+    Returns (estimate, lo, hi, fraction of bootstrap curves that crossed inside the grid)."""
+    fail, x = np.asarray(fail, float), np.asarray(x, float)
+    W = np.array([normal_weights(x, sigma_old, s) for s in sigma_grid])        # (n_grid, n)
+    est = crossing(sigma_grid, W @ fail / W.sum(1), p_target)
+    rng = np.random.default_rng(seed)
+    n, out = len(x), []
+    for _ in range(n_boot):
+        i = rng.integers(0, n, n)
+        Wi = W[:, i]
+        out.append(crossing(sigma_grid, Wi @ fail[i] / Wi.sum(1), p_target))
+    c = np.array([np.nan if v is None else v for v in out], float)
+    ok = np.isfinite(c)
+    a = (1 - conf) / 2
+    lo, hi = (np.quantile(c[ok], [a, 1 - a]) if ok.any() else (np.nan, np.nan))
+    return est, float(lo), float(hi), float(ok.mean())
+
+
+def required_mean(threshold, sd, p_target):
+    """Smallest mean margin with P(margin < threshold) <= p_target for a normal margin of standard deviation sd."""
+    return float(threshold + stats.norm.isf(p_target) * sd)
