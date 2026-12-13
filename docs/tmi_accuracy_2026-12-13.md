@@ -117,8 +117,10 @@ requirement stays on hold), Archimedes shutdown impulse 0.25 m/s 1σ. Tolerance 
 | Current TMI-003 on this basis: P(within) 98.70 % (Apr 6) / 98.84 % (Apr 26, 28), fails | — | 1.0 | 0.07 | 0.11 |
 | Injection alone at 99.865 %/day | 0.99865 | 1.262 (Apr 6) | 0.0883 | 0.139 |
 | C1 at 99.865 % with the full booked MGA (D2/D6: σ_e 0.25 %, no fairing MGA) | 0.99865 / (1 − 4.1e-4) | 1.288 (Apr 28) | 0.0901 | 0.142 |
+| C1 at 99.865 % with the full booked MGA at the 10 m/s daily-window edge | 0.99865 / (1 − 6.2e-4) | 1.312 (Apr 28) | 0.0919 | 0.144 |
 | Marginal 99.865 % quantiles (each alone, worst day) | — | — | 0.0874 | 0.134 |
 
-**Proposed relaxed TRAJ-TMI-003: |ΔC3| ≤ 0.091 km²/s² and asymptote direction ≤ 0.143° (k = 1.3, about 30 % looser),
-3σ read as 99.865 %/day.** It covers the C1-with-full-MGA sizing on every day. Without the customer's TCM budget this is
+**Proposed relaxed TRAJ-TMI-003: |ΔC3| ≤ 0.092 km²/s² and asymptote direction ≤ 0.145° (about 31 % looser), 3σ read as
+99.865 %/day** (Adi 2026-12-13; first proposed as 0.091 / 0.143 = k 1.3, moved so that C1 holds with the full MGA
+across the whole 10 m/s daily window, `docs/window_tracking_2026-12-13.md` §1). P(within) on this basis 99.92–99.93 %. Without the customer's TCM budget this is
 "what the system delivers on the stated basis", not "what the payload needs" (customer ask still outstanding).

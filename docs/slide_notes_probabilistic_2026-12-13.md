@@ -11,7 +11,7 @@ On the final vehicle (fairing 472.2 kg), with stage-1 pitch rate re-solved from 
 with up to ~52 % of the booked MGA realised. Mission success (margin ≥ 0 and injection in TMI-003) holds at
 99.865 %/day even with the full booked MGA. Without the thrust update (open loop) the vehicle has a thrust cliff
 and only meets the target if Raptor thrust is known to 0.52 % 1σ. TMI-003 as derived (1 m/s planning value) fails
-once cutoff error is included; relaxed to 0.091 km²/s² / 0.143° it holds.
+once cutoff error is included; relaxed to 0.092 km²/s² / 0.145° it holds, across the whole daily window.
 
 ## Standing caveats (put on every probabilistic slide, footer size)
 
@@ -80,8 +80,8 @@ C1 holds with the full MGA."**
 - At 6 g, 1 ms of cutoff timing = 0.059 m/s; a 10 Hz cycle breaks TMI-003 by itself.
 - On the basis nav 1 m/s, 25 Hz cutoff (assumption), shutdown impulse 0.25 m/s: current TMI-003 (0.07 km²/s²,
   0.11°) holds 98.7–98.8 %: fails.
-- **Relaxed TMI-003 (proposed): |ΔC3| ≤ 0.091 km²/s², direction ≤ 0.143°** (k 1.3), sized so C1 meets 99.865 % with
-  the full MGA on every day.
+- **Relaxed TMI-003 (proposed): |ΔC3| ≤ 0.092 km²/s², direction ≤ 0.145°**, sized so C1 meets 99.865 % with the
+  full MGA at the edge of the 10 m/s daily window on every day.
 - Caveat: no customer TCM budget yet, so this is what the system delivers, not what the payload needs. Cutoff-timing
   requirement on hold.
 - Figure: `results/figs/fig_tmi_accuracy.png`. Data: `results/AE443_TMI_relaxed.csv`, `_TMI_accuracy_allocation.csv`.
@@ -92,8 +92,8 @@ C1 holds with the full MGA."**
 - As flown, C2 at 99.865 % holds across the whole range-limited window on every day (worst-day headroom 76 m/s vs
   37 m/s largest penalty inside the range limits): the 10 m/s window budget is conservative (C2 would allow 149–388 min
   vs the 138–181 min baseline).
-- With the full booked MGA, C1 sets the window: tighter than baseline on Apr 24 – May 1 (worst 105 min, Apr 28).
-  Pending Adi: keep TMI-003 at k = 1.3 or move to 0.092 / 0.145 so the 10 m/s window holds every day.
+- With the full booked MGA, C1 sets the window and the 10 m/s baseline window still holds on every day (worst
+  Apr 28: C1 allows 144 min vs 139.5 baseline; P(C1 fail) at the edge 1.33e-3).
 - Figure `results/figs/fig_window_probabilistic.png`; data `results/AE443_Window_probabilistic.csv`; doc
   `docs/window_tracking_2026-12-13.md` §1.
 

@@ -62,7 +62,7 @@ repo consumes sizing; it does not set it.
 | Engine-out runs | Lean: one program (lintan), two bracketing failure times per day (`--day-tfails`) | Adi 2026-12-12: only find the threshold |
 | Sensitivity ranges | Isp ±2 %, dry mass ±10 %, thrust ±5 %, C_D ±20 % | Bounding, not 1σ |
 | Probabilistic σ basis / stage-1 policy | σ = range/3 (ranges read as 3σ); stage-1 policy (a) thrust-adaptive pitch rate | Adi 2026-12-12: σ unsourced (assumption, state it); (c) velocity-indexed = fallback, open loop = bound; `docs/status_2026-12-12.md` §9, `scripts/s1_policy_{mc,tail}.py` |
-| Estimator / MGA / TMI-003 | σ_e 0.25 % (derived GNC req.); report as-flown + full-MGA + affordable share (~52 %); fairing MGA 0 kg; TMI-003 relaxed to ΔC3 ≤ 0.091 km²/s², ≤ 0.143° (proposed) | Adi 2026-12-13; basis nav 1 m/s, 25 Hz cutoff (assumption; cutoff req. on hold), impulse 0.25 m/s; `docs/status_2026-12-12.md` §11 |
+| Estimator / MGA / TMI-003 | σ_e 0.25 % (derived GNC req.); report as-flown + full-MGA + affordable share (~52 %); fairing MGA 0 kg; TMI-003 relaxed to ΔC3 ≤ 0.092 km²/s², ≤ 0.145° (proposed) | Adi 2026-12-13; basis nav 1 m/s, 25 Hz cutoff (assumption; cutoff req. on hold), impulse 0.25 m/s; `docs/status_2026-12-12.md` §11 |
 
 ## Conventions
 

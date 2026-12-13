@@ -1,7 +1,7 @@
 # Daily window (probabilistic) and tracking coverage (2026-12-13)
 
 Two low-decision studies, run on the final vehicle with the decisions of 2026-12-13 (σ_e 0.25 %, D2 framing, fairing
-MGA 0 kg, relaxed TMI-003 k = 1.3). No vehicle or baseline number changed. Adi approved the approach and the sources
+MGA 0 kg, relaxed TMI-003 0.092 km²/s² / 0.145°). No vehicle or baseline number changed. Adi approved the approach and the sources
 2026-12-13.
 
 ## 1. Launching anywhere in the daily window
@@ -17,27 +17,26 @@ MGA 0 kg, relaxed TMI-003 k = 1.3). No vehicle or baseline number changed. Adi a
 | W2 | Window limits: flight azimuth 37–114° + 1.5° hold, inclination ≤ 57°, coast ≥ 5 min | Baseline (CLAUDE.md) |
 | W3 | Launch-time penalty enters the policy-(a) tail model as a mean shift (same spread) | As MGA, status doc §10 |
 | W4 | Tail models exist for Apr 6 / 26 / 28; other days use the Apr 28 headroom + (day nominal − Apr 28 nominal) | Checked: Apr 6 C2 direct 111.1 vs anchored 109.9 m/s; Apr 26 77.7 vs 76.5; C1 Apr 6 34.9 vs 39.2, Apr 26 7.1 vs 5.7 |
-| W5 | C1 = (1 − P(margin < 0)) × P(within relaxed TMI-003, k = 1.3) on the basis of `scripts/tmi_relaxed.py` | Decisions 2026-12-13 |
+| W5 | C1 = (1 − P(margin < 0)) × P(within relaxed TMI-003, 0.092 km²/s² / 0.145°) on the basis of `scripts/tmi_relaxed.py` | Decisions 2026-12-13 |
 
 ### Results
 
 | | Apr 6 | Apr 26 | Apr 28 (worst) |
 |---|---|---|---|
 | Headroom, C2 as flown [m/s] | 111.1 | 77.7 | 76.3 |
-| Headroom, C1 with full booked MGA [m/s] | 34.9 | 7.1 | 5.5 |
+| Headroom, C1 with full booked MGA [m/s] | 41.7 | 12.2 | 10.6 |
 | P(C2 fail) at the 10 m/s window edge, as flown | 1.6e-5 | 7.9e-5 | 8.6e-5 |
-| P(C1 fail) with full MGA, optimum / 10 m/s edge | 1.03e-3 / 1.08e-3 | 1.22e-3 / 1.41e-3 | 1.25e-3 / 1.45e-3 |
+| P(C1 fail) with full MGA, optimum / 10 m/s edge | 0.90e-3 / 0.95e-3 | 1.10e-3 / 1.29e-3 | 1.13e-3 / 1.33e-3 |
 
 - **As flown, the whole range-limited window meets C2 on every day.** The largest penalty anywhere inside the range /
   coast limits is 149 m/s (May 13), against 196 m/s headroom that day; on Apr 28 it is 37 m/s against 76. The 10 m/s
   budget is therefore conservative: C2 would allow windows of 149–388 min (baseline 138–181 min).
-- **With the full booked MGA, C1 sets the window and it is tighter than the baseline on 8 days, Apr 24 – May 1.** Worst day
-  105 min (Apr 28) against the 139.5 min baseline: at the 10 m/s edge P(C1 fail) = 1.45e-3 > 1.35e-3. Outside that
-  stretch C1 allows more than the baseline (up to 376 min).
-- The cause is that relaxed TMI-003 (k = 1.3) was sized at the optimal instant, leaving 5.5 m/s. Sizing it at the
-  10 m/s window edge instead needs k ≈ 1.31 (|ΔC3| ≤ 0.092 km²/s², ≤ 0.145°; computed 2026-12-13, Apr 28 governs).
-  **Open for Adi** (small): keep k = 1.3 and state the late-April window shrinks with full MGA, or move to
-  0.092 / 0.145 so the 10 m/s window holds on every day.
+- **With the full booked MGA, C1 sets the window, and the 10 m/s baseline window holds on every day.** Worst day
+  Apr 28: C1 allows 144 min against the 139.5 min baseline (headroom 10.6 m/s); at the 10 m/s edge P(C1 fail) =
+  1.33e-3 ≤ 1.35e-3. Elsewhere C1 allows up to 378 min.
+- History: with TMI-003 relaxed to 0.091 / 0.143 (k = 1.3, sized at the optimal instant) the C1 headroom was 5.5 m/s
+  and the window shrank below baseline on Apr 24 – May 1 (worst 105 min). **Adi 2026-12-13: move TMI-003 to
+  0.092 km²/s² / 0.145°**, the "C1 full MGA, 10 m/s window edge" sizing (Apr 28: k 1.312, 0.0919 / 0.1444) rounded up.
 - Coast inside the 10 m/s window stays ≥ 5.0 min (minimum on May 16, the 5-min floor).
 
 ## 2. Tracking and telemetry coverage, liftoff to separation

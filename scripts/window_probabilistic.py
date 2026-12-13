@@ -6,7 +6,7 @@ Inputs, all existing (no new assumptions; Adi 2026-12-13):
     the dv_avail(inc) tables, range limits 37-114 deg + 1.5 deg hold, coast >= 5 min, 10 m/s budget);
   * probabilities: policy-(a) tail model, estimator 1-sigma 0.25 % (D6), launch-time penalty applied as a MEAN SHIFT
     (same method as MGA, docs/status_2026-12-12.md section 10); tail models exist for Apr 6 / 26 / 28;
-  * C1 includes injection: P(within relaxed TMI-003, k = 1.3) from scripts/tmi_relaxed.py on the same basis;
+  * C1 includes injection: P(within relaxed TMI-003, 0.092 km^2/s^2 / 0.145 deg) from scripts/tmi_relaxed.py on the same basis;
   * MGA = "MGA booked, no fairing MGA" (D3), shift from results/AE443_S1Policy_MGA.csv.
 
 Allowed penalty ("headroom") per day:
@@ -90,7 +90,7 @@ def main():
         H[ds] = dict(case=case, H_C2_asflown=headroom(fe, c2, 0.0), H_C1_fullMGA=headroom(fe, c1, s_mga),
                      shift_mga=s_mga, p_within_tmi=pw, c2=c2, c1=c1)
         print(f"{case}: headroom C2 as flown {H[ds]['H_C2_asflown']:.1f} m/s, C1 full MGA {H[ds]['H_C1_fullMGA']:.1f} m/s "
-              f"(P within TMI-003 k=1.3: {pw:.5f})", flush=True)
+              f"(P within relaxed TMI-003: {pw:.5f})", flush=True)
 
     m0 = {ds: float(sc[np.argmin(abs(sc[:, 0])), 3]) for ds, (_, sc) in scans.items()}
     for ds in TAIL_DAYS:
@@ -180,7 +180,7 @@ def fig(R, sc, h):
     a2.set_title("Daily window allowed by each criterion", loc="left", fontsize=9.5)
     fig.text(0.0, -0.07, "Policy (a), estimator 1σ 0.25 %; σ = range/3 (assumption). Penalty as a mean shift on the "
              "tail model; days other than Apr 6/26/28 anchored on Apr 28 by nominal margin. C1 includes relaxed "
-             "TMI-003 (k = 1.3).", fontsize=7, color=INK2)
+             "TMI-003 (0.092 km²/s², 0.145°).", fontsize=7, color=INK2)
     fig.tight_layout()
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / "fig_window_probabilistic.png")
