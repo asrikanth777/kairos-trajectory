@@ -87,6 +87,26 @@ C1 holds with the full MGA."**
 - Figure: `results/figs/fig_tmi_accuracy.png`. Data: `results/AE443_TMI_relaxed.csv`, `_TMI_accuracy_allocation.csv`.
   Doc: `docs/tmi_accuracy_2026-12-13.md`.
 
+## Candidate slide 6: Launching anywhere in the daily window (added 2026-12-13)
+
+- As flown, C2 at 99.865 % holds across the whole range-limited window on every day (worst-day headroom 76 m/s vs
+  37 m/s largest penalty inside the range limits): the 10 m/s window budget is conservative (C2 would allow 149–388 min
+  vs the 138–181 min baseline).
+- With the full booked MGA, C1 sets the window: tighter than baseline on Apr 24 – May 1 (worst 105 min, Apr 28).
+  Pending Adi: keep TMI-003 at k = 1.3 or move to 0.092 / 0.145 so the 10 m/s window holds every day.
+- Figure `results/figs/fig_window_probabilistic.png`; data `results/AE443_Window_probabilistic.csv`; doc
+  `docs/window_tracking_2026-12-13.md` §1.
+
+## Candidate slide 7: Tracking coverage (added 2026-12-13)
+
+- NASA NEN ground sites (453-NENUG Rev 4), 10° mask: ascent 95 % covered (KUS, PDL, Wallops; 71 % on May 23);
+  TMI burn, TECO and separation visible from no NEN site on any day (TMI over central Europe in April, Gulf of Guinea
+  late May). Message: TMI / separation telemetry needs relay (TDRS-class) or on-board record and playback; cutoff is
+  autonomous anyway.
+- Figures `results/figs/fig_tracking_groundtrack.png`, `fig_tracking_timeline_Apr28.png`; data
+  `results/AE443_Tracking_*.csv`; doc `docs/window_tracking_2026-12-13.md` §2.
+- Caveats: ground stations only (no TDRS, no Eastern Range sites), geometric line of sight, 2019 station list.
+
 ## Candidate backup slides
 
 - Margin CDF (open loop vs reopt): `results/figs/fig_mc_1_margin_cdf.png`.
@@ -97,4 +117,5 @@ C1 holds with the full MGA."**
 
 `python scripts/mc_postprocess.py` (~10 s) · `python scripts/s1_policy_tail.py --date <date> --reuse-sweeps` ·
 `python scripts/s1_policy_mga.py` (~2 min) · `python scripts/tmi_accuracy_mc.py` (~3 min) ·
-`python scripts/tmi_relaxed.py` (~1 min).
+`python scripts/tmi_relaxed.py` (~1 min) · `python scripts/window_probabilistic.py` (~1 min) ·
+`python scripts/tracking_coverage.py` (~10 s).

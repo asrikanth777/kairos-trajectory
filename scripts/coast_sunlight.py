@@ -94,12 +94,12 @@ def shadow_set(t, r, r_sun):
                 nu=sl.visible_fraction(r, r_sun), t=t)
 
 
-def day_timeline(row, mp_rows, ev, prof, kernel, j2=False):
-    """Positions, Sun and shadow intervals for one day.
+def day_positions(row, mp_rows, ev, prof, j2=False):
+    """Vehicle positions [m] in the true-of-date inertial frame, liftoff -> separation, for one day.
 
     'base': liftoff -> last TMI ignition (ascent, then the circular coast that continues while TMI is not lit).
     'burn'[N]: TMI ignition N -> separation (nominal burn profile laid from the ignition point, then two-body
-    hyperbola to separation)."""
+    hyperbola to separation). Also used by scripts/tracking_coverage.py."""
     t_l = dtm.datetime.fromisoformat(f"{row['date']}T{row['launch_UTC']}")
     M = MPS._icrf_to_tod_matrix(t_l)
     g0 = MPS._gast_deg(t_l)
@@ -110,8 +110,6 @@ def day_timeline(row, mp_rows, ev, prof, kernel, j2=False):
     s_asym = M @ asym.at(t_l)[0]
     i, raan0, u_pad = mp.plane_through(p_hat, s_asym)
     nhat, what, hhat = mp.orbit_basis(raan0, i)
-    jd0 = MPS.transfer.jd_utc(t_l)
-    sun = lambda tt: M @ sl.sun_position_icrf_m(kernel, jd0 + np.asarray(tt) / 86400.0)   # noqa: E731
 
     t_ign = {N: float(mp_rows.loc[N, "t_tmi_s"]) - TMI_LEAD_MIN * 60 for N in N_CASES}
     t_sep = {N: t_ign[N] + ev["burn_s"] + ev["sep_delay_s"] for N in N_CASES}
@@ -124,15 +122,12 @@ def day_timeline(row, mp_rows, ev, prof, kernel, j2=False):
     u_ins = u_pad + np.radians(ASCENT_ARC_DEG)
     jj = J2 if j2 else 0.0
     r[:, ~asc] = sl.circular_positions_m(raan0, i, A_M, u_ins, t[~asc] - T_INS_S, j2=jj, t_raan0_s=T_INS_S)
-    base = shadow_set(t, r, sun(t))
-    k_ins = int(np.searchsorted(t, T_INS_S))
-    s_ins = sl.unit(sun(T_INS_S))
 
-    burn = {}
     if j2:
         raan_dot, u_dot = mp.j2_rates(A_M, i)
     else:
         raan_dot, u_dot = 0.0, np.sqrt(EARTH.mu / A_M**3)
+    burn = {}
     for N in N_CASES:
         tb = np.arange(t_ign[N], t_sep[N] + DT_S, DT_S)
         tau = tb - t_ign[N]
@@ -146,11 +141,27 @@ def day_timeline(row, mp_rows, ev, prof, kernel, j2=False):
         r0, v0, g0_ = EARTH.r_m + tmi["alt"][-1], tmi["v"][-1], tmi["gamma"][-1]
         rk, dph = sl.planar_kepler(r0, v0 * np.sin(g0_), v0 * np.cos(g0_), tau[~on] - ev["burn_s"])
         rb[:, ~on] = in_plane(nb, wb, rk, u_i + tmi["dphi"][-1] + dph)
+        burn[N] = dict(t=tb, r=rb, alt_sep_km=float((rk[-1] - EARTH.r_m) / 1e3) if rk.size else np.nan)
+    return dict(t_l=t_l, M=M, g0=g0, p_hat=p_hat, i=i, raan0=raan0, hhat=hhat, t=t, r=r, t_ign=t_ign, t_sep=t_sep,
+                burn=burn, raan_drift_N2_deg=float(np.degrees(raan_dot * t_ign[2])))
+
+
+def day_timeline(row, mp_rows, ev, prof, kernel, j2=False):
+    """Positions (day_positions), Sun and shadow intervals for one day."""
+    P = day_positions(row, mp_rows, ev, prof, j2)
+    t_l, M, t, r = P["t_l"], P["M"], P["t"], P["r"]
+    jd0 = MPS.transfer.jd_utc(t_l)
+    sun = lambda tt: M @ sl.sun_position_icrf_m(kernel, jd0 + np.asarray(tt) / 86400.0)   # noqa: E731
+    base = shadow_set(t, r, sun(t))
+    s_ins = sl.unit(sun(T_INS_S))
+    burn = {}
+    for N in N_CASES:
+        tb, rb = P["burn"][N]["t"], P["burn"][N]["r"]
         burn[N] = shadow_set(tb, rb, sun(tb))
-        burn[N]["alt_sep_km"] = float((rk[-1] - EARTH.r_m) / 1e3) if rk.size else np.nan
-    return dict(t_l=t_l, i=i, raan0=raan0, hhat=hhat, s_ins=s_ins, t_ign=t_ign, t_sep=t_sep, base=base, burn=burn,
-                raan_drift_N2_deg=float(np.degrees(raan_dot * t_ign[2])),
-                sun_elev_pad_deg=float(np.degrees(np.arcsin(p_hat @ sl.unit(sun(0.0)))))
+        burn[N]["alt_sep_km"] = P["burn"][N]["alt_sep_km"]
+    return dict(t_l=t_l, i=P["i"], raan0=P["raan0"], hhat=P["hhat"], s_ins=s_ins, t_ign=P["t_ign"], t_sep=P["t_sep"],
+                base=base, burn=burn, raan_drift_N2_deg=P["raan_drift_N2_deg"],
+                sun_elev_pad_deg=float(np.degrees(np.arcsin(P["p_hat"] @ sl.unit(sun(0.0)))))
                 )
 
 

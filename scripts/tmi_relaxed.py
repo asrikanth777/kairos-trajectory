@@ -29,26 +29,35 @@ import tmi_accuracy_mc as tm                                # noqa: E402
 SIG_V, SIG_P, RATE, SIG_I = 1.0, 100.0, 25.0, 0.25
 SIG_E = 0.25                                                # estimator 1-sigma [%] (D6)
 N = 2_000_000
+TOL_K = 1.3                                                 # proposed relaxed TMI-003 = 1.3 x (0.07, 0.11)
+
+
+def injection_samples(date, n=N, seed=tm.SEED):
+    """(|dC3| [km^2/s^2], angle [deg]) samples at TECO on `date` for the stated error basis."""
+    rng = np.random.default_rng(seed)
+    zp, zv, zu, zi = rng.normal(size=(n, 3)), rng.normal(size=(n, 3)), rng.random(n), rng.normal(size=n)
+    F, mis = tm.teco(date)
+    y = F["y_end"]
+    J, u_v, a = inj.jacobian(y, mis.earth.mu), inj.along_velocity_unit_rsw(y), F["a_end"] * tm.G0
+    d = np.zeros((n, 6))
+    d[:, :3] = -SIG_P * zp
+    d[:, 3:] = -SIG_V * zv + (a / RATE * (zu - 0.5) + SIG_I * zi)[:, None] * u_v[None, :]
+    dc, ang = inj.errors(J, d)
+    return np.abs(dc), ang
+
+
+def p_within(dc, ang, k=TOL_K):
+    return float(((dc <= k * tm.TOL_C3) & (ang <= k * tm.TOL_DIR)).mean())
 
 
 def main():
-    rng = np.random.default_rng(tm.SEED)
-    zp, zv, zu, zi = rng.normal(size=(N, 3)), rng.normal(size=(N, 3)), rng.random(N), rng.normal(size=N)
     rows = []
     MGA = pd.read_csv(tm.RES / "AE443_S1Policy_MGA.csv")   # scripts/s1_policy_mga.py
     for date in tm.DATES:
-        F, mis = tm.teco(date)
         case = f"{pd.Timestamp(date):%b} {pd.Timestamp(date).day}"
-        y = F["y_end"]
-        J, u_v, a = inj.jacobian(y, mis.earth.mu), inj.along_velocity_unit_rsw(y), F["a_end"] * tm.G0
-        d = np.zeros((N, 6))
-        d[:, :3] = -SIG_P * zp
-        d[:, 3:] = -SIG_V * zv + (a / RATE * (zu - 0.5) + SIG_I * zi)[:, None] * u_v[None, :]
-        dc, ang = inj.errors(J, d)
-        dc = np.abs(dc)
+        dc, ang = injection_samples(date)
 
-        def p_in(k):
-            return float(((dc <= k * tm.TOL_C3) & (ang <= k * tm.TOL_DIR)).mean())
+        p_in = lambda k: p_within(dc, ang, k)              # noqa: E731
 
         # P(margin < 0) with the full booked MGA, no fairing MGA (D3), policy (a), sigma_e 0.25 % (D6)
         p_m = float(MGA[(MGA.case == case) & (MGA.policy == "est") & (MGA.sigma_est_pct == SIG_E)
