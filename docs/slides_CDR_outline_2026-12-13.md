@@ -65,7 +65,7 @@ Layout: bullet list left, Earth–Mars transfer illustration right (reuse the PD
 | Ascent losses | 1,530 m/s | 1,551 m/s (+ 11 yaw) | finite turn, throttle |
 | Margin policy | 250 m/s reserve + 100 m/s allowance | reserve removed: pressurant gas and chilldown modelled; allowance kept; probabilistic criteria | margin on modelled physics |
 | Margin after TMI (Apr 6) | +568 m/s | +476.7 m/s | gas, chilldown, fairing booked |
-| SECO-1 / TECO | T+471 s / T+1,516 s | T+518 s / T+1,544 s | heavier upper stage at ignition, lighter liftoff |
+| SECO-1 / TECO | T+471 s / T+1,516 s | T+518 s / T+1,544 s | final vehicle masses and stage-1 turn; coast set by launch geometry |
 | Engine-out | after T+31 s | after T+35.1 s (worst day) | finite turn, steering limits |
 | Dispersions | one-at-a-time sensitivities | full-mission Monte Carlo, adaptive stage-1 guidance | CDR robustness |
 
