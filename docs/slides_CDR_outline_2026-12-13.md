@@ -1,4 +1,4 @@
-# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; 6 main slides + backup)
+# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; 8 main slides + backup)
 
 Supersedes `slides_R4_outline.md`. Basis: final vehicle (fairing 472.2 kg, 12-10 budget, LC-48, 250 km, reserve 0,
 35 kPa throttle, policy (a)). The CDR report keeps 175 kg; the slides use the regenerated 472.2 kg numbers.
@@ -29,29 +29,68 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 
 ---
 
-## Main deck (6 slides)
+## Main deck (8 slides)
 
-Each main slide names the backup slides behind it. Timing: about 1.5–2 min per slide.
+Each main slide names the backup slides behind it. About 1.5 min per slide (~12 min).
+PDR values: PDR REV2 trajectory slides 17–23 as listed in `docs/deck_stale_numbers_2026-12-05.md`. CDR values:
+`results/AE443_Nominal_events.csv`, `losses.budget(flight.baseline())`, `results/AE443_LaunchPeriod_daily.csv`.
 
-### 1. The trajectory closes every day with margin
+### 1. From PDR to CDR: what changed
+
+**Summary slide.** Table (native); the last column is the one-line reason.
+
+| | PDR | CDR | Why |
+|---|---|---|---|
+| Vehicle basis | PDR sizing, GLOM 512,446 kg | final mass budget, GLOW 474,645 kg incl. 472.2 kg fairing | final vehicle |
+| Stage-1 turn | 1.36° instant pitch kick | finite pitch-over, 1.1656 °/s (rate optimised) | realistic turn |
+| Liftoff T/W | 1.46 | 1.58 | lighter vehicle |
+| Max q | 35.8 kPa at T+62 s | 35.0 kPa at T+57.6 s, held by a stage-1 throttle | q limit |
+| Ascent losses | 1,530 m/s | 1,551 m/s (+ 11 yaw) | finite turn, throttle |
+| Margin policy | 250 m/s reserve + 100 m/s allowance | reserve removed: propellant effects modelled; 100 m/s allowance + probabilistic criteria | margin on modelled physics |
+| Apr 6 margin after TMI | +568 m/s | +476.7 m/s | gas, chilldown, fairing now booked |
+| Worst day margin after TMI | +534 m/s | +444 m/s (26 April) | as above |
+| Daily windows | 142–185 min | 138–181 min | re-solved |
+| Engine-out boundary | after T+31 s | after T+35.1 s (worst day) | finite turn, steering limits |
+| Dispersions | one-at-a-time sensitivities | full-mission Monte Carlo, adaptive stage-1 guidance, P(fail) per day | CDR robustness |
+| New at CDR | — | mixture ratio, mass growth, TMI accuracy, winds/density, tracking | new analyses |
+
+- Speaker note: PDR's third margin (beyond reserve + allowance, +218) and CDR's (beyond allowance + 3σ, +144) measure
+  different things: the CDR replaces the 250 m/s reserve with the modelled effects (~180 m/s) and a 3σ dispersion
+  (232.5 m/s).
+- Behind it: B1, B4, B16.
+
+### 2. The trajectory closes every day with margin
 
 **CHANGED since 12-10:** fairing 472.2 kg (−7.5 m/s); worst day now 26 April.
 
 - Launch period **Apr 6 – May 23 (48 days)**, daily windows 138–181 min, C3 8.43–10.83 km²/s².
 - Margin after TMI **444–584 m/s** every day, ≥ 344 m/s beyond the 100 m/s allowance. Apr 6: +476.7 / +376.7 / +144.2.
-- One line: "numbers updated since the report for the final 472.2 kg fairing".
-- Figure: `slide_launchperiod_1_margin.png`. Behind it: B1, B2, B4.
+- Figure: `slide_launchperiod_1_margin.png`. Behind it: B2, B4.
 
-### 2. Flight to TMI, and surviving an engine loss
+### 3. CONOPS: updated timeline
 
-**CHANGED since 12-10:** engine-out boundary T+33.7 → 35.1 s.
+**CHANGED since PDR (all times) and since 12-10 (SECO-1 517.9 → 518.1 s).** Figure: `slide_conops_blocks.png`
+(regenerated 12-13). Table (native, Apr 6):
 
-- Pitch-over T+10 s → max q 35.0 kPa → MECO T+156.5 s → 250 km parking orbit T+518 s → TMI T+24:23–25:44.
-- An engine lost after **T+35.1 s** (worst day) still completes TMI with the allowance intact (q·α ≤ 300, gimbal ≤ 5.1°
-  of 5.8°).
-- Figures: `slide_conops_blocks.png` (main), `slide_engineout_boundary.png` (inset or right half). Behind it: B3, B13.
+| Event | PDR | CDR |
+|---|---|---|
+| Pitch-over | instant kick | T+10 s, 1.1656 °/s to q = 150 psf |
+| Max q | T+62 s, 35.8 kPa | T+57.6 s, 35.0 kPa (11.0 km), throttled |
+| Stage-1 throttle-down to 6 g | T+177 s | none: stage 1 ends at 5.5 g |
+| MECO | T+178.7 s (93 km) | **T+156.5 s (82.2 km)** |
+| Stage-2 ignition | T+182.7 s | T+160.5 s |
+| Fairing jettison | T+201 s (116 km) | **T+185.1 s (112.1 km)** |
+| Parking orbit (SECO-1) | T+471 s (7:51) | **T+518.1 s (8:38)**, 250 km |
+| Coast | ~16 min | 15.7 min (5.8–17.6 over the period) |
+| TMI | to T+1,516 s (25:16) | **T+1,462.9–1,543.6 s (24:23–25:44)**, held at 6 g |
+| Spacecraft separation | — | T+1,603.6 s (26:44), TECO + 60 s placeholder |
 
-### 3. Robust to dispersions and weather
+- Why the times moved: lighter vehicle (higher T/W, shorter stage-1 burn), finite pitch-over, max-q throttle, no
+  stage-1 throttle-down.
+- Speaker note: staging gap (4 s) and separation (TECO + 60 s) are our placeholders.
+- Behind it: B3, B17.
+
+### 4. Robust to dispersions and weather
 
 **NEW since 12-10.**
 
@@ -61,9 +100,19 @@ Each main slide names the backup slides behind it. Timing: about 1.5–2 min per
   (target 99.865 %/day [TBR]).
 - Winds and density use ≤ 52 m/s of the allowance. The worst of 2,500 flights in a 99 % headwind and 20 % denser air
   still reaches Mars with **+58 m/s**.
-- Figure: `fig_s1_policy_tail_Apr26.png` or `slide_winds_density.png` with the one-row stack table. Behind it: B5–B8, B24 (margin distribution), B25 (tail-model check).
+- Figure: `fig_s1_policy_tail_Apr26.png` or `slide_winds_density.png` with the one-row stack table. Behind it: B5–B8,
+  B24, B25.
 
-### 4. Mass growth: the margin's first condition, and its lever
+### 5. Surviving a stage-1 engine loss
+
+**CHANGED since PDR (T+31 s) and 12-10 (T+33.7 s).**
+
+- An engine lost after **T+35.1 s** (worst day) still completes TMI with the 100 m/s allowance intact; Apr 6 T+30.4,
+  May 23 T+22.4.
+- Steering q·α ≤ 300 kPa·deg, α ≤ 20°; trim gimbal ≤ 5.1° of 5.8°. Two-engine liftoff T/W 1.05.
+- Figure: `slide_engineout_boundary.png`. Behind it: B13, B29.
+
+### 6. Mass growth: the margin's first condition, and its lever
 
 **NEW since 12-10 (adverse):** the report's margins fly basic mass.
 
@@ -71,9 +120,10 @@ Each main slide names the backup slides behind it. Timing: about 1.5–2 min per
   up to ~52 % of the growth.
 - **Lever: 200 km parking orbit, +79 m/s.** With full growth the worst flight goes −36 → +35 m/s and the buffer is met
   at about the target. Cost: shorter orbit life after a failed restart (3–5 d vs 13–32 d).
-- Table (native): the 250 vs 200 km rows of B10. Behind it: B9, B10, B22 (200 km detail), B23 (full stack table), B27 (MGA detail).
+- Table (native): the 250 vs 200 km rows of B10. Behind it: B9, B10, B22 (200 km detail), B23 (full stack table),
+  B27 (MGA detail).
 
-### 5. Stage-2 mixture ratio: the second condition, and its levers
+### 7. Stage-2 mixture ratio: the second condition, and its levers
 
 **NEW since 12-10 (adverse):** the report assumed no residuals beyond pressurant gas.
 
@@ -82,9 +132,9 @@ Each main slide names the backup slides behind it. Timing: about 1.5–2 min per
 - **Levers:** a fuel bias at loading → 0.25 % (−44 m/s nominal); 200 km → 0.27 %.
 - Figure: `slide_mr_allowable.png`. Behind it: B11, B9, B26 (method and flown check).
 
-### 6. What the design must hold, and the levers
+### 8. CDR summary: what the design must hold, and the levers
 
-**NEW since 12-10.**
+**Summary slide.**
 
 | What must hold | Value | Lever if not met |
 |---|---|---|
@@ -94,9 +144,11 @@ Each main slide names the backup slides behind it. Timing: about 1.5–2 min per
 | TMI cutoff and navigation | ≥ 25 Hz, ~1 m/s → TMI-003 ±0.092 km²/s² / ±0.145° | — |
 | Engine-out | after T+35.1 s | — |
 
+- Top line above the table: "Closes every day with ≥ 344 m/s beyond the allowance; 0 of 2,500 dispersed flights per
+  day below it."
 - One line each: range safety (no dispersed stage-1 impact on land; fairing ≥ 124 km from land); TMI not visible from
   NEN ground sites (autonomous cutoff).
-- Assumptions in the footer: σ = range/3; no in-flight O/F control; injection-error basis; density spread scanned.
+- Footer: σ = range/3; no in-flight O/F control; injection-error basis; density spread scanned.
 - Behind it: B12, B14, B15.
 
 ---
@@ -306,8 +358,9 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 |---|---|
 | **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_engineout_boundary`, `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
 | **Do not use** | `slide_engineout_map.png` (12-06); engine-out figures in `notebooks/figs/` dated 12-09/12-11; `results/figs/` dated 11-05; `notebooks/figs/fig_report_*` dated 12-11 |
-| **Native tables** | main 3 stack row, main 4 (250 vs 200 km), main 6 summary |
+| **Native tables** | main 1 (PDR → CDR), main 3 (timeline), main 4 stack row, main 6 (250 vs 200 km), main 8 summary |
 
 ## Time
 
-6 main slides (~10–12 min). If time allows a seventh: B12 (TMI accuracy) or B14 (range safety).
+8 main slides (~12 min). If time allows a ninth: B12 (TMI accuracy) or B14 (range safety). If short: fold 5
+(engine-out) into 3 as an inset.
