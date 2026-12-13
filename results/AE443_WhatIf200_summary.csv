@@ -1,0 +1,3 @@
+case,nominal_250,nominal_200,gain_ms,mga_shift_200,nominal_200_mga,n,no_orbit,C2_fail_flown_OF017,C1_fail_flown_OF017,C2_fail_base,C2_fail_base_mga,C1_fail_base_mga,min_base,min_base_mga,sd_base,C2_p_normal,C1_p_normal,C2_p_normal_mga,C1_p_normal_mga
+Apr 6,477.904,555.967,78.0624,-146.064,409.903,2500,0,0,0,0,2,0,214.538,68.4745,87.2306,1.56957e-07,1.90913e-10,0.000290386,2.25019e-06
+Apr 26,444.485,523.092,78.607,-146.028,377.063,2500,0,1,0,0,3,0,181.36,35.3312,87.2299,1.07883e-06,1.99674e-09,0.00109197,1.27459e-05

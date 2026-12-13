@@ -1,0 +1,5 @@
+case,config,sigma_allow_C2_pct,sigma_allow_C1_pct,sigma_allow_C2_mga_pct,sigma_allow_C1_mga_pct
+Apr 6,S2 engine + loading,0.3031,0.4085,0.1043,0.2520
+Apr 6,all four,0.2825,0.3815,0.0936,0.2337
+Apr 26,S2 engine + loading,0.2670,0.3742,0.0257,0.2118
+Apr 26,all four,0.2481,0.3494,0.0218,0.1945

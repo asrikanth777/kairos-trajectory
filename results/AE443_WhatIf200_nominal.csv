@@ -1,0 +1,9 @@
+case,alt,mga,rate_deg_s,margin_ms
+Apr 6,250 km,False,1.1654,477.9045
+Apr 6,250 km,True,1.1332,331.8366
+Apr 6,200 km,False,1.2282,555.9669
+Apr 6,200 km,True,1.1951,409.9030
+Apr 26,250 km,False,1.1694,444.4846
+Apr 26,250 km,True,1.1359,298.4486
+Apr 26,200 km,False,1.2323,523.0916
+Apr 26,200 km,True,1.1991,377.0632
