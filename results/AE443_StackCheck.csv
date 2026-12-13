@@ -1,0 +1,25 @@
+case,vehicle,mga,weather,shift_mga_ms,shift_weather_ms,n,worst_ms,second_ms,n_negative,n_below_allowance
+Apr 26,as flown,no MGA,no wind,0.00,0.00,2500,110.15,121.52,0,0
+Apr 26,as flown,no MGA,99 % headwind,0.00,-7.52,2500,102.63,114.00,0,0
+Apr 26,as flown,no MGA,99 % headwind + 20 % density,0.00,-51.94,2500,58.21,69.58,0,2
+Apr 26,as flown,full MGA,no wind,-146.09,0.00,2500,-35.95,-24.57,2,24
+Apr 26,as flown,full MGA,99 % headwind,-146.09,-7.52,2500,-43.47,-32.10,3,34
+Apr 26,as flown,full MGA,99 % headwind + 20 % density,-146.09,-51.94,2500,-87.89,-76.52,6,140
+Apr 26,O/F errors 0.17 %,no MGA,no wind,0.00,0.00,2500,-3.60,43.95,1,6
+Apr 26,O/F errors 0.17 %,no MGA,99 % headwind,0.00,-7.52,2500,-11.12,36.43,1,8
+Apr 26,O/F errors 0.17 %,no MGA,99 % headwind + 20 % density,0.00,-51.94,2500,-55.55,-7.99,2,18
+Apr 26,O/F errors 0.17 %,full MGA,no wind,-146.09,0.00,2500,-149.70,-102.14,16,167
+Apr 26,O/F errors 0.17 %,full MGA,99 % headwind,-146.09,-7.52,2500,-157.22,-109.67,18,190
+Apr 26,O/F errors 0.17 %,full MGA,99 % headwind + 20 % density,-146.09,-51.94,2500,-201.64,-154.09,55,439
+Apr 6,as flown,no MGA,no wind,0.00,0.00,2500,143.49,154.57,0,0
+Apr 6,as flown,no MGA,99 % headwind,0.00,-7.51,2500,135.97,147.05,0,0
+Apr 6,as flown,no MGA,99 % headwind + 20 % density,0.00,-51.98,2500,91.51,102.59,0,1
+Apr 6,as flown,full MGA,no wind,-146.14,0.00,2500,-2.65,8.43,1,11
+Apr 6,as flown,full MGA,99 % headwind,-146.14,-7.51,2500,-10.16,0.91,1,13
+Apr 6,as flown,full MGA,99 % headwind + 20 % density,-146.14,-51.98,2500,-54.63,-43.55,3,50
+Apr 6,O/F errors 0.17 %,no MGA,no wind,0.00,0.00,2500,29.44,77.27,0,3
+Apr 6,O/F errors 0.17 %,no MGA,99 % headwind,0.00,-7.51,2500,21.92,69.76,0,3
+Apr 6,O/F errors 0.17 %,no MGA,99 % headwind + 20 % density,0.00,-51.98,2500,-22.54,25.29,1,8
+Apr 6,O/F errors 0.17 %,full MGA,no wind,-146.14,0.00,2500,-116.70,-68.87,8,82
+Apr 6,O/F errors 0.17 %,full MGA,99 % headwind,-146.14,-7.51,2500,-124.22,-76.38,9,98
+Apr 6,O/F errors 0.17 %,full MGA,99 % headwind + 20 % density,-146.14,-51.98,2500,-168.68,-120.84,25,230
