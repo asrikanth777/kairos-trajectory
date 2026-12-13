@@ -7,6 +7,11 @@ regenerated 472.2 kg numbers (discrepancy accepted, Adi 2026-12-12).
 
 Every number comes from a generated file (named per slide). Rerun before quoting if the code has changed.
 
+**Framing (Adi 2026-12-13):** the deck is self-contained trajectory/GNC work. It does not mention other subsystems or
+present anything as a request to another team. Whatever another subsystem would normally supply (mixture-ratio
+accuracy, thrust dispersion, staging durations, structural allowables, TMI accuracy needs) appears as **our stated
+assumption** or as a **derived value our results need**.
+
 ## Deck principles (kept from R4)
 
 - Tell it with the visuals: short titles, ≤ 3 bullets per slide, details in the speaker notes.
@@ -14,20 +19,19 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 - Margins always as the triple: after TMI / beyond the 100 m/s allowance / beyond allowance + 3σ (or as probability).
 - Footer on every probabilistic slide: the standing caveats in the slide notes (σ = range/3 unsourced, 99.865 % [TBR]).
 
-## Figure status (checked 2026-12-13)
+## Figure status (updated 2026-12-13, after regeneration)
 
 | Status | Figures |
 |---|---|
-| **Current** (472.2 kg basis or later) | `notebooks/figs/` dated 12-12 (stage2sim 1–6, ascentsim, iip, missedpass, stability 1–4, trim, porkchop, report_disposal_map, report_pp_probability); `results/figs/` dated 12-12/12-13 (mc_1–3, s1_policy_tail_*, tmi_accuracy, window_probabilistic, tracking_*, coast_sunlight_*, fairingimpact_1_map); `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
-| **Regenerate** (175 kg basis, 12-11 or older) | all of `results/figs/slides/` (`python scripts/slide_figs_launchperiod.py`, `slide_figs_performance.py`, `slide_figs_conops.py`, `slide_figs_conops_blocks.py`); engine-out figures in `notebooks/figs/` dated 12-09/12-11 (`fig_engineout*`, `fig_engineoutsteered_*`, `fig_engineout_sweep_q300`); `slide_engineout_map.png` (12-06) |
-| **Do not use** | `results/figs/` dated 11-05 (pre-budget basis: stage2sim, launchperiod, stage1impact, orbitcalcs, porkchop copies); `notebooks/figs/fig_report_*` dated 12-11 (report, 175 kg) |
-| **To build** (no figure yet) | MR allowable σ vs P(fail) with and without fuel bias (P8); winds/density bar chart (P9); variance-share bar (P8 or backup); requirements summary table (slide 2) |
+| **Current** (472.2 kg basis or later) | `results/figs/slides/` regenerated 12-13 (`slide_launchperiod_1–3`, `slide_conops*`, `slide_ascent_profile`, `slide_dv_waterfall`, `slide_sensitivity`) and new 12-13 (`slide_engineout_boundary`, `slide_mr_allowable`, `slide_winds_density`, `slide_variance`: `python scripts/slide_figs_cdr.py`); `notebooks/figs/` dated 12-12 (stage2sim 1–6, ascentsim, iip, missedpass, stability 1–4, trim, porkchop, report_disposal_map, report_pp_probability); `results/figs/` dated 12-12/12-13 (mc_1–3, s1_policy_tail_*, tmi_accuracy, window_probabilistic, tracking_*, coast_sunlight_*, fairingimpact_1_map); `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
+| **Do not use** | `slide_engineout_map.png` (12-06, daily data before the fairing switch; replaced by `slide_engineout_boundary`); engine-out figures in `notebooks/figs/` dated 12-09/12-11 (`fig_engineout*`, `fig_engineoutsteered_*`, `fig_engineout_sweep_q300`): full daily sweeps would take hours, lean boundary used instead; `results/figs/` dated 11-05 (pre-budget basis); `notebooks/figs/fig_report_*` dated 12-11 (report, 175 kg) |
+| **Native table, not a figure** | requirements summary (slide 2), MGA table (slide 10) |
 
 ## Main deck
 
 ### 1. Title / what changed since PDR
 
-- Final vehicle: team mass budget 12-10 (GLOW 474,645 kg incl. 472.2 kg fairing), CDR geometry, LC-48.
+- Final vehicle: mass budget 12-10 (GLOW 474,645 kg incl. 472.2 kg fairing), CDR geometry, LC-48.
 - Reserve removed; propellant effects modelled (pressurant gas, chilldown); 100 m/s allowance mandatory in every case.
 - From deterministic to probabilistic margins: success criteria C1/C2 at 99.865 %/day [TBR].
 - Source: `docs/status_2026-12-12.md` §1, §7. No figure (title).
@@ -38,7 +42,16 @@ Every number comes from a generated file (named per slide). Rerun before quoting
   governs.
 - New and changed rows on one table: TRAJ-PERF-005/006/007, TRAJ-TMI-003, GNC-014/015.
 - Source: `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` (Changes tab); `docs/success_criteria_2026-12-12.md`.
-- Figure: **to build** (requirements table).
+- Table (native in the slide):
+
+| ID | Statement (short) | Status |
+|---|---|---|
+| TRAJ-PERF-005 | P(margin after TMI ≥ 100 m/s) ≥ 99.865 % [TBR], every day | Met as flown (0 / 2,500 per day) |
+| TRAJ-PERF-006 | P(margin ≥ 0 and injection within TMI-003) ≥ 99.865 % [TBR] | Met, including the full booked MGA |
+| TRAJ-PERF-007 | Stage-2 engine and loaded O/F each ≤ 0.16 % 1σ (no PU), or a fuel bias | Derived value our margins need |
+| TRAJ-TMI-003 | C3 ±0.092 km²/s², asymptote ±0.145° together at 99.865 % [TBR] | Relaxed (proposed) |
+| GNC-014 | Stage-1 pitch rate set from thrust sensed at T+10 s | Adopted (policy (a)) |
+| GNC-015 | Stage-1 thrust estimate ≤ 0.25 % 1σ | Derived GNC requirement |
 
 ### 3. Launch period and daily windows
 
@@ -55,7 +68,8 @@ Every number comes from a generated file (named per slide). Rerun before quoting
   fairing T+185.1 s (112.1 km) → SECO-1 T+518.1 s (250 km) → coast → TMI T+1462.9–1543.6 s → separation T+1603.6 s
   (TECO + 60 s placeholder).
 - Source: `results/AE443_Nominal_events.csv`. Figure: `slide_conops_blocks.png` (**regenerate**).
-- Speaker note: cold staging (propulsion 12-12) makes the 4 s staging gap short; placeholder review on hold.
+- Speaker note: staging gap (4 s) and separation time (TECO + 60 s) are our placeholders; a cold-staging sequence
+  would lengthen the gap (≈ 3.5 m/s per extra second, hand estimate).
 
 ### 5. Ascent profile
 
@@ -84,10 +98,10 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 
 ### 9. Mixture ratio and loading (= P8): **the new condition**
 
-- With no PU system, stage-2 O/F (engine and loading) must each be ≤ ~0.17 % 1σ (TRAJ-PERF-007: 0.16 %), or 0.25 %
-  with a fuel bias costing ~45 m/s. Propulsion's call.
+- We assume no in-flight mixture-ratio control. On that assumption our margins need stage-2 O/F (engine and loading)
+  each ≤ ~0.17 % 1σ (TRAJ-PERF-007: 0.16 %), or 0.25 % with a fuel bias costing ~45 m/s.
 - Variance: S2 Isp 38 %, S2 dry 27 %, S2 O/F 15 %.
-- Slide notes P8. Figure: **to build** (allowable σ curve with/without bias).
+- Slide notes P8. Figures: `slide_mr_allowable.png`, `slide_variance.png` (or the variance one to backup).
 
 ### 10. MGA (= P4)
 
@@ -104,13 +118,14 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 - Allowance boundary (margin after TMI ≥ 100 m/s, q·α ≤ 300 kPa·deg, α ≤ 20°): latest fatal failure **T+35.1 s on
   Apr 26** (Apr 6 T+30.4, May 23 T+22.4); max trim gimbal 4.95–5.11° of 5.8°.
 - TRAJ-PERF-004 / TRAJ-ASC-010. Source: `results/AE443_EngineOut_boundary.csv` (lean run 12-12, 472.2 kg).
-- Figure: `fig_engineoutsteered_3_daily_map.png` / `slide_engineout_map.png` (**regenerate**: both pre-switch).
+- Figure: `results/figs/slides/slide_engineout_boundary.png` (first / worst / last day of the period).
 
 ### 13. Loads, control and winds
 
 - Max q 35.0 kPa (throttled); in the 95 % design wind 41.9 kPa (open-loop throttle). Stability with wind + gust:
-  peak q·α ≈ 392–396 kPa·deg vs structures' provisional 550 (440 with gust factor).
-- Winds and density use ≤ 52 m/s of the 100 m/s allowance (= P9: could be a bullet here instead of its own slide).
+  peak q·α ≈ 392–396 kPa·deg, inside the 550 kPa·deg provisional limit our runs assume (440 with a 1.25 gust factor).
+- Winds and density use ≤ 52 m/s of the 100 m/s allowance (= P9: could be a bullet here instead of its own slide;
+  figure `slide_winds_density.png`).
 - Source: `results/AE443_Stability_*.csv`, `results/AE443_WindDensity_cases.csv`. Figures:
   `notebooks/figs/fig_stability_4_wind_response.png`, `fig_stability_1_gimbal_budget.png` (current).
 
@@ -138,13 +153,18 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 - NEN sees the ascent; TMI burn and separation seen by no NEN site → relay or record-and-playback.
 - Slide notes P7. Figures: `results/figs/fig_tracking_groundtrack.png`, `fig_tracking_timeline_Apr28.png`.
 
-### 17. Open items and asks of other teams
+### 17. Assumptions and open items
 
-- Propulsion: O/F σ / PU / fuel bias (TRAJ-PERF-007); Raptor 3 thrust σ; PRP-REQ-007 vs our allowance; cold-staging
-  durations.
-- Mass: MGA carried or not; Archimedes category. Customer: TCM budget (TMI-003). Structures: q·α allowable (550 provisional).
-- Ours: 99.865 % citation; 250 vs 200 km parking orbit before the final review; placeholder sweeps.
-- Source: `docs/status_2026-12-12.md` §5, `docs/mr_loading_2026-12-13.md` Open.
+- Assumptions our results rest on:
+  - dispersion σ = sensitivity range / 3 (unsourced);
+  - no in-flight O/F control, with O/F within TRAJ-PERF-007;
+  - injection error basis 1 m/s nav, 25 Hz cutoff, 0.25 m/s impulse (TMI-003);
+  - q·α limit 550 kPa·deg provisional;
+  - staging gap 4 s and separation TECO + 60 s placeholders;
+  - MGA reported both as flown and with the full booked value;
+  - KSC density spread scanned, not sourced.
+- Open (ours): 99.865 % citation; 250 vs 200 km parking orbit before the final review; placeholder sweeps.
+- Source: `docs/status_2026-12-12.md` §5, `docs/mr_loading_2026-12-13.md`, `docs/winds_density_2026-12-13.md`.
 
 ## Backup
 
@@ -156,7 +176,7 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 | B4 Failure drivers | Outcome map | `results/figs/fig_mc_3_outcome_map.png` |
 | B5 Tail model | Validation vs MC | `results/AE443_S1Policy_<day>_validation.csv` |
 | B6 MR curves / flown check | Penalty per kg, additivity, flown vs scan | `results/AE443_MR_curves.csv`, `_MR_additivity.csv`, `_MRFlown_summary.csv` |
-| B7 Winds/density (if not main) | = P9 | `results/AE443_WindDensity_cases.csv` (figure to build) |
+| B7 Winds/density (if not main) | = P9 | `results/figs/slides/slide_winds_density.png` |
 | B8 Fairing / PAF sweeps | −2.6 m/s per 100 kg fairing; PAF limit | `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
 | B9 Gimbal trim and stability | Trim, Bode at max q, margins vs time | `notebooks/figs/fig_trim_1_gimbal.png`, `fig_stability_2/3` |
 | B10 Tank head | Max hydrostatic heads | `docs/status_2026-12-12.md` §7 table |
@@ -165,7 +185,7 @@ Every number comes from a generated file (named per slide). Rerun before quoting
 
 ## Before building the deck
 
-1. Regenerate the stale slide figures (four `slide_figs_*` scripts) and the engine-out figures on the 472.2 kg basis.
-2. Build the four missing figures (MR curve, winds/density, variance, requirements table).
+1. ~~Regenerate the stale slide figures~~ done 12-13; engine-out uses the new boundary figure.
+2. ~~Build the missing figures~~ done 12-13 (`scripts/slide_figs_cdr.py`); tables are native.
 3. Check slide counts against the time slot (17 main slides is long for one section: P9 → slide 13 bullet, slide 14
    → backup are the first cuts).

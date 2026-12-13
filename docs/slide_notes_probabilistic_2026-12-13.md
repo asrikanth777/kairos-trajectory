@@ -14,7 +14,7 @@ and only meets the target if Raptor thrust is known to 0.52 % 1σ. TMI-003 as de
 once cutoff error is included; relaxed to 0.092 km²/s² / 0.145° it holds, across the whole daily window.
 **All of the above holds only if stage-2 mixture ratio is controlled** (added 2026-12-13): with no propellant-utilisation
 system, stage-2 engine and loading O/F must each be within ~0.17 % 1σ (requirement 0.16 %; 0.25 % with a fuel bias
-costing ~45 m/s), a derived requirement on propulsion (TRAJ-PERF-007). Winds and density use at most about half of the 100 m/s allowance.
+costing ~45 m/s), a derived value our margins need (TRAJ-PERF-007, no in-flight O/F control assumed). Winds and density use at most about half of the 100 m/s allowance.
 
 ## Standing caveats (put on every probabilistic slide, footer size)
 
@@ -88,7 +88,7 @@ C1 holds with the full MGA."**
   0.11°) holds 98.7–98.8 %: fails.
 - **Relaxed TMI-003 (proposed): |ΔC3| ≤ 0.092 km²/s², direction ≤ 0.145°**, sized so C1 meets 99.865 % with the
   full MGA at the edge of the 10 m/s daily window on every day.
-- Caveat: no customer TCM budget yet, so this is what the system delivers, not what the payload needs. Cutoff-timing
+- Caveat: sized from our injection-error basis (assumed), not from a downstream correction budget. Cutoff-timing
   requirement on hold.
 - Figure: `results/figs/fig_tmi_accuracy.png`. Data: `results/AE443_TMI_relaxed.csv`, `_TMI_accuracy_allocation.csv`.
   Doc: `docs/tmi_accuracy_2026-12-13.md`.
@@ -125,8 +125,8 @@ C1 holds with the full MGA."**
 | All four (S1 and S2), each | 0.149 % | 0.212 % | −48 m/s |
 | All four, C1 with full MGA | 0.066 % | 0.085 % | −14 m/s |
 
-- Message: a derived requirement on propulsion / ground ops: hold stage-2 O/F to ~0.17 % 1σ (TRAJ-PERF-007: 0.16 %), or add a PU system or a
-  fuel bias. Whether that is achievable is propulsion's call (no sourced value).
+- Message: with no in-flight O/F control (our assumption), stage-2 O/F must be held to ~0.17 % 1σ (TRAJ-PERF-007:
+  0.16 %), or ~0.25 % with a fuel bias. Stated as an assumption our margins rest on (no sourced O/F accuracy).
 - Flown confirmation (`scripts/mr_flown_mc.py`, 2,500 per day at 0.17 %): Apr 26 6 C2 failures vs 5.0 predicted
   by the scan on the same base. The first scan on the stored 800 samples was ~10 % optimistic (lighter tail).
 - Variance of the margin (flown, R² 0.993): S2 Isp 38 %, S2 dry 27 %, S2 O/F 15 %, S1 Isp 10 %, S1 thrust 4 %.

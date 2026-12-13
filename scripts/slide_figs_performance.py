@@ -193,6 +193,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_waterfall()
     fig_tornado()
-    fig_engineout()
+    # fig_engineout(): its daily data (AE443_EngineOut_daily.csv, 12-09) predates the 472.2 kg fairing; the CDR
+    # slide uses slide_engineout_boundary.png (scripts/slide_figs_cdr.py, lean 12-12 boundary run).
     fig_ascent()
     print("wrote", *sorted(p.name for p in OUT.glob("slide_*.png") if not p.name.startswith("slide_launchperiod")))
