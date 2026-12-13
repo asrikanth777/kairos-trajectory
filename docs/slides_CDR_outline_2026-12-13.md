@@ -1,4 +1,4 @@
-# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13)
+# CDR slides: trajectory, performance and GNC: outline (revamped 2026-12-13; 6 main slides + backup)
 
 Supersedes `slides_R4_outline.md`. Basis: final vehicle (fairing 472.2 kg, 12-10 budget, LC-48, 250 km, reserve 0,
 35 kPa throttle, policy (a)). The CDR report keeps 175 kg; the slides use the regenerated 472.2 kg numbers.
@@ -29,9 +29,85 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 
 ---
 
-## Part 1: The mission and the nominal flight
+## Main deck (6 slides)
 
-### 1. Final vehicle and what changed since the report
+Each main slide names the backup slides behind it. Timing: about 1.5–2 min per slide.
+
+### 1. The trajectory closes every day with margin
+
+**CHANGED since 12-10:** fairing 472.2 kg (−7.5 m/s); worst day now 26 April.
+
+- Launch period **Apr 6 – May 23 (48 days)**, daily windows 138–181 min, C3 8.43–10.83 km²/s².
+- Margin after TMI **444–584 m/s** every day, ≥ 344 m/s beyond the 100 m/s allowance. Apr 6: +476.7 / +376.7 / +144.2.
+- One line: "numbers updated since the report for the final 472.2 kg fairing".
+- Figure: `slide_launchperiod_1_margin.png`. Behind it: B1, B2, B4.
+
+### 2. Flight to TMI, and surviving an engine loss
+
+**CHANGED since 12-10:** engine-out boundary T+33.7 → 35.1 s.
+
+- Pitch-over T+10 s → max q 35.0 kPa → MECO T+156.5 s → 250 km parking orbit T+518 s → TMI T+24:23–25:44.
+- An engine lost after **T+35.1 s** (worst day) still completes TMI with the allowance intact (q·α ≤ 300, gimbal ≤ 5.1°
+  of 5.8°).
+- Figures: `slide_conops_blocks.png` (main), `slide_engineout_boundary.png` (inset or right half). Behind it: B3, B13.
+
+### 3. Robust to dispersions and weather
+
+**NEW since 12-10.**
+
+- Stage-1 guidance sets its pitch rate from thrust sensed at T+10 s; this removes the thrust cliff of a fixed program
+  (9 % no orbit).
+- **0 of 2,500 dispersed flights per day** fall below the allowance; tail model P(fail) 5.4×10⁻⁵ on the worst day
+  (target 99.865 %/day [TBR]).
+- Winds and density use ≤ 52 m/s of the allowance. The worst of 2,500 flights in a 99 % headwind and 20 % denser air
+  still reaches Mars with **+58 m/s**.
+- Figure: `fig_s1_policy_tail_Apr26.png` or `slide_winds_density.png` with the one-row stack table. Behind it: B5–B8, B24 (margin distribution), B25 (tail-model check).
+
+### 4. Mass growth: the margin's first condition, and its lever
+
+**NEW since 12-10 (adverse):** the report's margins fly basic mass.
+
+- Full booked mass growth costs 146 m/s. Mission success still holds at 99.865 %/day; the 100 m/s buffer holds with
+  up to ~52 % of the growth.
+- **Lever: 200 km parking orbit, +79 m/s.** With full growth the worst flight goes −36 → +35 m/s and the buffer is met
+  at about the target. Cost: shorter orbit life after a failed restart (3–5 d vs 13–32 d).
+- Table (native): the 250 vs 200 km rows of B10. Behind it: B9, B10, B22 (200 km detail), B23 (full stack table), B27 (MGA detail).
+
+### 5. Stage-2 mixture ratio: the second condition, and its levers
+
+**NEW since 12-10 (adverse):** the report assumed no residuals beyond pressurant gas.
+
+- With no in-flight O/F control (our assumption), an O/F error strands propellant: 1 % costs 97–287 m/s.
+- Our margins need stage-2 engine and loading O/F each **≤ 0.17 % 1σ**.
+- **Levers:** a fuel bias at loading → 0.25 % (−44 m/s nominal); 200 km → 0.27 %.
+- Figure: `slide_mr_allowable.png`. Behind it: B11, B9, B26 (method and flown check).
+
+### 6. What the design must hold, and the levers
+
+**NEW since 12-10.**
+
+| What must hold | Value | Lever if not met |
+|---|---|---|
+| Stage-1 thrust estimate | ≤ 0.25 % 1σ | velocity-indexed pitch-over |
+| Stage-2 O/F, engine and loading | ≤ 0.16 % 1σ each | fuel bias (0.25 %), 200 km (0.27 %) |
+| Mass growth realised | ≤ ~52 % of booked (buffer); all (mission) | 200 km parking orbit (+79 m/s) |
+| TMI cutoff and navigation | ≥ 25 Hz, ~1 m/s → TMI-003 ±0.092 km²/s² / ±0.145° | — |
+| Engine-out | after T+35.1 s | — |
+
+- One line each: range safety (no dispersed stage-1 impact on land; fairing ≥ 124 km from land); TMI not visible from
+  NEN ground sites (autonomous cutoff).
+- Assumptions in the footer: σ = range/3; no in-flight O/F control; injection-error basis; density spread scanned.
+- Behind it: B12, B14, B15.
+
+---
+
+## Backup
+
+The 15 detailed slides of the full version, in story order (B1–B15), then further detail (B16–B31).
+
+### Backup part 1: The mission and the nominal flight
+
+### B1. Final vehicle and what changed since the report
 
 **CHANGED since 12-10:** fairing 175 → 472.2 kg (−7.5 m/s); worst day now 26 April.
 
@@ -40,7 +116,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - New since the report: probabilistic margins (C1/C2 at 99.865 %/day), and the numbers updated for the final fairing.
 - Source: `docs/status_2026-12-12.md` §1, §7. No figure.
 
-### 2. Launch period and daily windows
+### B2. Launch period and daily windows
 
 **CHANGED since 12-10:** worst day 28 Apr 451 → 26 Apr 444 m/s (28 Apr within 0.1); best 590 → 584.
 
@@ -50,7 +126,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - Source: `results/AE443_LaunchPeriod_daily.csv`. Figures: `slide_launchperiod_1_margin.png` (main),
   `_2_window.png` / `_3_azimuth.png` (pick one or backup).
 
-### 3. Flight sequence
+### B3. Flight sequence
 
 **CHANGED since 12-10:** SECO-1 T+517.9 → 518.1 s.
 
@@ -58,9 +134,9 @@ Every number comes from a generated file named on its slide. Rerun before quotin
   SECO-1 T+518.1 s (250 km) → coast → TMI T+1462.9–1543.6 s → separation T+1603.6 s.
 - Stage 1 ends at 5.5 g (never reaches the 6 g cap); stage 2 holds 6 g during TMI.
 - Speaker note: staging gap (4 s) and separation (TECO + 60 s) are our placeholders.
-- Source: `results/AE443_Nominal_events.csv`. Figure: `slide_conops_blocks.png` (ascent profile in backup B2).
+- Source: `results/AE443_Nominal_events.csv`. Figure: `slide_conops_blocks.png` (ascent profile: B17).
 
-### 4. Δv budget and the deterministic margin
+### B4. Δv budget and the deterministic margin
 
 **CHANGED since 12-10:** 484 / 384 / 152 → 476.7 / 376.7 / 144.2 m/s.
 
@@ -68,21 +144,20 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - Worst day Apr 26: 444 / 344 / 111.
 - Source: `results/AE443_Nominal_events.csv`, `AE443_LaunchPeriod_daily.csv`. Figure: `slide_dv_waterfall.png`.
 
----
 
-## Part 2: How robust is the margin?
+### Backup part 2: How robust is the margin?
 
-### 5. Success criteria and how we test them
+### B5. Success criteria and how we test them
 
 **NEW since 12-10.**
 
 - C1 mission success: margin ≥ 0 and injection within TMI-003. C2 design compliance: margin ≥ 100 m/s. Target
   99.865 %/day [TBR], every day, worst governs.
 - Monte Carlo: Isp ±2 %, thrust ±5 %, dry mass ±10 %, C_D ±20 % as 3σ (assumed); full mission per sample.
-- Winds and density stay in the allowance (checked on slide 8).
-- Source: `docs/success_criteria_2026-12-12.md`. No figure (could merge into slide 6 if time is short).
+- Winds and density stay in the allowance (checked in B8).
+- Source: `docs/success_criteria_2026-12-12.md`. No figure .
 
-### 6. Stage-1 guidance adapts to sensed thrust
+### B6. Stage-1 guidance adapts to sensed thrust
 
 **NEW since 12-10:** policy (a) adopted; the cliff is two-sided (the report says low thrust only).
 
@@ -91,7 +166,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
   P(C2 fail) 0.20 → 5.4×10⁻⁵.
 - Source: slide notes P2. Figures: `results/figs/fig_mc_2_sigma_scan.png` or `fig_s1_policy_tail_Apr26.png`.
 
-### 7. Every day passes
+### B7. Every day passes
 
 **NEW since 12-10.**
 
@@ -101,13 +176,13 @@ Every number comes from a generated file named on its slide. Rerun before quotin
   between these (margin and geometry vary smoothly).
 - Source: `results/AE443_MRFlown_summary.csv` (base), slide notes P3. Figure: `fig_s1_policy_tail_Apr06/26.png`.
 
-### 8. Stress test: worst flight plus bounding weather
+### B8. Stress test: worst flight plus bounding weather
 
 **NEW since 12-10:** the report asserted the allowance covers winds/density; now checked.
 
 - Winds and density use at most 52 m/s of the 100 m/s allowance (99 % headwind at every altitude + 20 % denser air).
 - The worst of 2,500 flights on the worst day, in that weather, still reaches Mars with **+58 m/s**.
-- Speaker note: margin goes negative only if mass growth or mixture-ratio errors are added (slides 10–11).
+- Speaker note: margin goes negative only if mass growth or mixture-ratio errors are added (B10–B11).
 - Source: `results/AE443_StackCheck.csv`, `AE443_WindDensity_cases.csv`. Figure: `slide_winds_density.png` plus the
   three-row stack table (native).
 
@@ -115,20 +190,19 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 |---|---|---|---|
 | Baseline vehicle | +110 | +103 | **+58** |
 
----
 
-## Part 3: What the margin depends on, and the levers
+### Backup part 3: What the margin depends on, and the levers
 
-### 9. What drives the spread
+### B9. What drives the spread
 
 **NEW since 12-10.**
 
 - Stage 2 dominates the margin variance: Isp 38 %, dry mass 27 %, mixture ratio 15 %. Stage-1 thrust is down to 4 %
   with the adaptive guidance.
 - Two items are not random scatter but conditions to manage: mass growth and stage-2 mixture ratio.
-- Source: `results/AE443_MRFlown_variance.csv`. Figure: `slide_variance.png`. (Cut candidate: fold into 10–11.)
+- Source: `results/AE443_MRFlown_variance.csv`. Figure: `slide_variance.png`. 
 
-### 10. Condition 1: mass growth
+### B10. Condition 1: mass growth
 
 **NEW since 12-10 (adverse):** the report's margins fly basic mass.
 
@@ -146,7 +220,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 | P(C2 fail), full growth | 1.4 % | ≈ 0.11 % |
 | P(C1 fail), full growth | 4×10⁻⁴ | 1×10⁻⁵ |
 
-### 11. Condition 2: stage-2 mixture ratio
+### B11. Condition 2: stage-2 mixture ratio
 
 **NEW since 12-10 (adverse):** the report assumed no residuals beyond pressurant gas.
 
@@ -156,7 +230,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - Source: `results/AE443_MR_allowable.csv`, `_MR_bias_allowable.csv`, `_WhatIf200_allowable.csv`,
   `_MRFlown_summary.csv` (flown check: 6 failures vs 5.0 predicted at 0.17 %). Figure: `slide_mr_allowable.png`.
 
-### 12. TMI injection accuracy
+### B12. TMI injection accuracy
 
 **NEW since 12-10 (adverse):** TMI-003 0.07 / 0.11° fails with cutoff error → relaxed 0.092 / 0.145°.
 
@@ -165,7 +239,7 @@ Every number comes from a generated file named on its slide. Rerun before quotin
   ±0.092 km²/s² / ±0.145°, met at 99.92 % even with full growth at the window edge.
 - Source: slide notes P5, `results/AE443_TMI_relaxed.csv`. Figure: `results/figs/fig_tmi_accuracy.png`.
 
-### 13. Stage-1 engine-out
+### B13. Stage-1 engine-out
 
 **CHANGED since 12-10:** boundary T+33.7 → 35.1 s (Apr 6 29.3 → 30.4); R1 0.990 → 0.9895.
 
@@ -174,11 +248,10 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - Steering q·α ≤ 300 kPa·deg, α ≤ 20°; trim gimbal ≤ 5.1° of 5.8°.
 - Source: `results/AE443_EngineOut_boundary.csv`. Figure: `slide_engineout_boundary.png`.
 
----
 
-## Part 4: Safety and summary
+### Backup part 4: Safety and summary
 
-### 14. Range safety, disposal and tracking
+### B14. Range safety, disposal and tracking
 
 **CHANGED since 12-10:** fairing stand-off 124 km with the heavier fairing; tracking NEW.
 
@@ -187,9 +260,9 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 - No NEN ground site sees TMI or separation: cutoff is autonomous; data recorded on board or relayed.
 - Planetary protection: biased trajectory, 50-yr MC 0 impacts (8 May total 1.2×10⁻⁴ vs 10⁻⁴ open).
 - Source: `results/AE443_S1Footprint_summary.csv`, `AE443_IIP_daily.csv`, `AE443_PP_*`. Figures:
-  `notebooks/figs/fig_report_disposal_map.png` or `fig_iip_1_trace_map.png`; tracking detail in backup B6.
+  `notebooks/figs/fig_report_disposal_map.png` or `fig_iip_1_trace_map.png`; tracking detail in B21.
 
-### 15. Summary: what the design must hold, and the levers
+### B15. Summary: what the design must hold, and the levers
 
 **NEW since 12-10.**
 
@@ -205,28 +278,27 @@ Every number comes from a generated file named on its slide. Rerun before quotin
   staging/separation placeholders; density spread scanned.
 - Open: 99.865 % citation; 250 vs 200 km decision before the final review.
 
----
 
-## Backup
+### Backup part 5: further detail
 
 | # | Slide | Content | Figure / data |
 |---|---|---|---|
-| B1 | Mission design | Porkchop, Type I vs II, 2033 season | `notebooks/figs/fig_porkchop_*` |
-| B2 | Ascent profile | Altitude vs time, events | `slide_ascent_profile.png` |
-| B3 | Sensitivities | Tornado (bounding ranges) | `slide_sensitivity.png` |
-| B4 | Loads and control | Max q 35.0 kPa (41.9 in 95 % wind); stability with wind + gust q·α ≈ 392–396 kPa·deg vs 550 provisional | `notebooks/figs/fig_stability_4_wind_response.png`, `fig_stability_1_gimbal_budget.png` |
-| B5 | Window flexibility and coast | C2 holds anywhere in the range-limited window; coast 5.8–17.6 min; missed pass < 1 m/s per orbit | `results/figs/fig_window_probabilistic.png`, `notebooks/figs/fig_missedpass_1_cost.png` |
-| B6 | Tracking detail | NEN coverage per phase, three days | `results/figs/fig_tracking_groundtrack.png`, `fig_tracking_timeline_Apr28.png` |
-| B7 | 200 km what-if | Full comparison table | `docs/whatif_200km_2026-12-13.md`, `results/AE443_WhatIf200_*` |
-| B8 | Full stack table | Baseline / + O/F / + MGA / both × weather | `results/AE443_StackCheck.csv` |
-| B9 | Margin distribution | Open loop vs adaptive | `results/figs/fig_mc_1_margin_cdf.png`, `fig_mc_3_outcome_map.png` |
-| B10 | Tail model check | Validation vs MC | `results/AE443_S1Policy_<day>_validation.csv` |
-| B11 | Mixture-ratio method | Penalty per kg, additivity, flown vs scan | `results/AE443_MR_curves.csv`, `_MR_additivity.csv`, `_MRFlown_summary.csv` |
-| B12 | MGA framing detail | Per-day table, affordable share | slide notes P4, `results/AE443_S1Policy_MGA.csv` |
-| B13 | Fairing / PAF sweeps | −2.6 m/s per 100 kg fairing; PAF limit | `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
-| B14 | Gimbal trim | Trim vs time, engine-out | `notebooks/figs/fig_trim_1_gimbal.png` |
-| B15 | Tank head, coast sunlight | Hydrostatic heads; β angle | `docs/status_2026-12-12.md` §7; `results/figs/fig_coast_sunlight_*` |
-| B16 | Requirements detail | Changed rows | `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` |
+| B16 | Mission design | Porkchop, Type I vs II, 2033 season | `notebooks/figs/fig_porkchop_*` |
+| B17 | Ascent profile | Altitude vs time, events | `slide_ascent_profile.png` |
+| B18 | Sensitivities | Tornado (bounding ranges) | `slide_sensitivity.png` |
+| B19 | Loads and control | Max q 35.0 kPa (41.9 in 95 % wind); stability with wind + gust q·α ≈ 392–396 kPa·deg vs 550 provisional | `notebooks/figs/fig_stability_4_wind_response.png`, `fig_stability_1_gimbal_budget.png` |
+| B20 | Window flexibility and coast | C2 holds anywhere in the range-limited window; coast 5.8–17.6 min; missed pass < 1 m/s per orbit | `results/figs/fig_window_probabilistic.png`, `notebooks/figs/fig_missedpass_1_cost.png` |
+| B21 | Tracking detail | NEN coverage per phase, three days | `results/figs/fig_tracking_groundtrack.png`, `fig_tracking_timeline_Apr28.png` |
+| B22 | 200 km what-if | Full comparison table | `docs/whatif_200km_2026-12-13.md`, `results/AE443_WhatIf200_*` |
+| B23 | Full stack table | Baseline / + O/F / + MGA / both × weather | `results/AE443_StackCheck.csv` |
+| B24 | Margin distribution | Open loop vs adaptive | `results/figs/fig_mc_1_margin_cdf.png`, `fig_mc_3_outcome_map.png` |
+| B25 | Tail model check | Validation vs MC | `results/AE443_S1Policy_<day>_validation.csv` |
+| B26 | Mixture-ratio method | Penalty per kg, additivity, flown vs scan | `results/AE443_MR_curves.csv`, `_MR_additivity.csv`, `_MRFlown_summary.csv` |
+| B27 | MGA framing detail | Per-day table, affordable share | slide notes P4, `results/AE443_S1Policy_MGA.csv` |
+| B28 | Fairing / PAF sweeps | −2.6 m/s per 100 kg fairing; PAF limit | `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
+| B29 | Gimbal trim | Trim vs time, engine-out | `notebooks/figs/fig_trim_1_gimbal.png` |
+| B30 | Tank head, coast sunlight | Hydrostatic heads; β angle | `docs/status_2026-12-12.md` §7; `results/figs/fig_coast_sunlight_*` |
+| B31 | Requirements detail | Changed rows | `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` |
 
 ## Figure status (2026-12-13)
 
@@ -234,8 +306,8 @@ Every number comes from a generated file named on its slide. Rerun before quotin
 |---|---|
 | **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_engineout_boundary`, `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
 | **Do not use** | `slide_engineout_map.png` (12-06); engine-out figures in `notebooks/figs/` dated 12-09/12-11; `results/figs/` dated 11-05; `notebooks/figs/fig_report_*` dated 12-11 |
-| **Native tables** | slide 8 stack row, slide 10 (250 vs 200 km), slide 15 summary |
+| **Native tables** | main 3 stack row, main 4 (250 vs 200 km), main 6 summary |
 
 ## Time
 
-15 main slides. First cuts if short: merge 5 into 6, fold 9 into 10–11, move 12 to backup.
+6 main slides (~10–12 min). If time allows a seventh: B12 (TMI accuracy) or B14 (range safety).
