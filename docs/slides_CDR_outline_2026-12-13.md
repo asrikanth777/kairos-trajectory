@@ -103,7 +103,8 @@ CONOPS table (Apr 6, native; PDR column optional: drop it if the slide is crowde
 ### 5. TRAJECTORY | ASCENT PROFILE [PDR 20]
 
 Layout as PDR: two figures on top, "Key Highlights" bullets below.
-Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load_factors.png` (right; check style).
+Figures: `slide_ascent_profile.png` (left), **new `slide_acceleration.png`** (right; to build). Don't use
+`fig_stage2sim_5_load_factors.png`: notebook style, and it marks an "S1 throttle-down (6 g)" that no longer happens.
 
 - **Lift-off to max-q:** T/W 1.58 off the pad, vertical rise to T+10 s, finite pitch-over at 1.1656 °/s; Mach 1 at
   T+42.1 s; max q 35.0 kPa at T+57.6 s (11.0 km), held by the stage-1 throttle.
@@ -120,14 +121,15 @@ Figures: `slide_ascent_profile.png` (left), `notebooks/figs/fig_stage2sim_5_load
 
 - **Budget (Apr 6):** 13,116 m/s → 7,486 orbital speed + 1,562 losses + 3,591 TMI → 477 left (1,408 kg).
 - **Margin (after TMI / beyond allowance / beyond allowance + 3σ, m/s):** Apr 6 +477 / +377 / +144; worst day (Apr 26)
-  +444 / +344 / +111; best (May 16) +584 / +484 / +251.
+  +444 / +344 / +112; best (May 16) +584 / +484 / +251.
 - **Reserve removed:** the 250 m/s reserve is replaced by modelled pressurant gas (1,243 / 380 kg) and chilldown
   (10 kg), plus the 3σ dispersion (232.5 m/s). **Allowance 100 m/s:** unmodelled losses, every flight.
 - PDR gap "autogenous gas not yet booked": **closed**.
 
 ### 7. TRAJECTORY | DISPERSIONS [PDR 22 "Sensitivities"]
 
-**NEW since PDR.** Figure: `slide_variance.png` ("what drives the spread", replaces the PDR tornado; tornado in B18).
+**NEW since PDR.** Two figures like PDR 23: **new `slide_dispersion_margin.png`** (left; to build) and `slide_variance.png`
+(right; replaces the PDR tornado, which goes to B18).
 
 - **Adaptive stage-1 guidance:** pitch rate set from thrust sensed at T+10 s; removes the 9 % no-orbit cliff of a fixed
   program.
@@ -220,7 +222,7 @@ The 15 detailed slides of the full version, in story order (B1–B15), then furt
 **CHANGED since 12-10:** 484 / 384 / 152 → 476.7 / 376.7 / 144.2 m/s.
 
 - Apr 6: **+476.7 / +376.7 / +144.2 m/s** (after TMI / beyond allowance / beyond allowance + 3σ, 3σ = 232.5).
-- Worst day Apr 26: 444 / 344 / 111.
+- Worst day Apr 26: 444 / 344 / 112.
 - Source: `results/AE443_Nominal_events.csv`, `AE443_LaunchPeriod_daily.csv`. Figure: `slide_dv_waterfall.png`.
 
 
@@ -383,6 +385,25 @@ New or changed since PDR (native table; source `results/Trajectory_GNC_Requireme
 | TRAJ-TMI-003 | C3 ±0.092 km²/s², asymptote ±0.145° together at 99.865 % [TBR] | Re-derived (refined error model) |
 | GNC-014 | Stage-1 pitch rate set from thrust sensed at T+10 s | Adopted |
 | GNC-015 | Stage-1 thrust estimate ≤ 0.25 % 1σ | Derived GNC requirement |
+
+## Figures per slide (2026-12-13)
+
+| # | Slide | Figure | Status |
+|---|---|---|---|
+| 1 | Title | — | — |
+| 2 | Overview | Earth–Mars transfer illustration | reuse the PDR picture (geometry unchanged) |
+| 3 | Key decisions from PDR | table | native |
+| 4 | Launch window + CONOPS | `slide_launchperiod_1_margin.png` + CONOPS table | current. The figure plots margin **beyond the allowance** (baseline +378, worst +344, best +484), so quote those on the slide, not the after-TMI 444–584 |
+| 5 | Ascent profile | `slide_ascent_profile.png` + **`slide_acceleration.png`** | profile current; acceleration **to build**: axial g vs time, 6 g limit line, max-q throttle bucket, 5.5 g at MECO, TMI held at 6 g |
+| 6 | Margin and loss budget | `slide_dv_waterfall.png` | current ("team" label removed 12-13) |
+| 7 | Dispersions | **`slide_dispersion_margin.png`** + `slide_variance.png` | margin histogram **to build**: 2,500 flown policy-(a) margins (Apr 26), lines at 0 and 100 m/s, lowest sample (110) marked; variance current |
+| 8 | Margin conditions | 250 vs 200 km table (or **`slide_mga_lever.png`**, optional) + `slide_mr_allowable.png` | O/F curve current; lever bars optional: worst-day margin nominal / full growth at 250 km / full growth at 200 km against the allowance |
+| 9 | Priority risks | table | native (as PDR) |
+| 10 | Path forward | table | native (as PDR) |
+
+Backup figures that need nothing: daily window, tornado, tail curve (`fig_s1_policy_tail_Apr26`), CDF, winds/density,
+CONOPS blocks, porkchop. Not to use: `fig_stage2sim_5_load_factors.png` (stale throttle-down marker),
+`fig_mc_1_margin_cdf.png` on a main slide (Apr 28, open loop vs reopt: doesn't show the adopted policy).
 
 ## Figure status (2026-12-13)
 

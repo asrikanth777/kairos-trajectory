@@ -83,7 +83,7 @@ def fig_waterfall():
     kg_left, left, kg_res = b["left_kg"], b["left_ms"], b["reserve_kg"]
     beyond_res, final = b["beyond_res"], b["beyond_allow"]
     # (label, value, colour); labels carry the detail so the bars stay readable
-    steps = [("Vehicle Δv\n(team mass budget)", ideal, INK),
+    steps = [("Vehicle Δv\n(mass budget)", ideal, INK),
              (f"Orbital speed\n{v_ins:,.0f} − {v_rot:.0f} Earth rotation", -(v_ins - v_rot), BLUE),
              ("Gravity loss", -grav, GREY),
              ("Steering loss\n(inertial frame)", -steer, GREY),
