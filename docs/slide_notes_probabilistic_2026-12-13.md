@@ -1,0 +1,100 @@
+# Slide notes: probabilistic performance + TMI accuracy (2026-12-13)
+
+Pick-up doc for when the CDR slides get made: no slides yet (Adi 2026-12-13). Every number below comes from a
+generated file (listed per slide); rerun the script before quoting if the code has changed since. Decisions behind
+the framing: `docs/status_2026-12-12.md` §11 (D2, D3, D6, TMI-003) and CLAUDE.md baseline rows.
+
+## Story in one paragraph
+
+On the final vehicle (fairing 472.2 kg), with stage-1 pitch rate re-solved from the thrust sensed at T+10 s (policy
+(a), estimator 1σ 0.25 %), the 100 m/s design buffer holds at 99.865 %/day on every day of the period as flown, and
+with up to ~52 % of the booked MGA realised. Mission success (margin ≥ 0 and injection in TMI-003) holds at
+99.865 %/day even with the full booked MGA. Without the thrust update (open loop) the vehicle has a thrust cliff
+and only meets the target if Raptor thrust is known to 0.52 % 1σ. TMI-003 as derived (1 m/s planning value) fails
+once cutoff error is included; relaxed to 0.091 km²/s² / 0.143° it holds.
+
+## Standing caveats (put on every probabilistic slide, footer size)
+
+- σ = sensitivity range / 3 (ranges read as 3σ): **unsourced assumption** (Adi 2026-12-12). Isp ±2 %, thrust ±5 %,
+  dry mass ±10 %, C_D ±20 %.
+- Target 99.865 %/day is provisional (citation open); worst day governs (Apr 26 ≈ Apr 28 ≈ 444 m/s nominal margin after TMI).
+- Windless ascent; no density, propellant-loading or mixture-ratio dispersions yet.
+- Probabilities below ~1e-4 come from a fitted tail model (margin = g(thrust) − L(estimate error) + linear rest),
+  validated against 800-sample MCs at 300 / 200 m/s, not from counted failures.
+
+## Candidate slide 1: Success criteria
+
+- C1 mission success: margin after TMI ≥ 0 AND injection within TRAJ-TMI-003.
+- C2 design compliance: margin after TMI ≥ 100 m/s (unmodelled-loss allowance).
+- 99.865 %/day per criterion, every day, worst governs; P(success | no hardware failure).
+- Source: `docs/success_criteria_2026-12-12.md`.
+
+## Candidate slide 2: Why stage 1 needs a thrust update (the cliff)
+
+| Worst day (Apr 28), thrust 1σ 1.667 % | Mean / SD [m/s] | P(C2 fail) |
+|---|---|---|
+| Open loop (fixed pitch rate) | 309.7 / 171.8, 62/800 no orbit | 0.20 |
+| (c) velocity-indexed pitch (no sensor) | 427.9 / 91.4 | 1.05e-3 |
+| (a) thrust-adaptive, σ_e 0.25 % (**adopted**) | 438.3 / 87.3 | 5.4e-5 |
+| Reopt (perfect knowledge, bound) | 439.2 / 77.5 | ~6e-6 |
+
+- Message: open loop meets the target only if Raptor thrust 1σ ≤ 0.52 % (90 % CI 0.48–0.55); policy (a) turns that
+  into a requirement on our own estimate (σ_e ≤ 0.52 %; we set 0.25 %).
+- Cliff is two-sided: high thrust also fails (pitching too slow), not only low thrust.
+- Figures: `results/figs/fig_mc_2_sigma_scan.png` (open-loop σ crossing), `results/figs/fig_s1_policy_tail_Apr28.png`
+  (policies vs σ). Data: `results/AE443_MC_sigma_crossing.csv`, `results/AE443_S1Policy_Apr28_summary.csv`.
+
+## Candidate slide 3: Every day of the period (policy (a))
+
+| P(C2 fail), as flown | Apr 6 | Apr 26 | Apr 28 |
+|---|---|---|---|
+| σ_e 0.25 % | 9.5e-6 | 4.9e-5 | 5.4e-5 |
+| σ_e 0.5 % | 5.2e-4 | 9.9e-4 | 1.0e-3 |
+| Estimator 1σ allowed | 0.56 % | 0.52 % | 0.52 % |
+
+- Source: `docs/status_2026-12-12.md` §9.1; `results/AE443_S1Policy_<Mon><dd>_tail.csv`;
+  figures `fig_s1_policy_tail_Apr06.png`, `_Apr26.png`, `_Apr28.png`.
+
+## Candidate slide 4: MGA (D2 framing, decided)
+
+Statement: **"Meets C2 at 99.865 %/day as flown and with up to ~52 % of the booked MGA realised (σ_e ≤ 0.25 %);
+C1 holds with the full MGA."**
+
+| Policy (a), σ_e 0.25 %, booked MGA, no fairing MGA (−146.1 m/s) | Apr 6 | Apr 26 | Apr 28 |
+|---|---|---|---|
+| P(C2 fail) | 4.7e-3 | 1.35e-2 | 1.39e-2 |
+| P(margin < 0) | 9.0e-5 | 3.9e-4 | 4.1e-4 |
+| Share of booked MGA that fits C2 | 76 % | 53 % | 52 % |
+
+- Plain words: with every kg of MGA, ~1 flight in 70 on the worst day eats into the 100 m/s buffer; ~1 in 2,400
+  ends with negative margin. Headroom on the worst day ≈ 76 m/s.
+- Estimator accuracy and MGA compete for the same margin (σ_e 0.5 %: only ~10 % of MGA fits, C1 fails).
+- Fairing MGA 0 kg (D3): < 1 m/s effect. Archimedes in E1 (−214.6 m/s): P(C2) 7 % worst day (backup only).
+- Data: `results/AE443_S1Policy_MGA.csv` (rows "MGA booked, no fairing MGA", policy est, σ 0.25). Share row is
+  quoted for the booked-with-fairing row (52 / 53 / 76 %); the no-fairing row differs by < 1 point.
+
+## Candidate slide 5: TMI injection accuracy
+
+- Two-body map at TECO: along-track velocity dominates (0.0228 km²/s² and 0.031° per m/s). TMI-003 ≈ "along-track
+  velocity error at cutoff ≤ ~1 m/s 1σ".
+- At 6 g, 1 ms of cutoff timing = 0.059 m/s; a 10 Hz cycle breaks TMI-003 by itself.
+- On the basis nav 1 m/s, 25 Hz cutoff (assumption), shutdown impulse 0.25 m/s: current TMI-003 (0.07 km²/s²,
+  0.11°) holds 98.7–98.8 %: fails.
+- **Relaxed TMI-003 (proposed): |ΔC3| ≤ 0.091 km²/s², direction ≤ 0.143°** (k 1.3), sized so C1 meets 99.865 % with
+  the full MGA on every day.
+- Caveat: no customer TCM budget yet, so this is what the system delivers, not what the payload needs. Cutoff-timing
+  requirement on hold.
+- Figure: `results/figs/fig_tmi_accuracy.png`. Data: `results/AE443_TMI_relaxed.csv`, `_TMI_accuracy_allocation.csv`.
+  Doc: `docs/tmi_accuracy_2026-12-13.md`.
+
+## Candidate backup slides
+
+- Margin CDF (open loop vs reopt): `results/figs/fig_mc_1_margin_cdf.png`.
+- Outcome map (which inputs drive failures): `results/figs/fig_mc_3_outcome_map.png`, `results/AE443_MC_drivers.csv`.
+- Tail-model validation table: `results/AE443_S1Policy_<day>_validation.csv`.
+
+## To regenerate
+
+`python scripts/mc_postprocess.py` (~10 s) · `python scripts/s1_policy_tail.py --date <date> --reuse-sweeps` ·
+`python scripts/s1_policy_mga.py` (~2 min) · `python scripts/tmi_accuracy_mc.py` (~3 min) ·
+`python scripts/tmi_relaxed.py` (~1 min).

@@ -104,3 +104,21 @@ correlated with the performance dispersions (A7).
    (navigation σ, cutoff timing, shutdown impulse), and cutoff timing is on hold (decision 2).
 2. Cutoff-timing requirement: **on hold**.
 3. Report/slide wording point: dropped.
+
+## Relaxed TMI-003 values (Adi 2026-12-13, basis chosen; `scripts/tmi_relaxed.py`, `results/AE443_TMI_relaxed.csv`)
+
+Basis (assumptions, stated as such): navigation velocity 1 m/s 1σ per RSW axis (report §C.8.4 planning value), navigation
+position 100 m per axis, cutoff timing uniform over a 25 Hz cycle (an **assumption**, not a requirement: the cutoff-timing
+requirement stays on hold), Archimedes shutdown impulse 0.25 m/s 1σ. Tolerance shape kept: (|ΔC3|, angle) = k × (0.07 km²/s²,
+0.11°); 2,000,000 samples per day, worst day governs.
+
+| Sizing | Requirement on P(within) | k (worst day) | |ΔC3| [km²/s²] | Angle [deg] |
+|---|---|---|---|---|
+| Current TMI-003 on this basis: P(within) 98.70 % (Apr 6) / 98.84 % (Apr 26, 28), fails | — | 1.0 | 0.07 | 0.11 |
+| Injection alone at 99.865 %/day | 0.99865 | 1.262 (Apr 6) | 0.0883 | 0.139 |
+| C1 at 99.865 % with the full booked MGA (D2/D6: σ_e 0.25 %, no fairing MGA) | 0.99865 / (1 − 4.1e-4) | 1.288 (Apr 28) | 0.0901 | 0.142 |
+| Marginal 99.865 % quantiles (each alone, worst day) | — | — | 0.0874 | 0.134 |
+
+**Proposed relaxed TRAJ-TMI-003: |ΔC3| ≤ 0.091 km²/s² and asymptote direction ≤ 0.143° (k = 1.3, about 30 % looser),
+3σ read as 99.865 %/day.** It covers the C1-with-full-MGA sizing on every day. Without the customer's TCM budget this is
+"what the system delivers on the stated basis", not "what the payload needs" (customer ask still outstanding).
