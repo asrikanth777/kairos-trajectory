@@ -323,7 +323,7 @@ def edits(v):
         ver=f"Launch azimuth sin β = cos i / cos φ (Lecture 6 slide 24), φ = {v['lat_gc']:.3f}° geocentric "
             f"(kairos.pad), for each launch-period date (AE443_LaunchPeriod): {v['az0']:.1f}° ({v['d0']}, baseline) "
             f"to 90° ({v['d1']}); flight azimuth over the ground {v['faz0']:.1f}° to 90°.",
-        notes="Pad LC-48 is ground operations' decision (2026-11-24, docs/pad_lc48_2026-11-24.md). Limits are from "
+        notes="Pad LC-48 decided 2026-11-24 (docs/pad_lc48_2026-11-24.md). Limits are from "
               "secondary sources (114° vs 112°): get the 45th SW primary document. The period opens with a 1.5° hold "
               "above the 37° limit; Apr 1–5 conditional on a range ruling.")
     R["TRAJ-ASC-001"] = "Pad changed LC-39A → LC-48 (decision 2026-11-24)."
@@ -342,7 +342,7 @@ def edits(v):
             f"{v['throttle_teco'] - v['s2_floor']:.3f}.",
         notes=f"The {v['s2_floor']:.2f} floor holds 6 g down to {v['m_floor']:,.0f} kg of stage-2 mass, below the "
               f"{v['m_bo2']:,.0f} kg stage-2 burnout mass, so the floor never binds.")
-    R["TRAJ-ASC-003"] = f"Derived allocation to Propulsion re-derived on the {BASIS} (was 0.788)."
+    R["TRAJ-ASC-003"] = f"Derived value re-derived on the {BASIS} (was 0.788)."
 
     E["TRAJ-ASC-004"] = dict(
         req=f"The ascent shall consist of a vertical rise to T+{v['t_kick']:.0f} s, a constant-rate pitch-over until "
@@ -359,10 +359,10 @@ def edits(v):
         ver=f"US76 atmosphere, C_D(Mach) table; stage-1 throttle holds q at {v['q_lim']:.0f} kPa (flight.baseline, "
             f"{BASIS}): max q {v['maxq']:.1f} kPa, held T+{v['thr1_t0']:.0f}–{v['thr1_t1']:.0f} s, ending at "
             f"T+{v['t_maxq']:.1f} s ({v['h_maxq_ev']:.1f} km, Mach {v['M_maxq_ev']:.2f}). See TRAJ-ASC-008 for the throttle.",
-        notes=f"35 kPa set 2026-12-10; accepted by structures. Windless value: max q rises to {v['wind_maxq']:.1f} kPa "
+        notes=f"35 kPa set 2026-12-10 (assumed structural limit). Windless value: max q rises to {v['wind_maxq']:.1f} kPa "
               f"in the 95 % KSC design wind with the open-loop throttle schedule (TRAJ-ASC-006) and to "
               f"{v['maxq_s1p5']:.1f} kPa at +5 % stage-1 thrust.")
-    R["TRAJ-ASC-005"] = "Limit set 2026-12-10 (35 kPa stage-1 max-q throttle, structures accepted)."
+    R["TRAJ-ASC-005"] = "Limit set 2026-12-10 (35 kPa stage-1 max-q throttle)."
 
     E["TRAJ-ASC-006"] = dict(
         req="The ascent shall accommodate the KSC design wind profile at max-q with q·α not exceeding 550 kPa·deg "
@@ -372,9 +372,9 @@ def edits(v):
             f"95 % headwind + gust {v['wind_qa']:.0f} kPa·deg at T+{v['wind_t']:.1f} s ({v['wind_h']:.1f} km, "
             f"α {v['wind_alpha']:.1f}°, Mach {v['wind_mach']:.2f}); 99 % {v['wind_qa99']:.0f} kPa·deg. Gimbal can trim "
             f"{v['qa_trim_nom']:,.0f} kPa·deg on three engines, {v['qa_trim_eo']:,.0f} with one out (AE443_GimbalTrim).",
-        notes="550 kPa·deg is structures' provisional (pre-FEA) limit, 440 with their 1.25 gust factor "
-              "(MaxQ_Alpha_Limit_Assumptions.md); TBR until their final allowable. No load relief: upper bound.")
-    R["TRAJ-ASC-006"] = "Limit from structures (provisional 550 kPa·deg); design-wind rerun on the 12-10 baseline."
+        notes="550 kPa·deg is a provisional (pre-FEA) limit, 440 with a 1.25 gust factor "
+              "(MaxQ_Alpha_Limit_Assumptions.md); TBR until a final allowable. No load relief: upper bound.")
+    R["TRAJ-ASC-006"] = "Provisional limit 550 kPa·deg; design-wind rerun on the 12-10 baseline."
 
     E["TRAJ-ASC-007"] = dict(
         req=f"Stage separation shall occur after stage-1 burnout, followed by a {v['t_ign2'] - v['t_meco']:.0f} s coast to second-stage ignition.",
@@ -439,7 +439,7 @@ def edits(v):
         src="Derived: LV-001, LV-003 (the RFP sets no TMI accuracy; ICD App. A4 is payload attach and separation)",
         notes=f"σ = {v['tmi_sig']:.0f} m/s is the TMI planning value (Adi 2026-12-02), the same value the "
               f"planetary-protection bias uses (TRAJ-DSP-003). Derived from the assumed σ, so not an independent "
-              f"check: replace with the customer's TCM-1 budget or GNC's achievable σ when available. With cutoff "
+              f"check: replace with a downstream correction (TCM-1) budget or an achievable navigation σ when available. With cutoff "
               f"error added, the earlier 3σ values (±{np.ceil(v['tmi_c3_3s'] * 100) / 100:.2f} km²/s², "
               f"±{np.ceil(v['tmi_dir_3s'] * 100) / 100:.2f}°) hold only ~98.8 %: relaxed (Adi 2026-12-13, proposed). "
               f"Cutoff-timing requirement on hold.")
@@ -470,7 +470,7 @@ def edits(v):
         ver=f"Loss integrals along the simulated trajectory with speed-budget closure (kairos.losses.budget, {BASIS}): "
             f"gravity {v['g']:,.0f} + drag {v['d']:.0f} + steering {v['s']:.0f} + yaw {v['yaw']:.1f} = "
             f"{v['loss_model']:,.0f} m/s modelled + {A} m/s allowance = {v['loss_model'] + v['allow']:,.1f} m/s.",
-        notes=f"Was the 1,658 m/s PDR sizing allocation (Charlie); now the 12-10 baseline value. Compare totals, not "
+        notes=f"Was the 1,658 m/s PDR sizing allocation; now the 12-10 baseline value. Compare totals, not "
               f"line items. Rotation credit {v['v_rot']:.0f} m/s.")
     R["TRAJ-PERF-002"] = "Allocation set to the 12-10 baseline value (Adi 2026-12-11)."
 
@@ -493,9 +493,7 @@ def edits(v):
             f"the failure): latest failure time that misses the criterion {days}. Worst day {v['eo_worst_day']}: margin "
             f"after TMI {sweep_text(v['eo_sweep'])} m/s (results/AE443_EngineOut_sweep_q300.csv).",
         notes="Criterion (margin after TMI ≥ 100 m/s) and steering limit (q·α ≤ 300, α ≤ 20°) set 2026-12-10; "
-              "q·α 400 needed 6.0–6.3° of gimbal (> 5.8°). Time = the worst-day boundary (was T+25 s [TBR]). "
-              "Propulsion is running the engine-out analysis with these limits "
-              "(docs/prop_team_data_2026-12-11.md).")
+              "q·α 400 needed 6.0–6.3° of gimbal (> 5.8°). Time = the worst-day boundary (was T+25 s [TBR]).")
     R["TRAJ-PERF-004"] = "Criterion and steering limit decided 2026-12-10; rerun on the 12-10 baseline."
 
     E["GNC-002"] = dict(
@@ -555,25 +553,32 @@ def disposal_rows(v):
         req=f"The launch vehicle shall target TMI to an aim point biased away from Mars such that the upper stage's "
             f"first-encounter impact probability, with no stage manoeuvre credited, is at most 5×10⁻⁵ for an injection "
             f"error of 1 m/s (1σ per axis, TRAJ-TMI-003).",
-        notes=f"Interface with the customer: they must accept the bias-removal TCM ({a.dv_bias_ms.max():.1f} m/s max; "
+        notes=f"Assumes the spacecraft performs the bias-removal TCM ({a.dv_bias_ms.max():.1f} m/s max; "
               f"MSL precedent ≈ 40,000 km). At 3 m/s the cost roughly doubles (8.9–11 m/s at the 1×10⁻⁴ passive "
               f"target, results/AE443_PP_bias.csv).",
         ver=f"Bias solved per day (results/AE443_PP_allocation.csv): {a.bias_km.min():,.0f}–{a.bias_km.max():,.0f} km "
             f"in the B-plane; spacecraft removal {a.dv_bias_ms.min():.1f}–{a.dv_bias_ms.max():.1f} m/s. n-body check: "
             f"{sci(wf.first_P_nbody, 2)} on {wf.date} (the narrow axis is wider in n-body than in the linear design).")
+    E["TRAJ-DSP-004"] = dict(
+        owner="TBD",
+        notes="0.99998 (1 failure in 50,000) is likely beyond a demonstrable separation reliability. The practical "
+              "close is the operational argument: the spacecraft cannot remove the bias while attached, so a failed "
+              "separation stays on the miss trajectory. Separation reliability to be confirmed.")
     E["TRAJ-DSP-005"] = dict(
         req="After spacecraft separation, the upper stage shall be passivated: residual propellant and pressurant "
             "vented, batteries discharged and all stored energy sources depleted.",
-        ver="Inspection / analysis of the vent and battery design (Propulsion, Avionics). Trajectory: no stage "
+        ver="Inspection / analysis of the vent and battery design. Trajectory: no stage "
             "manoeuvre is credited in the planetary-protection bias (TRAJ-DSP-003); vent impulse assumed too small "
-            "to undo the bias (to confirm with a vent rate from Propulsion).",
+            "to undo the bias (to confirm with a vent rate).",
         src="NASA-STD-8719.14C Req. 4.4-2 (passivation); TRAJ-DSP-002, TRAJ-DSP-003",
         notes="Reworded 2026-12-11 (Adi): the stage is safed after mission completion; no CCAM / blowdown Δv "
-              "required, so no RCS data needed.")
+              "required, so no RCS data needed.",
+        owner="TBD")
     E["TRAJ-DSP-006"] = dict(
         notes="Not yet analysed: NASA DAS run planned (stage 2 + PAF + attached spacecraft, 250 km parking orbit). "
               "An uncontrolled re-entry of this mass is expected to exceed 1:10,000; if confirmed, the requirement "
-              "needs a mitigation (controlled deorbit on an abandoned TMI, or a risk weighted by P(restart failure)).")
+              "needs a mitigation (controlled deorbit on an abandoned TMI, or a risk weighted by P(restart failure)).",
+        owner="TBD")
     return E
 
 
@@ -591,7 +596,7 @@ def new_rows(v):
          f"throttled T+{v['thr1_t0']:.0f}–{v['thr1_t1']:.0f} s, minimum {100 * v['thr1_min']:.0f} % of rated thrust. Raptor 3 "
          f"throttle floor {100 * v['thr_floor']:.0f} % (Mission.throttle_min, CDR configuration).",
          "TRAJ-ASC-005, LV-021", "Add", "Adi Srikanth",
-         "Derived allocation to Propulsion. The design-wind runs fly this throttle schedule open loop "
+         "Derived value our trajectory assumes. The design-wind runs fly this throttle schedule open loop "
          "(TRAJ-ASC-006)."),
         ("TRAJ-ASC-009", "Tier 3",
          "The payload fairing shall be jettisoned only after the free-molecular heating rate ½ρV³ has fallen below "
@@ -610,8 +615,8 @@ def new_rows(v):
          f"Engine-out boundary trajectories (results/AE443_EngineOut_boundary.csv, {BASIS}): steering held to "
          f"q·α ≤ 300, α ≤ 20° by the optimiser; trim gimbal ≤ {v['eo_gimbal_max']:.2f}° of 5.8° (kairos.trim).",
          "TRAJ-PERF-004, TRAJ-ASC-006, GNC-008", "Add", "Adi Srikanth",
-         "Limits set 2026-12-10: q·α 300 inside structures' provisional 550 (440 with gust factor); q·α 400 needed "
-         "6.0–6.3° of gimbal. These are the limits given to propulsion for their engine-out analysis."),
+         "Limits set 2026-12-10: q·α 300 inside the provisional 550 (440 with gust factor); q·α 400 needed "
+         "6.0–6.3° of gimbal."),
         ("TRAJ-PERF-005", "Tier 2",
          f"The probability that the performance margin after TMI is at least the {A} m/s unmodelled-loss allowance "
          f"shall be at least {TARGET_PCT} % [TBR] on every day of the launch period, with no-orbit cases counted as "
@@ -651,9 +656,9 @@ def new_rows(v):
          f"{-v['mr_s2_bias_cost']:.0f} m/s. Flown check: {v['fl_n']:,} samples per day at {v['fl_sig_mr']:.2f} % "
          f"(scripts/mr_flown_mc.py), {v['fl_c2']['Apr 26']} C2 failures on 26 April (scan on the same base: "
          f"{v['fl_c2_pred']['Apr 26']:.1f}). Requirement value = the allowable 1σ rounded down.",
-         "TRAJ-PERF-005, PROP (engine and loading O/F accuracy)", "Add", "Adi Srikanth",
-         "Derived allocation to Propulsion / ground operations: no sourced O/F accuracy exists; propulsion chooses "
-         "the route (O/F control, PU system or fuel bias). docs/mr_loading_2026-12-13.md."),
+         "TRAJ-PERF-005", "Add", "Adi Srikanth",
+         "Derived value our margins need: no sourced O/F accuracy exists, so this is an assumption-based limit; "
+         "routes are O/F control, a propellant-utilisation system or a fuel bias. docs/mr_loading_2026-12-13.md."),
         ("GNC-014", "Tier 2",
          "Stage-1 guidance shall set the pitch-over rate from the stage-1 thrust estimated from sensed acceleration "
          "before the pitch-over starts (T+10 s).",
@@ -663,7 +668,7 @@ def new_rows(v):
          f"(bounding case, {BASIS}, {v['mc_n_fx']:,} samples per day): samples fail to reach orbit from "
          f"{v['cliff_first']:.1f} % stage-1 thrust and none reach orbit below {v['cliff_all']:.1f} %; "
          f"{v['mc_noorbit']:.0f} % no orbit.",
-         "TRAJ-PERF-005, PROP (Raptor 3 thrust dispersion)", "Add", "Adi Srikanth",
+         "TRAJ-PERF-005", "Add", "Adi Srikanth",
          "Adopted 2026-12-12 (Adi): policy (a) is the modelled stage-1 policy; velocity-indexed pitch-over (c) the "
          "sensor-free fallback; open loop the bound. Replaces the 2026-12-11 wording (thrust dispersions up to ±5 %)."),
         ("GNC-015", "Tier 3",
@@ -692,13 +697,13 @@ DECISIONS = [
                      "(up to 1,164 W/m²), so per-day jettison timing is needed to verify."),
     ("GNC-014", "Reworded to policy (a) (adopted 2026-12-12); open loop is the bounding case."),
     ("TRAJ-PERF-005/006", "99.865 % [TBR]: citation open (RFP has none); σ = range / 3 unsourced."),
-    ("TRAJ-PERF-007", "New derived allocation to propulsion (2026-12-13): stage-2 O/F 1σ, or a PU system / fuel bias. "
-                      "Their call; no sourced O/F accuracy."),
+    ("TRAJ-PERF-007", "New derived requirement (2026-12-13): stage-2 O/F 1σ, or a PU system / fuel bias. "
+                      "No sourced O/F accuracy (assumption-based)."),
     ("GNC-015", "Estimator 1σ 0.25 % (D6, 2026-12-13)."),
-    ("TRAJ-ASC-006", "550 kPa·deg is provisional (structures, pre-FEA)."),
+    ("TRAJ-ASC-006", "550 kPa·deg is provisional (pre-FEA)."),
     ("TRAJ-ASC-002", "6.0 g cap equals the App. A3 limit: zero transient margin (LV-021 open)."),
     ("TRAJ-DSP-002", "Planetary-protection budget split (5 / 2 / 3 × 10⁻⁵) is a trajectory proposal, not agreed."),
-    ("TRAJ-TMI-003", "Relaxed to 0.092 km²/s² / 0.145° (proposed 2026-12-13); customer acceptance (TCM budget) still "
+    ("TRAJ-TMI-003", "Relaxed to 0.092 km²/s² / 0.145° (proposed 2026-12-13); downstream correction (TCM) budget still "
                      "to confirm. Cutoff-timing requirement on hold."),
     ("Removed", "GNC-004 and GNC-013 (no value available); see the Changes rows. TRAJ-DSP-005 reworded to passivation."),
     ("TRAJ-DSP-002", "8 May: first encounter (n-body) 8.2×10⁻⁵ + 50-year term 3.5×10⁻⁵ = 1.2×10⁻⁴ > 1×10⁻⁴; increase the 8 May bias and rerun pp_longterm."),
@@ -766,7 +771,7 @@ def main():
                "Margins": f"State margin three ways: after TMI, beyond the {v['allow']:.0f} m/s unmodelled-loss "
                           f"allowance, and beyond the allowance plus the 3σ performance dispersion "
                           f"({v['sig3']:.0f} m/s). No Δv reserve (removed 2026-12-10).",
-               "Source": "AE443_Fall2026_SLV_RFP.pdf; kairos.flight (12-10 baseline: team mass budget, CDR geometry, "
+               "Source": "AE443_Fall2026_SLV_RFP.pdf; kairos.flight (12-10 baseline: mass budget, CDR geometry, "
                          "LC-48, finite pitch-over, 35 kPa throttle); results/ (LaunchPeriod, MissedPass, "
                          "Dispersions, EngineOut_boundary, S1Footprint, PP); docs/ decision log."}.get(key)
         if new and new != old:
