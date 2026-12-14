@@ -42,7 +42,7 @@ repo consumes sizing; it does not set it.
 | Launch site | KSC LC-48 | Decided 2026-11-24 (ground ops); `kairos.pad`; clean pad, no fixed tower (NASA FS-2021-03-218-KSC); `docs/pad_lc48_2026-11-24.md` |
 | Transfer | Type I | |
 | Launch period | Apr 6 – May 23, 2033 (48 d) | `AZ_HOLD = 1.5°` above FAA 37° limit; Apr 1–5 conditional on range ruling |
-| Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 13–32 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`, CDR stack 2026-12-09; no required lifetime yet); 200 km (+98 m/s) is a known lever, revisit before final review |
+| Parking orbit | 250 km circular | Restart-failure lifetime argument (tumbling 13–32 d vs 3–5 d at 200 km, `docs/lifetime_solar_2026-11-18.md`, CDR stack 2026-12-09; no required lifetime yet). **250 km decided** (Adi 2026-12-13); 200 km is a contingency lever only: +78.6 m/s on the final vehicle (not +98), full MGA then meets C2 at ≈ the target (`docs/whatif_200km_2026-12-13.md`); not in the requirements |
 | Stage-1 turn | finite pitch-over, Ares I sequence (150 psf, 6 s blend), rate optimised | Decided 2026-11-24, `docs/pitchover_2026-11-24.md`; instant kick only in engine-out studies |
 | Dispersion MC for slides | pitch-over run (`AE443_DispersionsPO_*`) | Decided 2026-11-29 (Adi); replaces the 2026-11-13 instant-kick run in slides and reports; `docs/unattended_2026-11-28.md` §3 |
 | Engine-out steering limit | q·α ≤ 300 kPa·deg, α ≤ 20° (headline) | Adi 2026-12-10. Inside structures' provisional limit 550 kPa·deg (440 with their 1.25 gust factor; `MaxQ_Alpha_Limit_Assumptions.md`) and the 5.8° gimbal limit (two-engine trim 5.0°, 0.8° margin; q·α 400 needed 6.0–6.3°, q·α 200 3.8°). Apr 26 allowance boundary ≈ T+33.7 s (200: T+34.6, 400: T+33.5 not flyable). Structural results bound the sims only: they never change the vehicle |
@@ -103,7 +103,31 @@ repo consumes sizing; it does not set it.
   24/25 at the same phase; Ap assumed), constant mass, circular decay to 120 km. `atmosphere.us76` is ascent-only
   (isothermal above 86 km).
 
-## Current state 2026-12-12 (READ FIRST): `docs/status_2026-12-12.md`
+## Current state 2026-12-13 (READ FIRST): CDR slides
+
+Slide work starts from `docs/slides_CDR_outline_2026-12-13.md`: 6 main slides for a 6-minute talk, in the PDR
+trajectory-section format, plus backup (BA1–BA5, B1–B31). Supporting docs:
+- `docs/new_since_1210_presentation_risk_2026-12-13.md`: what is new since the report, Q&A prep;
+- `docs/slide_notes_probabilistic_2026-12-13.md`: detail for the probabilistic slides;
+- CDR criteria: `docs/AE443-SLV Lecture 7_CDR_Overview.pdf`.
+Slide figures: `scripts/slide_figs_*.py` → `results/figs/slides/`. Adi builds the slides himself; don't build a deck.
+
+Results of 12-13:
+- stage-2 O/F allocation 0.166 % 1σ, 0.251 % with fuel bias (`docs/mr_loading_2026-12-13.md`);
+- flown MC 0 / 2,500 per day;
+- winds/density ≤ 52 m/s of the allowance (`docs/winds_density_2026-12-13.md`);
+- 200 km what-if;
+- stack check (`results/AE443_StackCheck.csv`).
+
+Requirements sheet `results/Trajectory_GNC_Requirements_2026-12-13.xlsx` was sent to systems (no other team named in
+generated text). Handoffs sent: `docs/handoff_propulsion_2026-12-13.md`, `docs/handoff_payload_2026-12-13.md`.
+
+Framing rules for slides:
+- Engine-out belongs to propulsion, not Adi's section; the requirements sheet keeps its engine-out rows.
+- Slides name no other team; another subsystem's unknowns appear as our assumptions.
+- Requirements go in backup.
+
+## Previous state 2026-12-12: `docs/status_2026-12-12.md`
 
 Vehicle final (fairing 472.2 kg, 250 km). Code baseline switched to 472.2 kg and ALL results regenerated 2026-12-12
 (status doc §7; pytest 272 passed). The CDR report keeps 175 kg; discrepancy report vs slides accepted (Adi).
