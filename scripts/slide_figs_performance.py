@@ -61,7 +61,7 @@ def fig_ascent():
     mark(t2[-1], h2[-1], "Orbit", 0, 35)
     mark(t3[0], h3[0], "TMI", -1.5, -45)
     ax.text((t2[-1] + t3[0]) / 2 / m, h_park + 12, f"{(t3[0] - t2[-1]) / m:.0f} min coast", ha="center",
-            fontsize=15, color=MUTED)
+            fontsize=15, color=INK)
     ax.set_xlim(0, 27); ax.set_ylim(0, 300)
     ax.set_xlabel("time from liftoff [min]"); ax.set_ylabel("altitude [km]")
     ax.set_title(f"Liftoff to TMI in {t3[-1] / m:.0f} minutes")

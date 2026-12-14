@@ -436,12 +436,14 @@ New or changed since PDR (native table; source `results/Trajectory_GNC_Requireme
 | 1 | Key decisions from PDR | table | native |
 | 2 | Launch window + CONOPS | `slide_launchperiod_1_margin.png` + CONOPS table | current |
 | 3 | Margin and loss budget | `slide_dv_waterfall.png` | current |
-| 4 | Dispersions | `slide_variance.png` (+ `slide_dispersion_margin.png`, optional, to build) | current |
-| 5 | Margin conditions | 250 vs 200 km table (or `slide_mga_lever.png`, optional, to build) + `slide_mr_allowable.png` | current |
+| 4 | Dispersions | `slide_dispersion_margin.png` (histogram: 0 of 2,500 below the allowance) + `slide_variance.png` | current |
+| 5 | Margin conditions | `slide_mga_lever.png` (or the 250 vs 200 km table) + `slide_mr_allowable.png` | current |
 | 6 | Risks and path forward | table | native |
 
-Backup BA2 (ascent profile) would want `slide_acceleration.png` (to build) next to `slide_ascent_profile.png`; don't use
-`fig_stage2sim_5_load_factors.png` (marks a stage-1 throttle-down to 6 g that no longer happens).
+Backup BA2 (ascent profile): `slide_ascent_profile.png` + `slide_acceleration.png`; don't use
+`fig_stage2sim_5_load_factors.png` (marks a stage-1 throttle-down to 6 g that no longer happens). All slide figures:
+`python scripts/slide_figs_launchperiod.py`, `slide_figs_performance.py`, `slide_figs_cdr.py`; no gray footnotes (context
+goes in the slide text).
 
 ## Figure status (2026-12-13)
 

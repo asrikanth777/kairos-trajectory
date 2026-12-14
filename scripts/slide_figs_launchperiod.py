@@ -69,7 +69,7 @@ def fig_margin(d):
                          (end + pd.Timedelta(hours=12), f"closes:\nC3 > {C3_MAX_KM2S2:.0f}", "left")):
         ax.axvline(x, color=MUTED, lw=1.2, ls="--")
         ax.text(x + pd.Timedelta(hours=-18 if ha == "right" else 18), 0.97 * ymax, label, ha=ha, va="top", fontsize=13,
-                color=MUTED)
+                color=INK)
     if d["conditional"].any():
         c = d[d["conditional"]]
         ax.text(c["date"].mean(), c[m].max() + 12, "range\nruling", ha="center", fontsize=12, color=ORANGE)
