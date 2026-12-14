@@ -151,7 +151,7 @@ One merged table; full tables in BA3 and BA4.
 | Staging gap and separation timing | Open (placeholders) | Sweep gap and separation timing |
 
 - **Requirements line (Lecture 7):** "59 requirements, verified by analysis; compliance matrix in backup (B31)."
-- Backup: BA3, BA4, B31, B12 (TMI accuracy), B14 (range safety, disposal, tracking).
+- Backup: BA3, BA4, B31, B12 (TMI accuracy), B14 (stage-1 and fairing disposal).
 
 ---
 
@@ -367,16 +367,22 @@ Table, PDR columns except the last: ID | Current Assumption | What it could chan
 
 ### Backup part 4: Safety and summary
 
-### B14. Range safety, disposal and tracking
+### B14. TRAJECTORY | STAGE-1 AND FAIRING DISPOSAL (backup slide; Adi 2026-12-13)
 
-**CHANGED since 12-10:** fairing stand-off 124 km with the heavier fairing; tracking NEW.
+**CHANGED since 12-10:** fairing stand-off 124 km with the 472.2 kg fairing. Figure: `slide_disposal_map.png`.
 
-- Stage-1 impact: 0 dispersed samples on land; nominal 1,097 km downrange. Fairing: ≥ 124 km from land in a 95 % wind.
-- Stage-2 IIP overflies Canada (≈ T+407 s) and Europe near SECO-1 in short passes; stage-1 IIP ≥ 21 km off the coast.
-- No NEN ground site sees TMI or separation: cutoff is autonomous; data recorded on board or relayed.
-- Planetary protection: biased trajectory, 50-yr MC 0 impacts (8 May total 1.2×10⁻⁴ vs 10⁻⁴ open).
-- Source: `results/AE443_S1Footprint_summary.csv`, `AE443_IIP_daily.csv`, `AE443_PP_*`. Figures:
-  `notebooks/figs/fig_report_disposal_map.png` or `fig_iip_1_trace_map.png`; tracking detail in B21.
+- **Stage 1:** expended at sea about 1,100 km downrange on every day of the period; nominal impacts all ≥ 187 km from
+  land. Apr 6 dispersed footprint with adaptive stage-1 guidance (re-optimised run as the proxy): closest impact
+  **148 km** from land, none on land. With a fixed pitch program the footprint stretches short and its closest point
+  is 37 km off the US coast (bounding case, say if asked).
+- **Fairing halves:** fall near the stage-1 impact on every day; in the 95 % KSC wind from any of 16 directions the
+  closest impact is **124 km** from land (Apr 6, lightest ballistic coefficient).
+- One line: stage-1 IIP ≥ 21 km off the coast; the stage-2 IIP overflies Canada (≈ T+407 s) and Europe near SECO-1 in
+  short passes (state it if asked).
+- Source: `results/AE443_S1Footprint_summary.csv`, `AE443_S1Footprint_samples.csv`, `AE443_FairingImpact_daily.csv`,
+  `AE443_FairingImpact_wind.csv`, `AE443_IIP_daily.csv`.
+- Tracking and planetary protection (previously on this slide): tracking in B21; planetary protection: biased
+  trajectory, 50-yr MC 0 impacts (8 May total 1.2×10⁻⁴ vs 10⁻⁴ open).
 
 ### B15. Summary: what the design must hold, and the levers
 
@@ -449,7 +455,7 @@ goes in the slide text).
 
 | Status | Figures |
 |---|---|
-| **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
+| **Current** | `results/figs/slides/` (regenerated + new 12-13: `slide_disposal_map`, `slide_acceleration`, `slide_dispersion_margin`, `slide_mga_lever`, `slide_mr_allowable`, `slide_winds_density`, `slide_variance`); `notebooks/figs/` dated 12-12; `results/figs/` dated 12-12/12-13; `results/fig_fairing_sweep.png`, `fig_paf_sweep.png` |
 | **Not in this section** | engine-out: `slide_engineout_boundary.png`, `slide_engineout_map.png`, `notebooks/figs/fig_engineout*` |
 | **Do not use** | `results/figs/` dated 11-05 (pre-budget basis); `notebooks/figs/fig_report_*` dated 12-11 (175 kg) |
 | **Native tables** | main 3 (PDR → CDR), main 4 (CONOPS), main 8 (250 vs 200 km), main 9 (risks), main 10 (path forward) |

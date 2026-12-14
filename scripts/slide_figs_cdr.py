@@ -7,6 +7,7 @@
   slide_acceleration.png        thrust acceleration liftoff to TECO (Apr 6 baseline)
   slide_dispersion_margin.png   histogram of the 2,500 flown margins (Apr 26, no O/F error)
   slide_mga_lever.png           worst-day margin: baseline / full growth 250 km / full growth 200 km
+  slide_disposal_map.png        stage-1 and fairing impacts at sea (S1Footprint, FairingImpact results)
 
 Inputs: results/AE443_EngineOut_boundary.csv, AE443_MR_scan.csv, AE443_MR_bias.csv, AE443_MR_allowable.csv,
 AE443_MR_bias_allowable.csv, AE443_WindDensity_cases.csv, AE443_MRFlown_variance.csv,
@@ -225,6 +226,57 @@ def fig_mga_lever():
     plt.close(fig)
 
 
+def fig_disposal_map():
+    """Stage-1 and fairing impacts over the launch period: stage-1 nominal impact per day, the Apr 6 dispersed stage-1
+    footprint with adaptive guidance (re-optimised run as the proxy for policy (a)), fairing-half impacts per day
+    (lightest beta) and the Apr 6 fairing drift envelope in the 95 % KSC wind from 16 directions."""
+    import slide_figs_launchperiod as L
+    S = pd.read_csv(RES / "AE443_S1Footprint_summary.csv")
+    S = S[S["mode"] == "fixed"].sort_values("date")                      # nominal impact per day (same in both modes)
+    fp = pd.read_csv(RES / "AE443_S1Footprint_samples.csv")
+    fp = fp[(fp["mode"] == "reopt") & (fp.date == "2033-04-06") & (~fp.s1_failed.astype(bool))]
+    near = fp.loc[fp.dist_to_land_km.idxmin()]
+    fd = pd.read_csv(RES / "AE443_FairingImpact_daily.csv")
+    beta = float(fd[fd.case == "drag"].beta_kgm2.min())
+    fd = fd[(fd.case == "drag") & np.isclose(fd.beta_kgm2, beta) & (fd.half == "+n")]
+    fw = pd.read_csv(RES / "AE443_FairingImpact_wind.csv")
+    fw = fw[np.isclose(fw.beta_kgm2, beta) & (fw.date == "2033-04-06")].sort_values("wind_from_deg")
+    fwn = fw.loc[fw.dist_to_land_km.idxmin()]
+    fig, ax = plt.subplots(figsize=FIGSIZE_IN)
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_xticks([]); ax.set_yticks([])
+    for seg in L.coastline():
+        seg = np.array(seg)
+        ax.plot(seg[:, 0], seg[:, 1], color=GREY, lw=0.9, zorder=1)
+    ax.scatter(fp.lon_deg, fp.lat_gd_deg, s=22, color=ORANGE, lw=0, zorder=5, label="stage 1, Apr 6 dispersed (200)")
+    ax.scatter(S.nom_lon_deg, S.nom_lat_gd_deg, s=45, color=BLUE, edgecolor="white", lw=0.8, zorder=4,
+               label=f"stage 1, nominal ({len(S)} days)")
+    ax.scatter(fd.lon_deg, fd.lat_gd_deg, s=45, marker="^", color=GREEN, edgecolor="white", lw=0.6, zorder=4,
+               label="fairing halves, nominal (48 days)")
+    ring = pd.concat([fw, fw.iloc[:1]])
+    ax.plot(ring.lon_deg, ring.lat_gd_deg, color=GREEN, lw=1.5, ls="--", zorder=3, label="fairing in 95 % wind, Apr 6")
+    for pt, txt, (tx, ty) in ((near, f"closest stage-1 impact:\n{near.dist_to_land_km:.0f} km from land", (-69.5, 34.9)),
+                              (fwn, f"closest fairing impact:\n{fwn.dist_to_land_km:.0f} km from land", (-69.5, 36.7))):
+        ax.plot(pt.lon_deg, pt.lat_gd_deg, "o", ms=12, mfc="none", mec=INK, mew=1.6, zorder=6)
+        ax.plot([tx - 0.2, pt.lon_deg], [ty, pt.lat_gd_deg], color=INK, lw=1, zorder=6)
+        ax.text(tx, ty, txt, fontsize=14, color=INK, va="center", zorder=6)
+    for name, (lat, lon) in L.LANDMARKS.items():
+        ax.plot(lon, lat, "o", color=INK, ms=4, zorder=3)
+        ax.annotate(name, (lon, lat), xytext=(-6, 0) if name == "Cape Hatteras" else (6, 0), textcoords="offset points",
+                    ha="right" if name == "Cape Hatteras" else "left", va="center", fontsize=13, color=INK)
+    ax.plot(L.PAD_LON_DEG, L.PAD_LAT_DEG, marker="*", ms=20, color="#f2b705", mec=INK, zorder=6)
+    ax.annotate("KSC LC-48", (L.PAD_LON_DEG, L.PAD_LAT_DEG), xytext=(-10, 0), textcoords="offset points", ha="right",
+                va="center", fontsize=13, color=INK)
+    ax.set_xlim(-83, -58); ax.set_ylim(26.5, 40.5)
+    ax.set_aspect(1 / np.cos(np.radians(33)))
+    ax.legend(loc="upper right", frameon=False, fontsize=12, markerscale=1.2)
+    ax.set_title("Stage 1 and the fairing fall at sea on every day of the period")
+    fig.savefig(OUT / "slide_disposal_map.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_engineout_boundary()
@@ -234,5 +286,6 @@ if __name__ == "__main__":
     fig_acceleration()
     fig_dispersion_margin()
     fig_mga_lever()
+    fig_disposal_map()
     print("wrote slide_engineout_boundary, slide_mr_allowable, slide_winds_density, slide_variance, slide_acceleration, "
-          "slide_dispersion_margin, slide_mga_lever (.png)")
+          "slide_dispersion_margin, slide_mga_lever, slide_disposal_map (.png)")
